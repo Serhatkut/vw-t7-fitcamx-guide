@@ -1,13 +1,13 @@
 {
   "name": "VW Multivan T7 Short \u2014 Fitcamx 3D Guide",
   "short_name": "T7 Fitcamx",
-  "description": "Interactive 3D & step-by-step Fitcamx HD2-D1130 roof-top installation guide for VW Multivan T7 Short (LHD)",
+  "description": "Realistic 3D & step-by-step Fitcamx HD2-D1130 roof-top installation guide for VW Multivan T7 Short (LHD)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#f3f6fb",
+  "theme_color": "#f3f6fb",
   "icons": [
     {
       "src": "./icon-192.png",

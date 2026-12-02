@@ -20,8 +20,9 @@
     customBomItems: {}     // { [scenarioId]: Array<BomItem> }
   };
 
-  const BITMAP_CACHE = {};
+  const PRELOADED_URLS = new Set();
   let lbZoomed = false;
+  let lbMode = 'route';
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -275,55 +276,77 @@
   }
 
   // ==========================================================================
-  // 4. STEP-BY-STEP INSTALLATION GUIDE PANEL + RASTER WORKSHOP GALLERY
+  // 4. STEP-BY-STEP INSTALLATION GUIDE PANEL + REALISTIC HD STEP VISUALS
   // ==========================================================================
-  async function drawImageDict(dict, cachePrefix, stepKey, targetCanvasId) {
-    const info = dict && dict[stepKey];
-    const cvs = document.getElementById(targetCanvasId);
-    if (!info || !cvs) return;
-    cvs.width = info.w || 1040;
-    cvs.height = info.h || 585;
-    const c2d = cvs.getContext('2d');
-    const cacheKey = cachePrefix + '_' + stepKey;
-    try {
-      if (!BITMAP_CACHE[cacheKey]) {
-        const bin = atob(info.b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        BITMAP_CACHE[cacheKey] = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
-      }
-      if ((targetCanvasId === 'step-pic-canvas' || targetCanvasId === 'pry-pic-canvas') && String(state.currentStep) !== stepKey) {
-        return;
-      }
-      c2d.clearRect(0, 0, cvs.width, cvs.height);
-      c2d.drawImage(BITMAP_CACHE[cacheKey], 0, 0, cvs.width, cvs.height);
-    } catch (_) {
-      const im = new Image();
-      im.onload = () => c2d.drawImage(im, 0, 0, cvs.width, cvs.height);
-      im.src = 'data:image/jpeg;base64,' + info.b64;
-    }
+  function getStepImagePaths(scen, stepNum) {
+    if (!scen || !scen.steps || !scen.steps[stepNum]) return null;
+    const s = scen.steps[stepNum];
+    const base = `img/scenarios/${scen.id}/step-${stepNum}`;
+    return {
+      routeSrc: s.routeImg || `${base}-route.jpg`,
+      prySrc:   s.pryImg   || `${base}-pry.jpg`,
+      routeCap: s.routeCaption || `${scen.shortTitle} • Adım ${stepNum}: Genel Yerleşim & Rota Görseli`,
+      pryCap:   s.pryCaption   || `${scen.shortTitle} • Adım ${stepNum}: Yakın Çekim Montaj & Bağlantı Detayı`
+    };
+  }
+
+  function preloadImageUrl(url) {
+    if (!url || PRELOADED_URLS.has(url)) return;
+    PRELOADED_URLS.add(url);
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = url;
   }
 
   function renderGallerySection() {
     const scen = getActiveScenario();
     const gal = document.getElementById('diagram-wrap');
     if (!gal) return;
-    if (!scen || !scen.hasGalleryDiagrams || !window.STEP_IMAGES) {
+    if (!scen || !scen.hasGalleryDiagrams) {
+      gal.style.display = 'none';
+      return;
+    }
+    const media = getStepImagePaths(scen, state.currentStep);
+    if (!media) {
       gal.style.display = 'none';
       return;
     }
     gal.style.display = '';
-    const key = String(state.currentStep);
-    const s = scen.steps[state.currentStep];
-    if (window.STEP_IMAGES[key]) {
-      const cap1 = document.getElementById('step-img-caption');
-      if (cap1) cap1.textContent = (s && s.routeCaption) || window.STEP_IMAGES[key].caption;
-      drawImageDict(window.STEP_IMAGES, 'route', key, 'step-pic-canvas');
+
+    const lbl1 = document.getElementById('route-card-label');
+    const lbl2 = document.getElementById('pry-card-label');
+    if (lbl1) lbl1.textContent = `📍 Adım ${state.currentStep}/1 — Genel Yerleşim & Rota`;
+    if (lbl2) lbl2.textContent = `🔧 Adım ${state.currentStep}/2 — Yakın Çekim Montaj Detayı`;
+
+    const img1 = document.getElementById('step-pic-img');
+    const img2 = document.getElementById('pry-pic-img');
+    if (img1) {
+      if (img1.getAttribute('src') !== media.routeSrc) img1.src = media.routeSrc;
+      img1.alt = media.routeCap;
     }
-    if (window.PRY_IMAGES && window.PRY_IMAGES[key]) {
-      const cap2 = document.getElementById('pry-img-caption');
-      if (cap2) cap2.textContent = (s && s.pryCaption) || window.PRY_IMAGES[key].caption;
-      drawImageDict(window.PRY_IMAGES, 'pry', key, 'pry-pic-canvas');
+    if (img2) {
+      if (img2.getAttribute('src') !== media.prySrc) img2.src = media.prySrc;
+      img2.alt = media.pryCap;
+    }
+
+    const cap1 = document.getElementById('step-img-caption');
+    const cap2 = document.getElementById('pry-img-caption');
+    if (cap1) cap1.textContent = media.routeCap;
+    if (cap2) cap2.textContent = media.pryCap;
+
+    // Preload next step's dual visuals for zero-latency step navigation
+    const total = getStepCount(scen);
+    const nextN = state.currentStep < total ? state.currentStep + 1 : 1;
+    const nextMedia = getStepImagePaths(scen, nextN);
+    if (nextMedia) {
+      preloadImageUrl(nextMedia.routeSrc);
+      preloadImageUrl(nextMedia.prySrc);
+    }
+
+    // Keep Lightbox synced if user steps with ArrowLeft/ArrowRight while Lightbox is open
+    const lb = document.getElementById('lightbox');
+    if (lb && lb.classList.contains('open')) {
+      syncLightboxContent();
     }
   }
 
@@ -925,39 +948,61 @@
   }
 
   function applyLbZoom() {
-    const cvs = document.getElementById('lb-canvas');
+    const img = document.getElementById('lb-img');
     const btn = document.getElementById('lb-zoom-btn');
-    if (!cvs || !btn) return;
+    if (!img || !btn) return;
     if (lbZoomed) {
-      cvs.style.width = '215%';
-      cvs.style.maxWidth = 'none';
+      img.style.width = '215%';
+      img.style.maxWidth = 'none';
       btn.textContent = '🔍 1× Sığdır';
     } else {
-      cvs.style.width = '100%';
-      cvs.style.maxWidth = '100%';
+      img.style.width = '100%';
+      img.style.maxWidth = '100%';
       btn.textContent = '🔍 2× Büyüt';
     }
   }
   function toggleLbZoom() { lbZoomed = !lbZoomed; applyLbZoom(); }
 
+  function syncLightboxContent() {
+    const scen = getActiveScenario();
+    const media = getStepImagePaths(scen, state.currentStep);
+    if (!media) return;
+    const isPry = (lbMode === 'pry');
+    const img = document.getElementById('lb-img');
+    const cap = document.getElementById('lb-caption');
+    const swBtn = document.getElementById('lb-switch-btn');
+    if (img) {
+      img.src = isPry ? media.prySrc : media.routeSrc;
+      img.alt = isPry ? media.pryCap : media.routeCap;
+    }
+    if (cap) cap.textContent = isPry ? media.pryCap : media.routeCap;
+    if (swBtn) {
+      swBtn.textContent = isPry ? '🔄 Genel Rota (1/2)' : '🔄 Yakın Çekim (2/2)';
+    }
+  }
+
   function openLightbox(mode) {
     const scen = getActiveScenario();
-    const key = String(state.currentStep);
-    const s = scen && scen.steps[state.currentStep];
-    const isPry = (mode === 'pry');
-    const dict = isPry ? window.PRY_IMAGES : window.STEP_IMAGES;
-    const info = dict && dict[key];
-    if (!info) return;
+    const media = getStepImagePaths(scen, state.currentStep);
+    if (!media) return;
+    lbMode = (mode === 'pry') ? 'pry' : 'route';
     lbZoomed = false;
     applyLbZoom();
+    syncLightboxContent();
     const scroller = document.getElementById('lb-scroll');
     if (scroller) { scroller.scrollTop = 0; scroller.scrollLeft = 0; }
-    document.getElementById('lb-caption').textContent = isPry
-      ? ((s && s.pryCaption) || info.caption)
-      : ((s && s.routeCaption) || info.caption);
-    document.getElementById('lightbox').classList.add('open');
-    drawImageDict(dict, isPry ? 'pry' : 'route', key, 'lb-canvas');
+    document.getElementById('lightbox')?.classList.add('open');
   }
+
+  function switchLightboxImage() {
+    lbMode = (lbMode === 'pry') ? 'route' : 'pry';
+    lbZoomed = false;
+    applyLbZoom();
+    syncLightboxContent();
+    const scroller = document.getElementById('lb-scroll');
+    if (scroller) { scroller.scrollTop = 0; scroller.scrollLeft = 0; }
+  }
+
   function closeLightbox() { document.getElementById('lightbox')?.classList.remove('open'); }
   function openPhoneModal() { document.getElementById('phone-modal')?.classList.add('open'); }
   function closePhoneModal() { document.getElementById('phone-modal')?.classList.remove('open'); }
@@ -1049,6 +1094,7 @@
     closeExtLinkToast,
     setMobileMode,
     openLightbox,
+    switchLightboxImage,
     closeLightbox,
     toggleLbZoom,
     openPhoneModal,

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/portal.css?v=2" />
+  <link rel="stylesheet" href="css/portal.css?v=3" />
 </head>
 <body class="portal-body">
   <div class="portal-shell">
@@ -161,31 +161,6 @@
 
           <div id="stage-summary-bar" class="stage-summary-bar"></div>
         </section>
-
-        <!-- Dual Zoomable Workshop Diagram Gallery (Automatically displayed for scenarios with diagrams) -->
-        <section id="diagram-wrap" class="gallery-grid" aria-label="Atölye teknik çizimleri">
-          <div onclick="openLightbox('route')" class="visual-card">
-            <div class="visual-card-head">
-              <span>📍 1. Genel Rota &amp; Yerleşim Şeması</span>
-              <span style="color:var(--brand);">🔍 2× Büyüt</span>
-            </div>
-            <canvas id="step-pic-canvas" width="1040" height="585" style="width:100%; height:auto; display:block;"></canvas>
-            <div class="visual-card-foot">
-              <span id="step-img-caption"></span>
-            </div>
-          </div>
-
-          <div onclick="openLightbox('pry')" class="visual-card pry-visual">
-            <div class="visual-card-head">
-              <span>🔧 2. Yakın Çekim Söküm &amp; Klips Detayı</span>
-              <span>🔍 2× Büyüt</span>
-            </div>
-            <canvas id="pry-pic-canvas" width="1040" height="585" style="width:100%; height:auto; display:block;"></canvas>
-            <div class="visual-card-foot">
-              <span id="pry-img-caption"></span>
-            </div>
-          </div>
-        </section>
       </div>
 
       <!-- RIGHT: ACTIVE SCENARIO WORKSPACE (GUIDE OR BOM MANAGER) -->
@@ -209,6 +184,35 @@
             <h2 id="step-title" class="step-title-h2"></h2>
             <div id="step-alert" class="alert-banner alert-info"></div>
           </div>
+
+          <!-- Dual Realistic HD Step Photography & Technical Visuals (All 3 Scenarios • 34 Visuals) -->
+          <section id="diagram-wrap" class="gallery-grid" aria-label="Gerçekçi adım adım montaj görselleri">
+            <div onclick="openLightbox('route')" class="visual-card">
+              <div class="visual-card-head">
+                <span id="route-card-label">📍 1. Genel Yerleşim &amp; Rota Görseli</span>
+                <span style="color:var(--brand); flex-shrink:0;">🔍 2× Büyüt</span>
+              </div>
+              <div class="visual-card-img-wrap">
+                <img id="step-pic-img" class="visual-card-img" alt="Genel yerleşim ve montaj rotası görseli" loading="eager" decoding="async" />
+              </div>
+              <div class="visual-card-foot">
+                <span id="step-img-caption"></span>
+              </div>
+            </div>
+
+            <div onclick="openLightbox('pry')" class="visual-card pry-visual">
+              <div class="visual-card-head">
+                <span id="pry-card-label">🔧 2. Yakın Çekim Montaj &amp; Detay</span>
+                <span style="flex-shrink:0;">🔍 2× Büyüt</span>
+              </div>
+              <div class="visual-card-img-wrap">
+                <img id="pry-pic-img" class="visual-card-img" alt="Yakın çekim montaj, klips ve bağlantı detayı" loading="eager" decoding="async" />
+              </div>
+              <div class="visual-card-foot">
+                <span id="pry-img-caption"></span>
+              </div>
+            </div>
+          </section>
 
           <!-- Technical Prying / Mounting Card -->
           <div id="pry-card-wrap" class="pry-mechanics-card">
@@ -279,18 +283,19 @@
     <button type="button" onclick="nextStep()" class="btn btn-primary">Sonraki →</button>
   </div>
 
-  <!-- Fullscreen 2x Zoom Diagram Lightbox -->
+  <!-- Fullscreen 2x Zoom Step Photography Lightbox -->
   <div id="lightbox" onclick="closeLightbox()" class="modal-backdrop">
-    <div style="max-width:64rem; width:100%; display:flex; flex-direction:column; gap:0.5rem;" onclick="event.stopPropagation()">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; font-size:12.5px; color:#ffffff;">
-        <span id="lb-caption" style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
-        <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0;">
+    <div style="max-width:68rem; width:100%; display:flex; flex-direction:column; gap:0.5rem;" onclick="event.stopPropagation()">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; font-size:12.5px; color:#ffffff; flex-wrap:wrap;">
+        <span id="lb-caption" style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;"></span>
+        <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0; margin-left:auto;">
+          <button type="button" id="lb-switch-btn" onclick="switchLightboxImage()" class="btn btn-sm">🔄 Yakın Çekim (2/2)</button>
           <button type="button" id="lb-zoom-btn" onclick="toggleLbZoom()" class="btn btn-sm">🔍 2× Büyüt</button>
           <button type="button" onclick="closeLightbox()" class="btn btn-sm">✕ Kapat</button>
         </div>
       </div>
-      <div id="lb-scroll" style="width:100%; max-height:82vh; overflow:auto; -webkit-overflow-scrolling:touch; border-radius:0.65rem; border:1px solid rgba(255,255,255,0.3); background:#ffffff;">
-        <canvas id="lb-canvas" ondblclick="toggleLbZoom()" width="1040" height="585" style="width:100%; height:auto; display:block; margin:0 auto;"></canvas>
+      <div id="lb-scroll" style="width:100%; max-height:82vh; overflow:auto; -webkit-overflow-scrolling:touch; border-radius:0.65rem; border:1px solid rgba(255,255,255,0.3); background:#0f172a;">
+        <img id="lb-img" ondblclick="toggleLbZoom()" alt="Büyütülmüş adım montaj görseli" style="width:100%; height:auto; display:block; margin:0 auto;" />
       </div>
     </div>
   </div>
@@ -304,7 +309,7 @@
       </div>
       <div style="font-size:13px; color:var(--ink-body); line-height:1.55; display:flex; flex-direction:column; gap:0.5rem;">
         <p style="margin:0;">
-          Bu portal <strong>Service Worker</strong> ile tüm 3B modeli, 3 senaryoyu ve tedarik listenizi önbelleğe alır; kapalı otoparkta internet olmadan da çalışır:
+          Bu portal <strong>Service Worker</strong> ile tüm 3B modeli, 3 senaryodaki 34 HD montaj görselini ve tedarik listenizi önbelleğe alır; kapalı otoparkta internet olmadan da çalışır:
         </p>
         <div style="padding:0.6rem 0.75rem; border-radius:var(--radius-md); background:var(--bg-subtle); border:1px solid var(--border-hairline);">
           <div><strong>iPhone (Safari):</strong> Alt bar <strong>Paylaş</strong> → <strong>Ana Ekrana Ekle</strong></div>
@@ -324,12 +329,11 @@
   </div>
 
   <!-- Modular Portal Scripts -->
-  <script src="js/fitcamx-media.js?v=2"></script>
-  <script src="js/scenarios/fitcamx.js?v=2"></script>
-  <script src="js/scenarios/ambient-light.js?v=2"></script>
-  <script src="js/scenarios/camper-bed.js?v=2"></script>
-  <script src="js/scenarios/registry.js?v=2"></script>
-  <script src="js/t7-3d-engine.js?v=2"></script>
-  <script src="js/portal-app.js?v=2"></script>
+  <script src="js/scenarios/fitcamx.js?v=3"></script>
+  <script src="js/scenarios/ambient-light.js?v=3"></script>
+  <script src="js/scenarios/camper-bed.js?v=3"></script>
+  <script src="js/scenarios/registry.js?v=3"></script>
+  <script src="js/t7-3d-engine.js?v=3"></script>
+  <script src="js/portal-app.js?v=3"></script>
 </body>
 </html>

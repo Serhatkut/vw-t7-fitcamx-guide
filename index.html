@@ -572,7 +572,7 @@
             </div>
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.32rem;">
               <label class="toggle-chip">
-                <input id="chk-xray" type="checkbox" checked onchange="onToggleLayer()" style="accent-color:#1d4ed8;" />
+                <input id="chk-xray" type="checkbox" onchange="onToggleLayer()" style="accent-color:#1d4ed8;" />
                 <span>X-Ray</span>
               </label>
               <label class="toggle-chip">
@@ -614,7 +614,8 @@
                 <span class="touch-hint">1 parmak çevir • 2 parmak yakınlaştır</span>
                 <span class="mouse-hint">Sol tık sürükle çevir • Tekerlek yakınlaştır</span>
               </span>
-              <div style="display:flex; align-items:center; gap:0.35rem; pointer-events:auto;">
+              <div style="display:flex; align-items:center; gap:0.35rem; pointer-events:auto; flex-wrap:wrap;">
+                <button type="button" id="btn-paint" onclick="cyclePaintPreset()" class="cam-fab" title="VW Multivan T7 Dış Gövde Rengi / Bulli Çift Renk Değiştir" style="font-size:12px; font-weight:600;">🎨 Çift Renk: Mavi</button>
                 <button type="button" id="btn-clip-cam" onclick="toggleClipCam()" class="cam-fab clip-btn" title="Aktif adımın klips ve levye noktasına 3D makro yakınlaş" style="font-size:12px; font-weight:700;">🔩 Klipse Yaklaş</button>
                 <button type="button" onclick="resetStepCam()" class="cam-fab" title="3D Açıyı Sıfırla" style="font-size:12px; font-weight:600;">↺ Sıfırla</button>
                 <button type="button" onclick="zoomBy(0.80)" class="cam-fab" aria-label="Yakınlaştır">+</button>
@@ -1039,6 +1040,20 @@
     let tailgateOpen = 0, targetTailgateOpen = 0;
     let pryOpen = 1, targetPryOpen = 1;
     let clipZoomActive = false;
+    const PAINT_PRESETS = [
+      { id: 'twotone_blue',   label: '🎨 Çift Renk: Mavi',    upper: [0.81, 0.84, 0.89], lower: [0.11, 0.25, 0.45] }, // Reflex Silver + Starlight Blue
+      { id: 'twotone_orange', label: '🎨 Bulli: Turuncu',     upper: [0.82, 0.85, 0.89], lower: [0.80, 0.30, 0.08] }, // Reflex Silver + Energetic Orange
+      { id: 'reflex_silver',  label: '🎨 Refleks Gümüş',      upper: [0.79, 0.83, 0.88], lower: [0.78, 0.82, 0.87] }, // Classic Reflex Silver Metallic
+      { id: 'indium_grey',    label: '🎨 İndiyum Gri',        upper: [0.36, 0.40, 0.46], lower: [0.35, 0.39, 0.45] }  // Indium Grey Metallic
+    ];
+    let paintIndex = 0;
+    function cyclePaintPreset() {
+      paintIndex = (paintIndex + 1) % PAINT_PRESETS.length;
+      const btn = document.getElementById('btn-paint');
+      if (btn) btn.textContent = PAINT_PRESETS[paintIndex].label;
+      meshDirty = true;
+      requestRender();
+    }
 
     // Camera state: spherical orbit around (tx, ty, tz)
     // eye = [tx + dist*cos(el)*cos(az), ty + dist*sin(el), tz + dist*cos(el)*sin(az)]
@@ -1065,10 +1080,10 @@
     targetCam = { ...STEPS[1].cam };
 
     // =========================================================================
-    // 2. CAD-GRADE AUTOMOTIVE WEBGL 3D ENGINE (v6)
-    //    - 2-Part Panoramic Glass Roof (ZV8) + Molded Cantrail Headliner Tunnel
-    //    - Multi-Panel Stamped Bodywork + Beveled Shut-Lines + Split-Normal Crease
-    //    - Volumetric 3D Pillars + Stamped Steel Pinch-Weld Flanges
+    // 2. CAD-GRADE AUTOMOTIVE WEBGL 3D ENGINE (v7)
+    //    - Sculpted VW Multivan T7 Exterior + Bulli Two-Tone & Metallic Paint
+    //    - 2-Part Panoramic Glass Roof (ZV8) + Curved Silver Roof Rails + Spoiler
+    //    - Wraparound Bumpers, 3D IQ.LIGHT Matrix Headlamps & LED Taillights
     //    - Thick-Walled Pry Trims + Exact 3D Clips + Animated 3D Blue POM Pry Lever
     // =========================================================================
     const glCanvas = document.getElementById('gl-canvas');
@@ -1110,18 +1125,18 @@
       // High-Contrast Automotive Design Studio Environment Map (Softboxes + Horizon Belt)
       vec3 studioEnv(vec3 R) {
         float y = clamp(R.y, -1.0, 1.0);
-        vec3 skyTop = vec3(0.80, 0.88, 0.98);
+        vec3 skyTop = vec3(0.76, 0.85, 0.97);
         vec3 skyHor = vec3(0.98, 0.99, 1.00);
-        vec3 darkHorizon = vec3(0.42, 0.48, 0.57);
-        vec3 ground = vec3(0.72, 0.77, 0.84);
+        vec3 darkHorizon = vec3(0.32, 0.38, 0.48);
+        vec3 ground = vec3(0.68, 0.74, 0.82);
         vec3 base = y >= 0.0
-          ? mix(skyHor, skyTop, pow(y, 0.52))
-          : mix(darkHorizon, ground, smoothstep(0.0, 0.38, -y));
+          ? mix(skyHor, skyTop, pow(y, 0.50))
+          : mix(darkHorizon, ground, smoothstep(0.0, 0.36, -y));
         // Twin overhead studio LED softbox strips + lateral highlight tube
-        float sb1 = smoothstep(0.50, 0.70, y) * (1.0 - smoothstep(0.20, 0.52, abs(R.z - 0.34))) * (1.0 - smoothstep(0.76, 0.96, abs(R.x)));
-        float sb2 = smoothstep(0.44, 0.66, y) * (1.0 - smoothstep(0.18, 0.48, abs(R.z + 0.38))) * (1.0 - smoothstep(0.76, 0.96, abs(R.x)));
-        float sideTube = exp(-pow((y - 0.14) * 11.0, 2.0)) * 0.28;
-        return base + vec3(0.46) * (sb1 + sb2) + vec3(sideTube);
+        float sb1 = smoothstep(0.48, 0.68, y) * (1.0 - smoothstep(0.18, 0.50, abs(R.z - 0.34))) * (1.0 - smoothstep(0.76, 0.96, abs(R.x)));
+        float sb2 = smoothstep(0.42, 0.64, y) * (1.0 - smoothstep(0.16, 0.46, abs(R.z + 0.38))) * (1.0 - smoothstep(0.76, 0.96, abs(R.x)));
+        float sideTube = exp(-pow((y - 0.13) * 12.0, 2.0)) * 0.32;
+        return base + vec3(0.50) * (sb1 + sb2) + vec3(sideTube);
       }
 
       void main() {
@@ -1130,7 +1145,7 @@
           vec3 N0 = normalize(vNorm);
           vec3 V0 = normalize(uEye - vPos);
           if (dot(N0, V0) < 0.0) N0 = -N0;
-          float tubeShade = 0.76 + 0.24 * max(dot(N0, V0), 0.0);
+          float tubeShade = 0.78 + 0.22 * max(dot(N0, V0), 0.0);
           gl_FragColor = vec4(min(vCol.rgb * tubeShade * vAO, vec3(1.0)), vCol.a);
           return;
         }
@@ -1165,13 +1180,14 @@
           float spec = pow(max(dot(N, H1), 0.0), 26.0) * 0.09 + pow(max(dot(N, H2), 0.0), 20.0) * 0.045;
           color = vCol.rgb * grain * (0.35 + 0.47 * d1 + 0.23 * d2 + 0.11 * d3 + 0.12 * hemi) * ao + vec3(spec * vAO);
         } else if (vMat < 1.5) {
-          // 1: Metallic Automotive Basecoat + High-Gloss Clearcoat + Shut-Line Cavity AO
-          float sparkle = 0.988 + 0.012 * sin(vPos.x * 920.0) * sin(vPos.y * 920.0 + vPos.z * 920.0);
-          float flakeSpec = pow(max(dot(N, H1), 0.0), 20.0) * 0.25 + pow(max(dot(N, H2), 0.0), 16.0) * 0.13;
-          float coatSpec  = pow(max(dot(N, H1), 0.0), 135.0) * 0.62 + pow(max(dot(N, H2), 0.0), 95.0) * 0.30;
-          vec3 baseLit = vCol.rgb * sparkle * (0.29 + 0.51 * d1 + 0.24 * d2 + 0.10 * d3 + 0.14 * hemi) * ao + vCol.rgb * flakeSpec * ao;
+          // 1: Metallic Flop Basecoat + High-Gloss Clearcoat + Shut-Line Cavity AO
+          float sparkle = 0.986 + 0.014 * sin(vPos.x * 920.0) * sin(vPos.y * 920.0 + vPos.z * 920.0);
+          vec3 flopCol = mix(vCol.rgb * 1.06, vCol.rgb * 0.74, pow(1.0 - ndv, 1.55));
+          float flakeSpec = pow(max(dot(N, H1), 0.0), 22.0) * 0.28 + pow(max(dot(N, H2), 0.0), 16.0) * 0.15;
+          float coatSpec  = pow(max(dot(N, H1), 0.0), 145.0) * 0.68 + pow(max(dot(N, H2), 0.0), 98.0) * 0.32;
+          vec3 baseLit = flopCol * sparkle * (0.28 + 0.52 * d1 + 0.24 * d2 + 0.10 * d3 + 0.14 * hemi) * ao + flopCol * flakeSpec * ao;
           vec3 env = studioEnv(R);
-          float reflMix = clamp((0.10 + 0.48 * fresnel) * clamp(vAO * 1.15, 0.15, 1.0), 0.0, 0.66);
+          float reflMix = clamp((0.09 + 0.50 * fresnel) * clamp(vAO * 1.15, 0.15, 1.0), 0.0, 0.68);
           color = mix(baseLit, env, reflMix) + vec3(coatSpec * alpha * clamp(vAO, 0.2, 1.0));
         } else if (vMat < 2.5) {
           // 2: Laminated Tinted Glass & UV/Low-E Panoramic Skylight
@@ -1623,16 +1639,20 @@
       const showAirbag = document.getElementById('chk-airbag').checked;
       const showClips  = document.getElementById('chk-clips') ? document.getElementById('chk-clips').checked : true;
 
-      // Automotive Showroom Materials & Palette
-      const cPaint        = [0.79, 0.83, 0.88, 1.0]; // VW Reflex Silver Metallic
-      const cShutLine     = [0.06, 0.08, 0.11, 1.0]; // Deep body-in-white shut-line shadow
+      // Automotive Showroom Materials & VW Multivan T7 Two-Tone / Metallic Palette
+      const preset        = PAINT_PRESETS[paintIndex] || PAINT_PRESETS[0];
+      const cPaintUpper   = [preset.upper[0], preset.upper[1], preset.upper[2], 1.0];
+      const cPaintLower   = [preset.lower[0], preset.lower[1], preset.lower[2], 1.0];
+      const cPaint        = cPaintUpper;
+      const cShutLine     = [0.05, 0.07, 0.10, 1.0]; // Deep body-in-white shut-line shadow
       const cBodySteel    = [0.64, 0.68, 0.74, 1.0]; // Stamped structural pinch-weld steel
-      const cRoofXray     = [0.79, 0.83, 0.88, xray ? 0.19 : 1.0];
-      const cPillarXray   = [0.76, 0.80, 0.86, xray ? 0.26 : 1.0];
-      const cBlackPillar  = [0.08, 0.10, 0.13, xray ? 0.28 : 1.0];
-      const cGlossBlack   = [0.08, 0.10, 0.13, 1.0];
+      const cRoofXray     = [preset.upper[0], preset.upper[1], preset.upper[2], xray ? 0.19 : 1.0];
+      const cPillarXray   = [preset.upper[0]*0.97, preset.upper[1]*0.97, preset.upper[2]*0.98, xray ? 0.25 : 1.0];
+      const cBlackPillar  = [0.07, 0.09, 0.12, xray ? 0.26 : 1.0];
+      const cGlossBlack   = [0.07, 0.09, 0.12, 1.0];
       const cSatinBlack   = [0.14, 0.16, 0.20, 1.0];
       const cEPDM         = [0.11, 0.13, 0.16, 1.0];
+      const cSilverRail   = [0.84, 0.87, 0.92, xray ? 0.28 : 1.0];
       const cHeadliner    = [0.85, 0.86, 0.88, 1.0]; // VW Light Pearl-Grey Headliner
       const cHeadlinerRHS = [0.84, 0.86, 0.89, xray ? 0.26 : 1.0];
       const cTrimInner    = [0.24, 0.27, 0.32, 1.0]; // Molded ABS inner rib surface
@@ -1641,16 +1661,19 @@
       const cSeatBolster  = [0.23, 0.26, 0.31, 1.0];
       const cSeatCenter   = [0.56, 0.58, 0.62, 1.0];
       const cFloorWood    = [0.27, 0.26, 0.25, 1.0];
-      const cChrome       = [0.91, 0.94, 0.98, 1.0];
+      const cChrome       = [0.92, 0.95, 0.99, 1.0];
       const cBrakeDisc    = [0.64, 0.67, 0.72, 1.0];
-      const cCaliper      = [0.20, 0.42, 0.78, 1.0];
-      const cTire         = [0.11, 0.12, 0.14, 1.0];
-      const cGlass        = [0.34, 0.54, 0.70, xray ? 0.12 : 0.33];
-      const cPanoGlass    = [0.08, 0.15, 0.24, xray ? 0.18 : 0.60]; // UV Low-E Tinted Panoramic Glass
-      const cPanoFrit     = [0.06, 0.08, 0.11, xray ? 0.36 : 0.94]; // Black Ceramic Frit Perimeter
+      const cCaliper      = [0.18, 0.40, 0.78, 1.0];
+      const cTire         = [0.10, 0.11, 0.13, 1.0];
+      const cGlassFront   = [0.30, 0.49, 0.62, xray ? 0.11 : 0.34]; // Solar-Tinted Front Glazing
+      const cGlassPrivacy = [0.08, 0.14, 0.19, xray ? 0.12 : 0.68]; // VW 65% Privacy Dark Rear Glazing
+      const cWindowFrit   = [0.06, 0.08, 0.11, xray ? 0.16 : 0.96]; // Flush Ceramic Frit Window Border
+      const cPanoGlass    = [0.08, 0.15, 0.24, xray ? 0.18 : 0.62]; // UV Low-E Tinted Panoramic Glass
+      const cPanoFrit     = [0.06, 0.08, 0.11, xray ? 0.34 : 0.95]; // Black Ceramic Frit Perimeter
       const cHeadlight    = [0.96, 0.99, 1.00, 1.0];
       const cAmbientLED   = [0.92, 0.96, 1.00, 1.0];
-      const cTaillight    = [0.92, 0.11, 0.16, 1.0];
+      const cTaillight    = [0.94, 0.10, 0.15, 1.0];
+      const cTailHousing  = [0.24, 0.04, 0.07, 1.0];
       const cD1130        = [0.14, 0.16, 0.20, 1.0];
       const cPryActive    = [0.04, 0.75, 0.93, xray ? 0.34 : 0.86];
       const cPryIdle      = [0.05, 0.66, 0.83, xray ? 0.26 : 0.80];
@@ -1660,31 +1683,40 @@
       const cAirbagCloth  = [0.96, 0.96, 0.98, 1.0];
       const cAirbagRed    = [0.92, 0.20, 0.22, 1.0];
 
-      // 0. SHOWROOM STUDIO TURNTABLE & SOFT MULTI-RING CONTACT SHADOWS
-      const padSegs = 48;
+      // 0. SHOWROOM STUDIO TURNTABLE & SOFT UNDERBODY + 4-TIRE CONTACT SHADOWS
+      const padSegs = 56;
       for (let i = 0; i < padSegs; i++) {
         const a0 = (i / padSegs) * Math.PI * 2, a1 = ((i + 1) / padSegs) * Math.PI * 2;
         const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-        pushTri(opaque, [0, -0.004, 0], [c0*3.4, -0.004, s0*2.1], [c1*3.4, -0.004, s1*2.1], [0.91, 0.94, 0.97, 1.0], 4, [0,1,0]);
-        pushQuad(opaque, [c0*3.38, -0.003, s0*2.08], [c1*3.38, -0.003, s1*2.08], [c1*3.42, -0.003, s1*2.11], [c0*3.42, -0.003, s0*2.11], [0.80, 0.85, 0.91, 1.0], 4);
+        pushTri(opaque, [0, -0.004, 0], [c0*3.5, -0.004, s0*2.18], [c1*3.5, -0.004, s1*2.18], [0.92, 0.95, 0.98, 1.0], 4, [0,1,0]);
+        pushQuad(opaque, [c0*3.47, -0.003, s0*2.15], [c1*3.47, -0.003, s1*2.15], [c1*3.52, -0.003, s1*2.19], [c0*3.52, -0.003, s0*2.19], [0.80, 0.85, 0.91, 1.0], 4);
       }
       for (let ring = 0; ring < 10; ring++) {
         const t0 = ring / 10, t1 = (ring + 1) / 10;
-        const rx0 = 2.15 + t0 * 0.55, rz0 = 0.78 + t0 * 0.36;
-        const rx1 = 2.15 + t1 * 0.55, rz1 = 0.78 + t1 * 0.36;
-        const alpha = (1.0 - t0) * 0.22;
+        const rx0 = 2.22 + t0 * 0.56, rz0 = 0.82 + t0 * 0.38;
+        const rx1 = 2.22 + t1 * 0.56, rz1 = 0.82 + t1 * 0.38;
+        const alpha = (1.0 - t0) * 0.26;
         if (ring === 0) {
-          for (let i = 0; i < 32; i++) {
-            const a0 = (i / 32) * Math.PI * 2, a1 = ((i + 1) / 32) * Math.PI * 2;
-            pushTri(transGlass, [0, 0.002, 0], [Math.cos(a0)*rx0, 0.002, Math.sin(a0)*rz0], [Math.cos(a1)*rx0, 0.002, Math.sin(a1)*rz0], [0.08, 0.12, 0.18, 0.28], 4, [0,1,0]);
+          for (let i = 0; i < 36; i++) {
+            const a0 = (i / 36) * Math.PI * 2, a1 = ((i + 1) / 36) * Math.PI * 2;
+            pushTri(transGlass, [0, 0.002, 0], [Math.cos(a0)*rx0, 0.002, Math.sin(a0)*rz0], [Math.cos(a1)*rx0, 0.002, Math.sin(a1)*rz0], [0.06, 0.10, 0.16, 0.34], 4, [0,1,0]);
           }
         }
-        for (let i = 0; i < 32; i++) {
-          const a0 = (i / 32) * Math.PI * 2, a1 = ((i + 1) / 32) * Math.PI * 2;
+        for (let i = 0; i < 36; i++) {
+          const a0 = (i / 36) * Math.PI * 2, a1 = ((i + 1) / 36) * Math.PI * 2;
           pushQuad(transGlass,
             [Math.cos(a0)*rx0, 0.002, Math.sin(a0)*rz0], [Math.cos(a1)*rx0, 0.002, Math.sin(a1)*rz0],
             [Math.cos(a1)*rx1, 0.002, Math.sin(a1)*rz1], [Math.cos(a0)*rx1, 0.002, Math.sin(a0)*rz1],
-            [0.08, 0.12, 0.18, alpha], 4);
+            [0.06, 0.10, 0.16, alpha], 4);
+        }
+      }
+      // Crisp 4-Tire Ground Contact AO Shadow Patches
+      for (const wx of [-1.562, 1.562]) {
+        for (const wz of [-0.825, 0.825]) {
+          for (let i = 0; i < 18; i++) {
+            const a0 = (i / 18) * Math.PI * 2, a1 = ((i + 1) / 18) * Math.PI * 2;
+            pushTri(transGlass, [wx, 0.003, wz], [wx + Math.cos(a0)*0.28, 0.003, wz + Math.sin(a0)*0.17], [wx + Math.cos(a1)*0.28, 0.003, wz + Math.sin(a1)*0.17], [0.03, 0.05, 0.09, 0.42], 4, [0,1,0]);
+          }
         }
       }
 
@@ -1822,129 +1854,174 @@
       pushBox(opaque, -1.228, 1.652, -0.105, -1.202, 1.676, -0.088, [0.85, 0.18, 0.20, 1.0], 0); // Red locking tab
       pushTube(opaque, [[-1.22, 1.67, -0.064], [-1.19, 1.64, -0.105], [-1.23, 1.60, -0.075], [-1.27, 1.57, -0.065]], 0.0075, cSatinBlack, 8, 0);
 
-      // 2. REALISTIC 18" TWO-TONE "DUNDROD" ALLOY WHEELS, TIRES, BRAKE ROTORS & CALIPERS
+      // 2. REALISTIC 19" TWO-TONE "HALMSTAD" DIAMOND-CUT ALLOY WHEELS, TIRES & BRAKES
       for (const wx of [-1.562, 1.562]) {
         for (const side of [-1, 1]) {
-          const zOut = side * 0.935, zIn = side * 0.705;
-          const rTire = 0.348, rRim = 0.232, rDisc = 0.168;
-          const segs = 28;
+          const zOut = side * 0.936, zIn = side * 0.700;
+          const rTire = 0.348, rRim = 0.240, rDisc = 0.174;
+          const segs = 32;
           const tireProf = [
-            [rRim, zIn],
-            [rTire - 0.018, zIn + side * 0.02],
-            [rTire, (zIn + zOut) * 0.5],
-            [rTire - 0.014, zOut - side * 0.018],
-            [rRim, zOut]
+            [rRim,         zIn],
+            [rTire - 0.022, zIn + side * 0.018],
+            [rTire - 0.004, zIn + side * 0.048],
+            [rTire,        (zIn + zOut) * 0.5],
+            [rTire - 0.004, zOut - side * 0.044],
+            [rTire - 0.020, zOut - side * 0.014],
+            [rRim,         zOut]
           ];
-          const tireGrid = [];
+          const tireGrid = [], tireAO = [];
           for (let i = 0; i <= segs; i++) {
             const a = (i / segs) * Math.PI * 2;
             const ca = Math.cos(a), sa = Math.sin(a);
+            const groundShade = 0.68 + 0.32 * Math.max(0, sa * 0.5 + 0.5);
             tireGrid.push(tireProf.map(([rr, zz]) => [wx + ca * rr, rTire + sa * rr, zz]));
+            tireAO.push([0.45*groundShade, 0.60*groundShade, 0.85*groundShade, 0.92*groundShade, 0.95*groundShade, 0.92*groundShade, 0.88*groundShade]);
           }
-          pushSmoothGrid(opaque, tireGrid, cTire, 0, side > 0);
+          pushSmoothGrid(opaque, tireGrid, cTire, 0, side > 0, tireAO);
 
+          // Gloss-black inner wheel barrel + ventilated steel brake rotor + VW blue caliper
           for (let i = 0; i < segs; i++) {
             const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
             const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-            pushTri(opaque, [wx, rTire, zOut - side*0.055], [wx + c0*rRim, rTire + s0*rRim, zOut - side*0.055], [wx + c1*rRim, rTire + s1*rRim, zOut - side*0.055], cGlossBlack, 0, [0, 0, side], 0.30);
+            pushTri(opaque, [wx, rTire, zOut - side*0.058], [wx + c0*rRim, rTire + s0*rRim, zOut - side*0.058], [wx + c1*rRim, rTire + s1*rRim, zOut - side*0.058], cGlossBlack, 0, [0, 0, side], 0.24);
             pushQuad(opaque,
-              [wx + c0*0.075, rTire + s0*0.075, zOut - side*0.038],
-              [wx + c1*0.075, rTire + s1*0.075, zOut - side*0.038],
+              [wx + c0*0.072, rTire + s0*0.072, zOut - side*0.038],
+              [wx + c1*0.072, rTire + s1*0.072, zOut - side*0.038],
               [wx + c1*rDisc, rTire + s1*rDisc, zOut - side*0.038],
               [wx + c0*rDisc, rTire + s0*rDisc, zOut - side*0.038], cBrakeDisc, 3, 0.85);
-          }
-          const calX = wx < 0 ? wx + 0.11 : wx - 0.11;
-          pushRoundedBox(opaque, calX, rTire + 0.07, zOut - side*0.028, 0.042, 0.068, 0.018, 0.012, cCaliper, 1, 0);
-
-          for (let i = 0; i < segs; i++) {
-            const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+            // Machined outer diamond-cut alloy flange + gloss-black inner pocket ring
             pushQuad(opaque,
-              [wx + Math.cos(a0)*(rRim-0.018), rTire + Math.sin(a0)*(rRim-0.018), zOut + side*0.004],
-              [wx + Math.cos(a1)*(rRim-0.018), rTire + Math.sin(a1)*(rRim-0.018), zOut + side*0.004],
-              [wx + Math.cos(a1)*rRim,         rTire + Math.sin(a1)*rRim,         zOut + side*0.002],
-              [wx + Math.cos(a0)*rRim,         rTire + Math.sin(a0)*rRim,         zOut + side*0.002], cChrome, 3);
+              [wx + c0*(rRim-0.018), rTire + s0*(rRim-0.018), zOut + side*0.005],
+              [wx + c1*(rRim-0.018), rTire + s1*(rRim-0.018), zOut + side*0.005],
+              [wx + c1*rRim,         rTire + s1*rRim,         zOut + side*0.002],
+              [wx + c0*rRim,         rTire + s0*rRim,         zOut + side*0.002], cChrome, 3);
             pushTri(opaque,
-              [wx, rTire, zOut + side*0.008],
-              [wx + Math.cos(a0)*0.055, rTire + Math.sin(a0)*0.055, zOut + side*0.005],
-              [wx + Math.cos(a1)*0.055, rTire + Math.sin(a1)*0.055, zOut + side*0.005], cGlossBlack, 1, [0, 0, side]);
+              [wx, rTire, zOut + side*0.010],
+              [wx + c0*0.058, rTire + s0*0.058, zOut + side*0.006],
+              [wx + c1*0.058, rTire + s1*0.058, zOut + side*0.006], cGlossBlack, 1, [0, 0, side]);
           }
+          const calX = wx < 0 ? wx + 0.115 : wx - 0.115;
+          pushRoundedBox(opaque, calX, rTire + 0.072, zOut - side*0.026, 0.044, 0.074, 0.020, 0.012, cCaliper, 1, 0);
+
+          // 5 Twin-Branch Diamond-Cut Y-Spokes + Gloss-Black Side Chamfers + 5 Chrome Lug Bolts + VW Hub Ring
           for (let sp = 0; sp < 5; sp++) {
             const baseA = (sp / 5) * Math.PI * 2;
-            for (const branch of [-0.14, 0.14]) {
-              const aIn = baseA + branch * 0.35, aOut = baseA + branch;
-              const wSp = 0.065;
+            const boltX = wx + Math.cos(baseA + 0.31) * 0.038, boltY = rTire + Math.sin(baseA + 0.31) * 0.038;
+            pushRoundedBox(opaque, boltX, boltY, zOut + side*0.008, 0.006, 0.006, 0.004, 0.003, cChrome, 3);
+            for (const branch of [-0.155, 0.155]) {
+              const aIn = baseA + branch * 0.30, aOut = baseA + branch * 1.05;
+              const wIn = 0.048, wOut = 0.034;
               pushQuad(opaque,
-                [wx + Math.cos(aIn - wSp)*0.052,  rTire + Math.sin(aIn - wSp)*0.052,  zOut + side*0.006],
-                [wx + Math.cos(aOut - wSp*0.5)*(rRim-0.015), rTire + Math.sin(aOut - wSp*0.5)*(rRim-0.015), zOut + side*0.005],
-                [wx + Math.cos(aOut + wSp*0.5)*(rRim-0.015), rTire + Math.sin(aOut + wSp*0.5)*(rRim-0.015), zOut + side*0.005],
-                [wx + Math.cos(aIn + wSp)*0.052,  rTire + Math.sin(aIn + wSp)*0.052,  zOut + side*0.006], cChrome, 3);
+                [wx + Math.cos(aIn - wIn)*0.054,  rTire + Math.sin(aIn - wIn)*0.054,  zOut + side*0.008],
+                [wx + Math.cos(aOut - wOut)*(rRim-0.016), rTire + Math.sin(aOut - wOut)*(rRim-0.016), zOut + side*0.005],
+                [wx + Math.cos(aOut + wOut)*(rRim-0.016), rTire + Math.sin(aOut + wOut)*(rRim-0.016), zOut + side*0.005],
+                [wx + Math.cos(aIn + wIn)*0.054,  rTire + Math.sin(aIn + wIn)*0.054,  zOut + side*0.008], cChrome, 3);
             }
           }
+          const hubRing = [];
+          for (let i = 0; i <= 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            hubRing.push([wx + Math.cos(a)*0.022, rTire + Math.sin(a)*0.022, zOut + side*0.011]);
+          }
+          pushTube(opaque, hubRing, 0.0025, cChrome, 6, 3);
         }
       }
 
-      // 3. MULTI-PANEL STAMPED VW MULTIVAN T7 BODYWORK (Beveled Shut-Lines + Split-Normal Bulli Crease)
+      // =======================================================================
+      // 3. SCULPTED WATERTIGHT VW MULTIVAN T7 BODYWORK, WRAPAROUND BUMPERS,
+      //    CLAMSHELL HOOD, 3D IQ.LIGHT HEADLAMPS & HORIZONTAL LED TAILLIGHTS
+      // =======================================================================
       const archCutY = x => {
-        let yMin = 0.255;
+        let yMin = 0.252;
         for (const wx of [-1.562, 1.562]) {
           const dx = x - wx;
-          if (Math.abs(dx) < 0.405) {
-            const archY = 0.348 + Math.sqrt(Math.max(0, 0.405*0.405 - dx*dx));
+          if (Math.abs(dx) < 0.406) {
+            const archY = 0.348 + Math.sqrt(Math.max(0, 0.406*0.406 - dx*dx));
             if (archY > yMin) yMin = archY;
           }
         }
         return yMin;
       };
 
-      const evalFlankStation = (x, side, insetZ = 0) => {
-        const yb = archCutY(x);
-        const endTaper = x < -2.05 ? Math.pow((-2.05 - x) / 0.35, 2) * 0.082
-                       : (x > 2.15 ? Math.pow((x - 2.15) / 0.28, 2) * 0.052 : 0.0);
-        let flare = 0;
+      const endTaperAt = x => {
+        if (x < -1.967) return 0.076 * Math.pow((-1.967 - x) / 0.393, 2); // 0 at wheel arch -> 0.076 at headlamp corner (-2.360)
+        if (x >  2.080) return 0.056 * Math.pow((x - 2.080) / 0.345, 2);  // 0 at rear axle -> 0.056 at D-pillar corner (+2.425)
+        return 0.0;
+      };
+
+      const flareAt = x => {
+        let fl = 0;
         for (const wx of [-1.562, 1.562]) {
           const d = Math.abs(x - wx);
-          if (d < 0.49) flare = Math.max(flare, Math.cos((d / 0.49) * Math.PI * 0.5) * 0.020);
+          if (d < 0.50) fl = Math.max(fl, Math.cos((d / 0.50) * Math.PI * 0.5) * 0.022);
         }
-        const yTop = x < -1.73 ? 0.962 + ((x + 2.38) / 0.65) * 0.203 : 1.165;
-        const yCrease = Math.min(yTop - 0.026, 0.922 + (x + 2.4) * 0.0052);
-        const yUndercut = Math.max(yb + 0.02, Math.min(yCrease - 0.16, 0.415));
-        const yMidLow = yb + (yUndercut - yb) * 0.55;
-        const yBelly  = yUndercut + (yCrease - yUndercut) * 0.54;
-        const yShelf  = yCrease + (yTop - yCrease) * 0.32;
+        return fl;
+      };
+
+      const fenderTopY = x => {
+        if (x >= -1.730) return 1.168;
+        const t = Math.max(0, Math.min(1, (x + 2.360) / 0.630));
+        return 0.962 + 0.206 * Math.pow(t, 0.86);
+      };
+
+      const frontBumperSeamY = x => {
+        const t = Math.max(0, Math.min(1, (-1.967 - x) / 0.393));
+        return 0.585 + 0.263 * t; // 0.585 at wheel arch -> 0.848 under headlamp corner
+      };
+
+      const rearBumperSeamY = x => {
+        const t = Math.max(0, Math.min(1, (x - 1.967) / 0.458));
+        return 0.555 - 0.045 * t; // 0.555 at wheel arch -> 0.510 at rear load sill
+      };
+
+      const bulliCreaseY = x => 0.925 + (x + 2.360) * 0.0052;
+
+      const evalFlankStation = (x, side, insetZ = 0) => {
+        const baseArch = archCutY(x);
+        const yb = x < -1.967 ? Math.max(baseArch, frontBumperSeamY(x))
+                 : (x > 1.967 ? Math.max(baseArch, rearBumperSeamY(x)) : baseArch);
+        const taper = endTaperAt(x);
+        const flare = flareAt(x);
+        const yTop = fenderTopY(x);
+        const yCrease = Math.min(yTop - 0.026, bulliCreaseY(x));
+        const yUndercut = Math.max(yb + 0.015, Math.min(yCrease - 0.14, 0.420));
+        const yMidLow = yb + (yUndercut - yb) * 0.52;
+        const yBelly  = yUndercut + (yCrease - yUndercut) * 0.55;
+        const yShelf  = yCrease + (yTop - yCrease) * 0.35;
 
         return {
           lower: [
-            [x, yb,        side * (0.918 - endTaper + flare * 0.85 - insetZ)],
-            [x, yMidLow,   side * (0.934 - endTaper + flare * 0.90 - insetZ)],
-            [x, yUndercut, side * (0.946 - endTaper + flare * 0.95 - insetZ)],
-            [x, yBelly,    side * (0.966 - endTaper + flare * 0.72 - insetZ)],
-            [x, yCrease,   side * (0.961 - endTaper + flare * 0.30 - insetZ)]
+            [x, yb,        side * (0.920 - taper + flare * 0.86 - insetZ)],
+            [x, yMidLow,   side * (0.936 - taper + flare * 0.92 - insetZ)],
+            [x, yUndercut, side * (0.948 - taper + flare * 0.96 - insetZ)],
+            [x, yBelly,    side * (0.968 - taper + flare * 0.72 - insetZ)],
+            [x, yCrease,   side * (0.962 - taper + flare * 0.30 - insetZ)]
           ],
           upper: [
-            [x, yCrease,   side * (0.961 - endTaper + flare * 0.30 - insetZ)],
-            [x, yShelf,    side * (0.947 - endTaper + flare * 0.12 - insetZ)],
-            [x, yTop,      side * (0.932 - endTaper - insetZ)]
+            [x, yCrease,   side * (0.962 - taper + flare * 0.30 - insetZ)],
+            [x, yShelf,    side * (0.948 - taper + flare * 0.12 - insetZ)],
+            [x, yTop,      side * (0.932 - taper - insetZ)]
           ]
         };
       };
 
-      // Build individual stamped side panels with 3D inward-rolled beveled shut-lines & split-normal shoulder crease
+      // Build 4 Individual Stamped Side Panels per Flank (Two-Tone Split right at Bulli Shoulder Crease!)
       const sidePanels = [
-        { x0: -2.380, x1: -1.096, nx: 15, bevStart: false, bevEnd: true  }, // 1. Front Fender
+        { x0: -2.360, x1: -1.096, nx: 16, bevStart: false, bevEnd: true  }, // 1. Front Fender
         { x0: -1.085, x1: -0.117, nx: 12, bevStart: true,  bevEnd: true  }, // 2. Front Door
-        { x0: -0.106, x1:  1.174, nx: 15, bevStart: true,  bevEnd: true  }, // 3. Sliding Door
-        { x0:  1.185, x1:  2.400, nx: 15, bevStart: true,  bevEnd: false }  // 4. Rear Quarter Panel
+        { x0: -0.106, x1:  1.174, nx: 16, bevStart: true,  bevEnd: true  }, // 3. Sliding Door
+        { x0:  1.185, x1:  2.425, nx: 16, bevStart: true,  bevEnd: false }  // 4. Rear Quarter Panel (extends cleanly to tailgate corner!)
       ];
 
       for (const side of [-1, 1]) {
         for (const pnl of sidePanels) {
           const xs = [];
-          const aoCols = [];
           if (pnl.bevStart) { xs.push({ x: pnl.x0, ins: 0.0065, ao: 0.22 }); xs.push({ x: pnl.x0 + 0.005, ins: 0.001, ao: 0.90 }); }
           for (let i = 0; i <= pnl.nx; i++) {
             const t = i / pnl.nx;
-            const x = (pnl.bevStart ? pnl.x0 + 0.014 : pnl.x0) + t * ((pnl.bevEnd ? pnl.x1 - 0.014 : pnl.x1) - (pnl.bevStart ? pnl.x0 + 0.014 : pnl.x0));
-            xs.push({ x, ins: 0.0, ao: 1.0 });
+            const xStart = pnl.bevStart ? pnl.x0 + 0.014 : pnl.x0;
+            const xEnd   = pnl.bevEnd   ? pnl.x1 - 0.014 : pnl.x1;
+            xs.push({ x: xStart + t * (xEnd - xStart), ins: 0.0, ao: 1.0 });
           }
           if (pnl.bevEnd) { xs.push({ x: pnl.x1 - 0.005, ins: 0.001, ao: 0.90 }); xs.push({ x: pnl.x1, ins: 0.0065, ao: 0.22 }); }
 
@@ -1956,155 +2033,317 @@
             lowAO.push(prof.lower.map((_, idx) => idx === 0 ? st.ao * 0.88 : st.ao));
             upAO.push(prof.upper.map((_, idx) => idx === 0 ? st.ao * 0.96 : st.ao));
           }
-          // Split-normal rendering: lower convex body & upper tumblehome shoulder shelf meet at a razor-sharp Bulli crease!
-          pushSmoothGrid(opaque, lowGrid, cPaint, 1, side < 0, lowAO);
-          pushSmoothGrid(opaque, upGrid,  cPaint, 1, side < 0, upAO);
+          pushSmoothGrid(opaque, lowGrid, cPaintLower, 1, side < 0, lowAO);
+          pushSmoothGrid(opaque, upGrid,  cPaintUpper, 1, side < 0, upAO);
         }
 
         // Deep Body-in-White Recessed Backing Strips Behind All 3 Vertical Door Shut-Lines
         for (const gx of [-1.0905, -0.1115, 1.1795]) {
           const yb = archCutY(gx);
-          pushQuad(opaque, [gx - 0.009, yb, side * 0.935], [gx + 0.009, yb, side * 0.935], [gx + 0.009, 1.163, side * 0.922], [gx - 0.009, 1.163, side * 0.922], cShutLine, 0, 0.12);
+          pushQuad(opaque, [gx - 0.009, yb, side * 0.935], [gx + 0.009, yb, side * 0.935], [gx + 0.009, 1.166, side * 0.924], [gx - 0.009, 1.166, side * 0.924], cShutLine, 0, 0.12);
         }
 
-        // Diagonal Bumper-to-Fender Split Seams (Front & Rear) + Fuel / eHybrid Port Flap Seam
-        pushTube(opaque, [[-2.04, 0.56, side*0.934], [-2.22, 0.72, side*0.920], [-2.37, 0.845, side*0.892]], 0.0024, cShutLine, 5, 0, 0.18);
-        pushTube(opaque, [[ 1.96, 0.56, side*0.946], [ 2.22, 0.74, side*0.934], [ 2.42, 0.955, side*0.898]], 0.0024, cShutLine, 5, 0, 0.18);
+        // Rear D-Pillar / Trunk Aperture Return Jamb (Seals Rear Quarter to Tailgate with 0 Corner Slit!)
+        pushQuadAO(opaque,
+          [2.425, 0.510, side * 0.886], [2.425, 1.168, side * 0.876],
+          [2.408, 1.168, side * 0.815], [2.408, 0.510, side * 0.815],
+          cSatinBlack, 0, 0.82, 0.82, 0.30, 0.30);
+
+        // Crisp Bumper-to-Fender Diagonal Shut-Line Seams + Fuel / eHybrid Port Flaps
+        const fSeamPts = [], rSeamPts = [];
+        for (let i = 0; i <= 8; i++) {
+          const xf = -1.967 - (i / 8) * 0.393;
+          fSeamPts.push([xf, frontBumperSeamY(xf), side * (0.936 - endTaperAt(xf) + flareAt(xf)*0.86)]);
+          const xr = 1.967 + (i / 8) * 0.458;
+          rSeamPts.push([xr, rearBumperSeamY(xr), side * (0.936 - endTaperAt(xr) + flareAt(xr)*0.86)]);
+        }
+        pushTube(opaque, fSeamPts, 0.0022, cShutLine, 5, 0, 0.16);
+        pushTube(opaque, rSeamPts, 0.0022, cShutLine, 5, 0, 0.16);
+
         if (side > 0) {
-          // Driver-side fuel filler flap beveled outline behind B-pillar/sliding door area
-          const fx0 = 1.24, fx1 = 1.41, fy0 = 0.79, fy1 = 0.91, fz = side * 0.960;
+          const fx0 = 1.24, fx1 = 1.41, fy0 = 0.78, fy1 = 0.90, fz = side * 0.963;
           pushTube(opaque, [[fx0,fy0,fz],[fx1,fy0,fz],[fx1,fy1,fz],[fx0,fy1,fz],[fx0,fy0,fz]], 0.0020, cShutLine, 5, 0, 0.22);
         } else {
-          // Passenger front fender eHybrid / service flap outline ahead of front door
-          const fx0 = -1.30, fx1 = -1.14, fy0 = 0.77, fy1 = 0.89, fz = side * 0.962;
+          const fx0 = -1.30, fx1 = -1.14, fy0 = 0.77, fy1 = 0.89, fz = side * 0.963;
           pushTube(opaque, [[fx0,fy0,fz],[fx1,fy0,fz],[fx1,fy1,fz],[fx0,fy1,fz],[fx0,fy0,fz]], 0.0020, cShutLine, 5, 0, 0.22);
         }
 
-        // Sculpted Lower Rocker Sill Cladding + Recessed Pinch Seam
-        pushQuadAO(opaque, [-1.14, 0.235, side*0.902], [1.14, 0.235, side*0.902], [1.14, 0.282, side*0.924], [-1.14, 0.282, side*0.924], cSatinBlack, 0, 0.55, 0.55, 0.90, 0.90);
+        // Sculpted Side Rocker Sill Skirt + Satin-Black Aero Underbody Lip
+        pushQuadAO(opaque, [-1.16, 0.232, side*0.900], [1.16, 0.232, side*0.900], [1.16, 0.280, side*0.925], [-1.16, 0.280, side*0.925], cSatinBlack, 0, 0.45, 0.45, 0.90, 0.90);
 
-        // Sculpted 3D Wheel-Arch Lips & Deep Dark Inner Fender Liners
+        // Sculpted 3D Flared Wheel-Arch Lips & Deep Dark Inner Fender Liners
         for (const wx of [-1.562, 1.562]) {
-          const aSegs = 24;
+          const aSegs = 26;
           for (let i = 0; i < aSegs; i++) {
-            const a0 = -0.15 + (i / aSegs) * (Math.PI + 0.30);
-            const a1 = -0.15 + ((i + 1) / aSegs) * (Math.PI + 0.30);
-            const x0 = wx + Math.cos(a0)*0.405, y0 = Math.max(0.24, 0.348 + Math.sin(a0)*0.405);
-            const x1 = wx + Math.cos(a1)*0.405, y1 = Math.max(0.24, 0.348 + Math.sin(a1)*0.405);
-            const x0i = wx + Math.cos(a0)*0.378, y0i = Math.max(0.24, 0.348 + Math.sin(a0)*0.378);
-            const x1i = wx + Math.cos(a1)*0.378, y1i = Math.max(0.24, 0.348 + Math.sin(a1)*0.378);
-            pushQuadAO(opaque, [x0, y0, side*0.948], [x1, y1, side*0.948], [x1i, y1i, side*0.922], [x0i, y0i, side*0.922], cPaint, 1, 0.98, 0.98, 0.45, 0.45);
-            pushQuad(opaque, [x0i, y0i, side*0.922], [x1i, y1i, side*0.922], [x1i, y1i, side*0.68], [x0i, y0i, side*0.68], cGlossBlack, 0, 0.22);
+            const a0 = -0.14 + (i / aSegs) * (Math.PI + 0.28);
+            const a1 = -0.14 + ((i + 1) / aSegs) * (Math.PI + 0.28);
+            const x0 = wx + Math.cos(a0)*0.406, y0 = Math.max(0.242, 0.348 + Math.sin(a0)*0.406);
+            const x1 = wx + Math.cos(a1)*0.406, y1 = Math.max(0.242, 0.348 + Math.sin(a1)*0.406);
+            const x0i = wx + Math.cos(a0)*0.376, y0i = Math.max(0.242, 0.348 + Math.sin(a0)*0.376);
+            const x1i = wx + Math.cos(a1)*0.376, y1i = Math.max(0.242, 0.348 + Math.sin(a1)*0.376);
+            pushQuadAO(opaque, [x0, y0, side*0.950], [x1, y1, side*0.950], [x1i, y1i, side*0.922], [x0i, y0i, side*0.922], cPaintLower, 1, 0.98, 0.98, 0.42, 0.42);
+            pushQuad(opaque, [x0i, y0i, side*0.922], [x1i, y1i, side*0.922], [x1i, y1i, side*0.66], [x0i, y0i, side*0.66], cGlossBlack, 0, 0.18);
           }
         }
 
-        // Signature Full-Length Chrome Bulli Beltline Strip + Recessed Sliding-Door Track + Handle Scallops
-        pushQuad(opaque, [-2.36, 0.922, side*0.963], [2.39, 0.947, side*0.960], [2.39, 0.964, side*0.958], [-2.36, 0.939, side*0.961], cChrome, 3);
-        pushQuadAO(opaque, [1.18, 1.132, side*0.935], [2.15, 1.140, side*0.935], [2.15, 1.158, side*0.933], [1.18, 1.150, side*0.933], cGlossBlack, 0, 0.25, 0.25, 0.45, 0.45);
+        // Signature Full-Length Chrome Bulli Beltline Strip + Chrome Window Waistline Moulding + Sliding-Door Track
+        const bulliPts = [];
+        for (let i = 0; i <= 14; i++) {
+          const bx = -2.360 + (i / 14) * (2.425 - (-2.360));
+          bulliPts.push([bx, bulliCreaseY(bx), side * (0.964 - endTaperAt(bx) + flareAt(bx)*0.30)]);
+        }
+        for (let i = 0; i < bulliPts.length - 1; i++) {
+          const p0 = bulliPts[i], p1 = bulliPts[i+1];
+          pushQuad(opaque, [p0[0], p0[1]-0.008, p0[2]], [p1[0], p1[1]-0.008, p1[2]], [p1[0], p1[1]+0.010, p1[2]-side*0.002], [p0[0], p0[1]+0.010, p0[2]-side*0.002], cChrome, 3);
+        }
+        // Satin-Black EPDM + Chrome Lower Window Beltline Weatherstrip (A1-Pillar to D-Pillar)
+        pushQuad(opaque, [-1.73, 1.164, side*0.935], [2.26, 1.164, side*0.935], [2.26, 1.175, side*0.933], [-1.73, 1.175, side*0.933], cGlossBlack, 0, 0.85);
+        pushQuad(opaque, [-1.73, 1.160, side*0.936], [2.26, 1.160, side*0.936], [2.26, 1.166, side*0.935], [-1.73, 1.166, side*0.935], cChrome, 3);
+        // Flush Gloss-Black Sliding Door Track Cover
+        pushQuadAO(opaque, [1.185, 1.125, side*0.936], [2.20, 1.132, side*0.934], [2.20, 1.154, side*0.932], [1.185, 1.148, side*0.934], cGlossBlack, 1, 0.35, 0.35, 0.65, 0.65);
 
-        // Recessed Door Handle Finger Pockets (ao=0.35) + Sculpted Body-Color Pull Handles
+        // Recessed Door Handle Finger Bowls + Sculpted Two-Tone Pull Handles
         for (const hx of [-0.30, 0.14]) {
-          pushRoundedBox(opaque, hx, 0.966, side*0.955, 0.068, 0.022, 0.008, 0.006, cPaint, 1, 0, 0.34);
-          pushRoundedBox(opaque, hx, 0.966, side*0.971, 0.096, 0.018, 0.015, 0.008, cPaint, 1, 0, 1.0);
+          pushRoundedBox(opaque, hx, 0.972, side*0.955, 0.072, 0.024, 0.008, 0.006, cPaintUpper, 1, 0, 0.32);
+          pushRoundedBox(opaque, hx, 0.972, side*0.972, 0.098, 0.017, 0.014, 0.008, cPaintUpper, 1, 0, 1.0);
+          pushBox(opaque, hx - 0.078, 0.970, side*0.984, hx + 0.048, 0.976, side*0.987, cChrome, 3);
         }
 
-        // Aerodynamic Door-Mounted Wing Mirror + LED Turn Strip + Dark Bezel & Reflective Glass
-        pushTube(opaque, [[-1.06, 1.065, side*0.932], [-1.11, 1.135, side*1.030]], 0.018, cGlossBlack, 8, 1);
-        pushRoundedBox(opaque, -1.128, 1.162, side*1.088, 0.068, 0.048, 0.086, 0.026, cPaint, 1, -0.16);
-        pushRoundedBox(opaque, -1.072, 1.158, side*1.088, 0.018, 0.044, 0.080, 0.010, cGlossBlack, 0, 0);
-        pushBox(opaque, -1.196, 1.152, side*1.025, -1.184, 1.164, side*1.160, cHeadlight, 4);
-        pushQuad(opaque, [-1.052, 1.122, side*1.02], [-1.052, 1.122, side*1.15], [-1.052, 1.196, side*1.15], [-1.052, 1.196, side*1.02], cChrome, 3);
+        // Authentic T7 Door-Mounted Aero Flag Wing Mirrors (Two-Piece Upper Painted Cap + Gloss-Black Base + LED Strip)
+        pushTube(opaque, [[-1.02, 1.072, side*0.934], [-1.07, 1.142, side*1.025], [-1.09, 1.152, side*1.052]], 0.015, cGlossBlack, 8, 1);
+        pushRoundedBox(opaque, -1.116, 1.182, side*1.096, 0.068, 0.036, 0.088, 0.024, cPaintUpper, 1, -0.12);
+        pushRoundedBox(opaque, -1.112, 1.148, side*1.094, 0.064, 0.024, 0.084, 0.016, cGlossBlack, 1, -0.08);
+        pushTube(opaque, [[-1.178, 1.164, side*1.030], [-1.184, 1.166, side*1.110], [-1.165, 1.168, side*1.174]], 0.0042, cHeadlight, 6, 4);
+        pushRoundedBox(opaque, -1.062, 1.162, side*1.095, 0.010, 0.028, 0.072, 0.008, cGlossBlack, 0, 0, 0.35);
+        pushQuad(opaque, [-1.050, 1.138, side*1.032], [-1.050, 1.138, side*1.158], [-1.050, 1.188, side*1.158], [-1.050, 1.188, side*1.032], cChrome, 3);
       }
 
-      // Separate Sculpted Front Bumper Fascia + Clamshell Short Hood (Seamless Wrap to Front Fender!)
-      const nzFront = 20;
-      const noseGrid = [], hoodGrid = [], hoodAO = [];
-      for (let iz = 0; iz <= nzFront; iz++) {
-        const u = (iz / nzFront) * 2 - 1;
-        const z = u * 0.885;
-        const sweep = 0.115 * u * u;
-        const crown = 0.028 * (1 - u * u);
-        const aeroRidge = 0.006 * Math.exp(-Math.pow((Math.abs(u) - 0.56) * 7.5, 2));
-        const edgeBevel = Math.abs(u) > 0.92 ? 0.005 : 0.0;
-        const edgeAO    = Math.abs(u) > 0.92 ? 0.32 : 1.0;
-
-        noseGrid.push([
-          [-2.43 + sweep*0.45, 0.245, z * 0.95],
-          [-2.485 + sweep*0.92, 0.36, z * 0.985],
-          [-2.495 + sweep*0.98, 0.56, z * 1.00],
-          [-2.475 + sweep*0.85, 0.84, z * 0.99],
-          [-2.410 + sweep*0.30, 0.962 + crown*0.4, z * 0.965]
+      // CONTINUOUS 3D WRAPAROUND FRONT BUMPER & AERO FASCIA (Wheel-Arch to Wheel-Arch, Zero Flat Corner!)
+      const nWrapF = 34;
+      const wrapFrontGrid = [], wrapFrontAO = [];
+      const evalFrontPlan = u => {
+        // u in [-1, 1]: smooth superellipse nose (-2.512 at u=0 -> -2.360, +-0.856 at |u|=1)
+        const sgn = u < 0 ? -1 : 1;
+        const au = Math.abs(u);
+        const z = sgn * 0.856 * Math.pow(au, 0.86);
+        const x = -2.512 + 0.152 * Math.pow(au, 2.55);
+        return [x, z];
+      };
+      for (let i = 0; i <= nWrapF; i++) {
+        const s = (i / nWrapF) * 2 - 1; // -1 (RHS arch) -> 0 (center nose) -> +1 (LHS arch)
+        const ab = Math.abs(s), sgn = s < 0 ? -1 : 1;
+        let xTop, zTop, yTop, yBot, bulge;
+        if (ab <= 0.70) {
+          const u = s / 0.70;
+          const [px, pz] = evalFrontPlan(u);
+          xTop = px;
+          zTop = pz * 1.032; // matches lower flank flare at corner (-2.360, +-0.884)
+          yTop = 0.848;
+          yBot = 0.246;
+          bulge = 0.022 * (1 - u * u * 0.5);
+        } else {
+          const w = (ab - 0.70) / 0.30; // 0 at corner (-2.360) -> 1 at front wheel arch (-1.967)
+          xTop = -2.360 + w * (-1.967 - (-2.360));
+          zTop = sgn * (0.936 - endTaperAt(xTop) + flareAt(xTop) * 0.88);
+          yTop = frontBumperSeamY(xTop);
+          yBot = archCutY(xTop);
+          bulge = 0.022 * 0.5 * (1 - w);
+        }
+        const y1 = yBot + (yTop - yBot) * 0.18;
+        const y2 = yBot + (yTop - yBot) * 0.54;
+        const y3 = yBot + (yTop - yBot) * 0.84;
+        wrapFrontGrid.push([
+          [xTop + bulge*0.35, yBot, zTop * 0.972],
+          [xTop - bulge*0.85, y1,   zTop * 0.994],
+          [xTop - bulge*1.00, y2,   zTop * 1.004],
+          [xTop - bulge*0.65, y3,   zTop * 1.000],
+          [xTop,              yTop, zTop * 0.996]
         ]);
-        hoodGrid.push([
-          [-2.408 + sweep*0.30, 0.966 + crown*0.4 - edgeBevel, z * 0.965],
-          [-2.18 + sweep*0.24,  1.056 + crown + aeroRidge - edgeBevel, z * 0.995],
-          [-1.95 + sweep*0.14,  1.122 + crown + aeroRidge - edgeBevel, z * 1.020],
-          [-1.732,              1.168 + crown*0.6 - edgeBevel, z * 1.045]
-        ]);
-        hoodAO.push([0.45 * edgeAO, edgeAO, edgeAO, 0.65 * edgeAO]);
+        wrapFrontAO.push([0.55, 0.92, 1.0, 1.0, ab > 0.70 ? 0.78 : 0.96]);
       }
-      pushSmoothGrid(opaque, noseGrid, cPaint, 1, false);
-      pushSmoothGrid(opaque, hoodGrid, cPaint, 1, false, hoodAO);
-      for (const side of [-1, 1]) {
-        pushTube(opaque, [[-2.382, 0.962, side*0.854], [-2.06, 1.09, side*0.888], [-1.732, 1.166, side*0.924]], 0.0028, cShutLine, 5, 0, 0.16);
-      }
+      pushSmoothGrid(opaque, wrapFrontGrid, cPaintLower, 1, false, wrapFrontAO);
 
-      // Front Lower Splitter, Radar Sensor & Painted Diamond Intake Slots
-      pushBox(opaque, -2.49, 0.24, -0.78, -2.44, 0.33, 0.78, cGlossBlack, 1, 0.65);
+      // Recessed Dark Radiator Backing Core + Sculpted T7 Diamond-Capsule Aero Grille + Side Air Curtains + Lower Chin Splitter
+      for (let i = 0; i < 16; i++) {
+        const u0 = (i / 16) * 1.56 - 0.78, u1 = ((i + 1) / 16) * 1.56 - 0.78;
+        const [x0, z0] = evalFrontPlan(u0), [x1, z1] = evalFrontPlan(u1);
+        // Lower wide satin-black trapezoidal cooling intake + brushed silver chin splitter lip
+        pushQuad(opaque, [x0 - 0.018, 0.252, z0], [x1 - 0.018, 0.252, z1], [x1 - 0.022, 0.365, z1], [x0 - 0.022, 0.365, z0], cSatinBlack, 0, 0.40);
+        pushQuad(opaque, [x0 - 0.024, 0.242, z0*0.98], [x1 - 0.024, 0.242, z1*0.98], [x1 - 0.026, 0.262, z1*0.98], [x0 - 0.026, 0.262, z0*0.98], cSilverRail, 3, 0.88);
+        // Slim upper gloss-black cooling slot below Bulli crossbar
+        pushQuad(opaque, [x0 - 0.016, 0.785, z0*0.92], [x1 - 0.016, 0.785, z1*0.92], [x1 - 0.014, 0.818, z1*0.92], [x0 - 0.014, 0.818, z0*0.92], cGlossBlack, 1, 0.35);
+      }
+      // Central Gloss-Black ACC Radar Sensor + 3D Front EU/TR License Plate
+      pushRoundedBox(opaque, -2.532, 0.308, 0.0, 0.010, 0.042, 0.068, 0.008, cGlossBlack, 1, 0);
+      pushRoundedBox(opaque, -2.534, 0.415, 0.0, 0.012, 0.058, 0.255, 0.008, cGlossBlack, 0, 0, 0.75);
+      pushQuad(opaque, [-2.548, 0.368, -0.242], [-2.548, 0.368, 0.205], [-2.548, 0.462, 0.205], [-2.548, 0.462, -0.242], [0.97, 0.98, 1.00, 1.0], 0);
+      pushQuad(opaque, [-2.549, 0.368,  0.205], [-2.549, 0.368, 0.242], [-2.549, 0.462, 0.242], [-2.549, 0.462,  0.205], [0.06, 0.28, 0.74, 1.0], 0);
+      // 3 Staggered Rows of Sculpted T7 Parametric Diamond-Capsule Intake Slots
       for (let row = 0; row < 3; row++) {
-        const py = 0.42 + row * 0.075;
+        const py = 0.515 + row * 0.072;
         for (let colIdx = -5; colIdx <= 5; colIdx++) {
-          const pz = colIdx * 0.115 + (row % 2 ? 0.055 : 0);
-          if (Math.abs(pz) < 0.68) {
-            const px = -2.497 + 0.115 * Math.pow(pz / 0.885, 2);
-            pushQuad(opaque, [px, py, pz-0.036], [px, py-0.024, pz], [px, py, pz+0.036], [px, py+0.024, pz], cGlossBlack, 0, 0.22);
+          const u = (colIdx * 0.125 + (row % 2 ? 0.062 : 0));
+          if (Math.abs(u) < 0.74) {
+            const [px, pz] = evalFrontPlan(u);
+            const xOut = px - 0.023 * (1 - u * u * 0.5);
+            pushQuad(opaque, [xOut, py, pz - 0.036], [xOut, py - 0.021, pz], [xOut, py, pz + 0.036], [xOut, py + 0.021, pz], cGlossBlack, 0, 0.16);
           }
         }
       }
-      pushBox(opaque, -2.502, 0.33, -0.26, -2.488, 0.44, 0.26, [0.96, 0.97, 0.99, 1.0], 0);
-      pushBox(opaque, -2.504, 0.33,  0.21, -2.489, 0.44, 0.26, [0.08, 0.28, 0.72, 1.0], 0);
+      // Flush Vertical Side Air-Curtain Corner Intakes
+      for (const side of [-1, 1]) {
+        const [cx0, cz0] = evalFrontPlan(side * 0.85), [cx1, cz1] = evalFrontPlan(side * 0.92);
+        pushQuad(opaque, [cx0 - 0.015, 0.38, cz0*1.034], [cx1 - 0.013, 0.40, cz1*1.034], [cx1 - 0.013, 0.62, cz1*1.034], [cx0 - 0.015, 0.60, cz0*1.034], cGlossBlack, 0, 0.16);
+      }
 
-      // IQ.LIGHT Matrix LED Headlamps + Full-Width Illuminated LED Crossbar + 3D Chrome VW Badge
-      for (let iz = 0; iz < nzFront; iz++) {
-        const u0 = (iz / nzFront) * 2 - 1, u1 = ((iz + 1) / nzFront) * 2 - 1;
-        const z0 = u0 * 0.865, z1 = u1 * 0.865;
-        const x0 = -2.476 + 0.096*u0*u0, x1 = -2.476 + 0.096*u1*u1;
-        pushQuad(opaque, [x0, 0.842, z0], [x1, 0.842, z1], [x1+0.058, 0.962, z1], [x0+0.058, 0.962, z0], cGlossBlack, 1);
-        if (Math.abs((z0 + z1) * 0.5) > 0.085 && Math.abs((z0 + z1) * 0.5) < 0.54) {
-          pushQuad(opaque, [x0-0.004, 0.896, z0], [x1-0.004, 0.896, z1], [x1+0.010, 0.916, z1], [x0+0.010, 0.916, z0], cHeadlight, 4);
+      // WATERTIGHT SCULPTED CLAMSHELL HOOD (Exact Mathematical Fit to Front Fender Top Flange!)
+      const nzHood = 22, nxHood = 10;
+      const hoodGrid = [], hoodAO = [];
+      for (let iz = 0; iz <= nzHood; iz++) {
+        const u = (iz / nzHood) * 2 - 1;
+        const au = Math.abs(u);
+        const [xNose] = evalFrontPlan(u);
+        const edgeBevel = au > 0.93 ? 0.0045 : 0.0;
+        const edgeAO    = au > 0.93 ? 0.28 : 1.0;
+        const row = [], aRow = [];
+        for (let ix = 0; ix <= nxHood; ix++) {
+          const v = ix / nxHood; // 0 = curved front nose -> 1 = rear windshield cowl (-1.730)
+          const xEdge = -2.360 + v * (-1.730 - (-2.360));
+          const x = (1 - v) * (xNose + 0.095) + v * (-1.730);
+          const zMax = 0.932 - endTaperAt(xEdge) - 0.002;
+          const z = u * zMax;
+          const yFender = fenderTopY(xEdge);
+          const crown = 0.034 * (1 - u * u) * Math.sin(v * Math.PI * 0.82 + 0.16);
+          const powerCrease = 0.0055 * Math.exp(-Math.pow((au - 0.58) * 8.0, 2)) * (1 - v * 0.35);
+          row.push([x, yFender + crown + powerCrease - edgeBevel, z]);
+          aRow.push((ix === 0 ? 0.72 : (ix === nxHood ? 0.78 : 1.0)) * edgeAO);
+        }
+        hoodGrid.push(row);
+        hoodAO.push(aRow);
+      }
+      pushSmoothGrid(opaque, hoodGrid, cPaintUpper, 1, false, hoodAO);
+      // Hood-to-fender dark shut-line seam tubes + recessed cowl & twin aero flat-blade wipers
+      for (const side of [-1, 1]) {
+        const hSeam = [];
+        for (let ix = 0; ix <= 8; ix++) {
+          const xh = -2.360 + (ix / 8) * (-1.730 - (-2.360));
+          hSeam.push([xh, fenderTopY(xh) - 0.001, side * (0.932 - endTaperAt(xh))]);
+        }
+        pushTube(opaque, hSeam, 0.0024, cShutLine, 5, 0, 0.16);
+      }
+      pushBox(opaque, -1.745, 1.152, -0.90, -1.665, 1.176, 0.90, cSatinBlack, 0, 0.45);
+      pushTube(opaque, [[-1.71, 1.178, 0.62], [-1.69, 1.192, 0.25], [-1.67, 1.202, -0.08]], 0.0075, cGlossBlack, 6, 0);
+      pushTube(opaque, [[-1.71, 1.178, -0.04], [-1.69, 1.192, -0.38], [-1.67, 1.202, -0.72]], 0.0075, cGlossBlack, 6, 0);
+
+      // WRAPAROUND IQ.LIGHT LED MATRIX HEADLAMPS + FULL-WIDTH LED CROSSBAR + FLUSH 3D VW EMBLEM
+      for (let i = 0; i < 24; i++) {
+        const u0 = (i / 24) * 2 - 1, u1 = ((i + 1) / 24) * 2 - 1;
+        const [x0, z0] = evalFrontPlan(u0), [x1, z1] = evalFrontPlan(u1);
+        const z0w = z0 * 1.032, z1w = z1 * 1.032;
+        // Curved piano-black grille & headlamp band (sealing y = 0.848 -> hood nose 0.964)
+        pushQuad(opaque, [x0 - 0.003, 0.848, z0w], [x1 - 0.003, 0.848, z1w], [x1 + 0.092, 0.964, z1*1.002], [x0 + 0.092, 0.964, z0*1.002], cGlossBlack, 1, 0.85);
+        // Continuous Chrome Grille Lower Trim + Illuminated IQ.LIGHT Horizontal LED Lightbar
+        pushQuad(opaque, [x0 - 0.006, 0.845, z0w], [x1 - 0.006, 0.845, z1w], [x1 - 0.004, 0.856, z1w], [x0 - 0.004, 0.856, z0w], cChrome, 3);
+        const um = Math.abs((u0 + u1) * 0.5);
+        if (um > 0.11 && um < 0.63) {
+          pushQuad(opaque, [x0 + 0.036, 0.905, z0*1.01], [x1 + 0.036, 0.905, z1*1.01], [x1 + 0.049, 0.922, z1*1.01], [x0 + 0.049, 0.922, z0*1.01], cHeadlight, 4);
         }
       }
+      // Swept Wraparound Headlamp Corner Extensions (-2.360 -> -2.185 meeting Bulli Chrome Strip!) + Flush Matrix Projectors
       for (const side of [-1, 1]) {
-        for (const pz of [0.59, 0.73]) {
-          const u = pz / 0.865;
-          const px = -2.474 + 0.096 * u * u;
-          pushRoundedBox(opaque, px + 0.016, 0.905, side * pz, 0.018, 0.032, 0.050, 0.010, cHeadlight, 4, 0);
+        const zCornerBot = side * 0.892, zCornerTop = side * 0.862;
+        const zTip = side * (0.965 - endTaperAt(-2.185) + flareAt(-2.185)*0.30);
+        const nCorner = norm3([-0.42, 0.06, side * 0.90]);
+        pushTri(opaque, [-2.362, 0.848, zCornerBot], [-2.185, 0.918, zTip], [-2.185, 0.946, zTip - side*0.002], cGlossBlack, 1, nCorner, 0.85);
+        pushTri(opaque, [-2.362, 0.848, zCornerBot], [-2.185, 0.946, zTip - side*0.002], [-2.362, 0.964, zCornerTop], cGlossBlack, 1, nCorner, 0.85);
+        for (const uProj of [0.68, 0.84]) {
+          const [px, pz] = evalFrontPlan(side * uProj);
+          const xSurf = px + 0.036;
+          pushQuad(opaque, [xSurf-0.005, 0.880, pz-0.034], [xSurf-0.005, 0.880, pz+0.034], [xSurf+0.008, 0.928, pz+0.034], [xSurf+0.008, 0.928, pz-0.034], cChrome, 3);
+          pushQuad(opaque, [xSurf-0.007, 0.887, pz-0.025], [xSurf-0.007, 0.887, pz+0.025], [xSurf+0.004, 0.921, pz+0.025], [xSurf+0.004, 0.921, pz-0.025], cHeadlight, 4);
         }
+        // Signature VW T7 Dual L-Underscore DRL Lightbar wrapping cleanly into the side corner!
+        const [lx0, lz0] = evalFrontPlan(side * 0.63);
+        const [lx1, lz1] = evalFrontPlan(side * 0.97);
+        pushQuad(opaque, [lx0+0.015, 0.864, lz0*1.02], [lx1+0.012, 0.864, lz1*1.03], [lx1+0.018, 0.876, lz1*1.03], [lx0+0.020, 0.876, lz0*1.02], cHeadlight, 4);
+        pushQuad(opaque, [-2.362, 0.864, zCornerBot], [-2.205, 0.920, zTip], [-2.205, 0.932, zTip], [-2.362, 0.878, zCornerBot], cHeadlight, 4);
+      }
+      // Flush 3D Front VW Emblem (Sleek gloss-black radar disk + crisp Chrome ring + V & W chevrons!)
+      for (let i = 0; i < 24; i++) {
+        const a0 = (i / 24) * Math.PI * 2, a1 = ((i + 1) / 24) * Math.PI * 2;
+        const pC  = [-2.468, 0.908, 0.0];
+        const pA0 = [-2.468 + Math.sin(a0)*0.026, 0.908 + Math.sin(a0)*0.062, Math.cos(a0)*0.062];
+        const pA1 = [-2.468 + Math.sin(a1)*0.026, 0.908 + Math.sin(a1)*0.062, Math.cos(a1)*0.062];
+        pushTri(opaque, pC, pA0, pA1, cGlossBlack, 1, [-0.92, 0.39, 0]);
       }
       const vwFrontRing = [];
-      for (let i = 0; i <= 20; i++) {
-        const a = (i / 20) * Math.PI * 2;
-        vwFrontRing.push([-2.465, 0.905 + Math.sin(a)*0.068, Math.cos(a)*0.068]);
+      for (let i = 0; i <= 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        vwFrontRing.push([-2.471 + Math.sin(a)*0.026, 0.908 + Math.sin(a)*0.062, Math.cos(a)*0.062]);
       }
-      pushTube(opaque, vwFrontRing, 0.009, cChrome, 8, 3);
-      pushBox(opaque, -1.75, 1.152, -0.88, -1.67, 1.18, 0.88, cSatinBlack, 0, 0.50);
-      pushTube(opaque, [[-1.70, 1.185, 0.55], [-1.67, 1.205, -0.05]], 0.008, cGlossBlack, 6, 0);
-      pushTube(opaque, [[-1.70, 1.185, -0.08], [-1.67, 1.205, -0.68]], 0.008, cGlossBlack, 6, 0);
+      pushTube(opaque, vwFrontRing, 0.0052, cChrome, 8, 3);
+      pushTube(opaque, [[-2.456, 0.946, -0.026], [-2.474, 0.900, 0.0], [-2.456, 0.946, 0.026]], 0.0042, cChrome, 6, 3);
+      pushTube(opaque, [[-2.464, 0.922, -0.042], [-2.484, 0.868, -0.017], [-2.473, 0.900, 0.0], [-2.484, 0.868, 0.017], [-2.464, 0.922, 0.042]], 0.0042, cChrome, 6, 3);
 
-      // Lower Rear Bumper + Diffuser Trim + Reflectors
-      for (let iz = 0; iz < 16; iz++) {
-        const u0 = (iz / 16) * 2 - 1, u1 = ((iz + 1) / 16) * 2 - 1;
-        const z0 = u0 * 0.91, z1 = u1 * 0.91;
-        const x0 = 2.465 - 0.055*u0*u0, x1 = 2.465 - 0.055*u1*u1;
-        pushQuad(opaque, [x0-0.02, 0.25, z0], [x0, 0.48, z0], [x1, 0.48, z1], [x1-0.02, 0.25, z1], cPaint, 1, 0.92);
-        pushQuad(opaque, [x0-0.022, 0.245, z0], [x0-0.008, 0.335, z0], [x1-0.008, 0.335, z1], [x1-0.022, 0.245, z1], cSatinBlack, 0, 0.70);
+      // CONTINUOUS 3D WRAPAROUND REAR BUMPER, CHROME LOAD SILL & DIFFUSER (Wheel-Arch to Wheel-Arch!)
+      const nWrapR = 30;
+      const wrapRearGrid = [], wrapRearAO = [];
+      const evalRearPlan = u => {
+        const sgn = u < 0 ? -1 : 1;
+        const au = Math.abs(u);
+        const z = sgn * 0.876 * Math.pow(au, 0.88);
+        const x = 2.492 - 0.067 * Math.pow(au, 2.4); // 2.492 at center -> 2.425 at corner (+-0.876)
+        return [x, z];
+      };
+      for (let i = 0; i <= nWrapR; i++) {
+        const s = (i / nWrapR) * 2 - 1;
+        const ab = Math.abs(s), sgn = s < 0 ? -1 : 1;
+        let xTop, zTop, yTop, yBot, stepOut;
+        if (ab <= 0.68) {
+          const u = s / 0.68;
+          const [px, pz] = evalRearPlan(u);
+          xTop = px;
+          zTop = pz * 1.012;
+          yTop = 0.510;
+          yBot = 0.248;
+          stepOut = 0.024 * (1 - u * u * 0.45);
+        } else {
+          const w = (ab - 0.68) / 0.32;
+          xTop = 2.425 - w * (2.425 - 1.967);
+          zTop = sgn * (0.936 - endTaperAt(xTop) + flareAt(xTop) * 0.88);
+          yTop = rearBumperSeamY(xTop);
+          yBot = archCutY(xTop);
+          stepOut = 0.024 * 0.55 * (1 - w);
+        }
+        wrapRearGrid.push([
+          [xTop - 0.018,    yBot,                  zTop * 0.975],
+          [xTop + stepOut,  yBot + (yTop-yBot)*0.34, zTop * 0.996],
+          [xTop + stepOut,  yTop - 0.015,          zTop * 1.002],
+          [xTop - 0.012,    yTop,                  zTop * 0.996]
+        ]);
+        wrapRearAO.push([0.52, 0.94, 1.0, 0.86]);
       }
-      pushBox(opaque, 2.458, 0.30, -0.82, 2.474, 0.328, -0.52, cTaillight, 4);
-      pushBox(opaque, 2.458, 0.30,  0.52, 2.474, 0.328,  0.82, cTaillight, 4);
+      pushSmoothGrid(opaque, wrapRearGrid, cPaintLower, 1, true, wrapRearAO);
+
+      // Brushed-Chrome Rear Load-Sill Guard + Satin-Black Lower Diffuser + Flush Red Reflectors
+      for (let i = 0; i < 16; i++) {
+        const u0 = (i / 16) * 1.64 - 0.82, u1 = ((i + 1) / 16) * 1.64 - 0.82;
+        const [x0, z0] = evalRearPlan(u0), [x1, z1] = evalRearPlan(u1);
+        pushQuad(opaque, [x0 - 0.015, 0.512, z0*0.95], [x0 + 0.018, 0.502, z0*0.98], [x1 + 0.018, 0.502, z1*0.98], [x1 - 0.015, 0.512, z1*0.95], cChrome, 3);
+        pushQuad(opaque, [x0 - 0.016, 0.246, z0], [x0 + 0.022, 0.338, z0], [x1 + 0.022, 0.338, z1], [x1 - 0.016, 0.246, z1], cSatinBlack, 0, 0.62);
+      }
+      for (const side of [-1, 1]) {
+        const [rx0, rz0] = evalRearPlan(side * 0.58), [rx1, rz1] = evalRearPlan(side * 0.88);
+        pushQuad(opaque, [rx0 + 0.024, 0.305, rz0], [rx0 + 0.025, 0.328, rz0], [rx1 + 0.022, 0.328, rz1], [rx1 + 0.021, 0.305, rz1], cTaillight, 4);
+        // Tapered Outer Body Section of 2-Piece Wraparound 3D IQ.LIGHT LED Taillight (Proud of Quarter Panel!)
+        const zQ0 = side * (0.965 - endTaperAt(2.245)), zQ1 = side * (0.964 - endTaperAt(2.425));
+        pushQuad(opaque, [2.245, 0.956, zQ0], [2.426, 0.952, zQ1], [2.426, 1.046, zQ1 - side*0.012], [2.245, 1.026, zQ0 - side*0.008], cTailHousing, 1);
+        pushQuad(opaque, [2.265, 0.968, zQ0 + side*0.002], [2.427, 0.964, zQ1 + side*0.002], [2.427, 1.032, zQ1 - side*0.010], [2.265, 1.016, zQ0 - side*0.006], cTaillight, 4);
+      }
 
       // =======================================================================
-      // 4. VOLUMETRIC 3D PILLARS, DOOR PINCH-WELDS & AUTHENTIC 2-PART PANORAMIC
-      //    GLASS ROOF (VW MULTIVAN T7 ZV8) + MOLDED CANTRAIL HEADLINER
+      // 4. VOLUMETRIC 3D PILLARS, FLUSH CERAMIC-FRIT PRIVACY GLAZING, CURVED
+      //    SILVER ROOF RAILS & 2-PART PANORAMIC GLASS ROOF (VW MULTIVAN T7 ZV8)
       // =======================================================================
       const upperArr = xray ? transGlass : opaque;
       const zBelt = 0.932, zRoof = 0.785;
@@ -2114,24 +2353,62 @@
         const uX = Math.max(0, Math.min(1, (x + 1.13) / 3.38));
         const baseY = 1.848 + uX * 0.040 + Math.sin(uX * Math.PI) * 0.014;
         const uZ = Math.min(1.0, Math.abs(z) / zRoof);
-        // Smoothly curves down at outer cantrail (|z| -> zRoof) to seal flush with side windows & pillars!
         const edgeRoll = uZ > 0.84 ? Math.pow((uZ - 0.84) / 0.16, 2) * 0.036 : 0.0;
-        return baseY + 0.028 * (1 - uZ * uZ) - edgeRoll;
+        // Smooth aerodynamic front header roll (-1.145 -> -0.92) & rear spoiler hinge seal (+2.08 -> +2.25)
+        const frontRoll = x < -0.92 ? Math.pow((-0.92 - x) / 0.225, 2) * 0.046 : 0.0;
+        const rearRoll  = x >  2.08 ? Math.pow((x - 2.08) / 0.170, 2) * 0.030 : 0.0;
+        return baseY + 0.028 * (1 - uZ * uZ) - edgeRoll - frontRoll - rearRoll;
+      };
+
+      // Helper for flush automotive window with gloss-black ceramic frit perimeter band
+      const pushFramedWindowQuad = (pB0, pB1, pT1, pT0, colGlass, topFritT = 0.085, botFritT = 0.035) => {
+        const mB0 = lerp3(pB0, pT0, botFritT), mB1 = lerp3(pB1, pT1, botFritT);
+        const mT0 = lerp3(pT0, pB0, topFritT), mT1 = lerp3(pT1, pB1, topFritT);
+        const iB0 = lerp3(mB0, mB1, 0.025),    iB1 = lerp3(mB1, mB0, 0.025);
+        const iT0 = lerp3(mT0, mT1, 0.025),    iT1 = lerp3(mT1, mT0, 0.025);
+        pushQuad(transGlass, iB0, iB1, iT1, iT0, colGlass, 2);
+        pushQuad(upperArr, mT0, mT1, pT1, pT0, cWindowFrit, 1);
+        pushQuad(upperArr, pB0, pB1, mB1, mB0, cWindowFrit, 1);
+        pushQuad(upperArr, mB0, iB0, iT0, mT0, cWindowFrit, 1);
+        pushQuad(upperArr, iB1, mB1, mT1, iT1, cWindowFrit, 1);
       };
 
       for (const side of [-1, 1]) {
         const zB = side * zBelt, zR = side * zRoof;
         const dVec = [0.0, -0.012, -side * 0.030];
 
-        pushVolumetricPillar(upperArr, opaque, [-1.73,1.168,zB], [-1.64,1.168,zB], [-1.07,1.812,zR], [-1.14,1.808,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
-        pushVolumetricPillar(upperArr, opaque, [-1.18,1.165,zB], [-1.08,1.165,zB], [-0.98,1.818,zR], [-1.06,1.814,zR], dVec, cPillarXray,  cSatinBlack, cBodySteel, 1);
-        pushVolumetricPillar(upperArr, opaque, [-0.16,1.165,zB], [-0.05,1.165,zB], [-0.05,1.838,zR], [-0.16,1.834,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
-        pushVolumetricPillar(upperArr, opaque, [ 1.14,1.165,zB], [ 1.25,1.165,zB], [ 1.25,1.848,zR], [ 1.14,1.846,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
-        pushVolumetricPillar(upperArr, opaque, [ 2.24,1.165,zB], [ 2.41,1.165,zB], [ 2.29,1.842,zR], [ 2.14,1.852,zR], dVec, cPillarXray,  cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [-1.73,1.168,zB], [-1.63,1.168,zB], [-1.07,1.812,zR], [-1.145,1.808,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [-1.18,1.168,zB], [-1.08,1.168,zB], [-0.98,1.818,zR], [-1.06, 1.814,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [-0.16,1.168,zB], [-0.05,1.168,zB], [-0.05,1.838,zR], [-0.16, 1.834,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [ 1.14,1.168,zB], [ 1.25,1.168,zB], [ 1.25,1.848,zR], [ 1.14, 1.846,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [ 2.24,1.168,zB], [ 2.425,1.168,side*0.876], [ 2.26,1.846,zR], [ 2.14,1.852,zR], dVec, cPillarXray, cSatinBlack, cBodySteel, 1);
 
-        // Outer Cantrail Arch Skirt (seals roof edge down to top of windows at zR!)
-        pushVolumetricPillar(upperArr, opaque, [-1.13,1.808,zR], [2.25,1.848,zR], [2.25, roofCrownY(2.25, zR)+0.012, zR], [-1.13, roofCrownY(-1.13, zR)+0.012, zR], [0, -0.032, -side*0.032], cRoofXray, cSatinBlack, cBodySteel, 1);
-        pushBox(upperArr, -1.08, 1.848, side*0.725, 2.20, 1.882, side*0.742, cBlackPillar, 0, 0.55);
+        // Smooth Curved Cantrail Arch Moulding (sealing roof crown down to top of windows!)
+        const cantGrid = [];
+        for (let ix = 0; ix <= 14; ix++) {
+          const cx = -1.145 + (ix / 14) * (2.25 - (-1.145));
+          const yWinTop = 1.808 + ((cx + 1.145) / 3.395) * 0.042;
+          const yCrown  = roofCrownY(cx, zR);
+          cantGrid.push([
+            [cx, yWinTop, zR + side*0.002],
+            [cx, (yWinTop + yCrown)*0.5, zR + side*0.004],
+            [cx, yCrown + 0.002, zR]
+          ]);
+        }
+        pushSmoothGrid(upperArr, cantGrid, cRoofXray, 1, side < 0);
+
+        // Sleek Curved Anodized-Silver VW Multivan Roof Rails + 3 Satin-Black Aero Pedestals
+        const railPts = [];
+        for (let ix = 0; ix <= 16; ix++) {
+          const rx = -0.92 + (ix / 16) * (2.04 - (-0.92));
+          const endDip = (ix === 0 || ix === 16) ? -0.012 : 0.0;
+          railPts.push([rx, roofCrownY(rx, side*0.715) + 0.022 + endDip, side * 0.715]);
+        }
+        pushTube(upperArr, railPts, 0.0115, cSilverRail, 8, 3);
+        for (const px of [-0.88, 0.54, 1.98]) {
+          const py = roofCrownY(px, side*0.715);
+          pushRoundedBox(upperArr, px, py + 0.010, side*0.715, 0.048, 0.012, 0.014, 0.005, cGlossBlack, 1);
+        }
 
         // Continuous Stamped Steel Door-Aperture Pinch-Weld Flange
         const pwPts = smoothCurve([
@@ -2145,11 +2422,20 @@
           pushQuadAO(opaque, [p0[0], p0[1]+0.022, p0[2]], [p1[0], p1[1]+0.022, p1[2]], [p1[0], p1[1]-0.008, p1[2]], [p0[0], p0[1]-0.008, p0[2]], cBodySteel, 3, 0.55, 0.55, 0.92, 0.92);
         }
 
-        // Laminated Side Windows
-        pushTri(transGlass, [-1.64,1.172,zB], [-1.18,1.170,zB], [-1.065,1.802,zR], cGlass, 2);
-        pushQuad(transGlass, [-1.08,1.170,zB],[-0.16,1.170,zB],[-0.16,1.830,zR],[-0.98,1.815,zR], cGlass, 2);
-        pushQuad(transGlass, [-0.05,1.170,zB],[ 1.14,1.170,zB],[ 1.14,1.844,zR],[-0.05,1.835,zR], cGlass, 2);
-        pushQuad(transGlass, [ 1.25,1.170,zB],[ 2.24,1.170,zB],[ 2.14,1.848,zR],[ 1.25,1.844,zR], cGlass, 2);
+        // Flush Laminated Side Windows (Solar-Tinted Front + 65% Privacy Dark Rear + Ceramic Frit Borders!)
+        const qB0 = [-1.63,1.172,zB], qB1 = [-1.18,1.172,zB], qT = [-1.065,1.805,zR];
+        pushTri(transGlass, lerp3(qB0,qT,0.05), lerp3(qB1,qT,0.05), lerp3(qT,qB0,0.08), cGlassFront, 2);
+        pushQuad(upperArr, qB0, qB1, lerp3(qB1,qT,0.06), lerp3(qB0,qT,0.06), cWindowFrit, 1);
+        const topFrit = xray ? 0.065 : 0.145;
+        if (side > 0) {
+          pushFramedWindowQuad([-1.08,1.172,zB], [-0.16,1.172,zB], [-0.16,1.832,zR], [-0.98,1.816,zR], cGlassFront,   topFrit, 0.032);
+          pushFramedWindowQuad([-0.05,1.172,zB], [ 1.14,1.172,zB], [ 1.14,1.845,zR], [-0.05,1.836,zR], cGlassPrivacy, topFrit, 0.032);
+          pushFramedWindowQuad([ 1.25,1.172,zB], [ 2.24,1.172,zB], [ 2.14,1.848,zR], [ 1.25,1.845,zR], cGlassPrivacy, topFrit, 0.032);
+        } else {
+          pushFramedWindowQuad([-0.16,1.172,zB], [-1.08,1.172,zB], [-0.98,1.816,zR], [-0.16,1.832,zR], cGlassFront,   topFrit, 0.032);
+          pushFramedWindowQuad([ 1.14,1.172,zB], [-0.05,1.172,zB], [-0.05,1.836,zR], [ 1.14,1.845,zR], cGlassPrivacy, topFrit, 0.032);
+          pushFramedWindowQuad([ 2.24,1.172,zB], [ 1.25,1.172,zB], [ 1.25,1.845,zR], [ 2.14,1.848,zR], cGlassPrivacy, topFrit, 0.032);
+        }
       }
 
       const buildRoofPatch = (targetArr, x0, x1, nx, z0, z1, nz, col, mat, yOffset = 0, flip = true) => {
@@ -2166,12 +2452,12 @@
         pushSmoothGrid(targetArr, g, col, mat, flip);
       };
 
-      // Cutout Exterior Roof Sheet Metal Extending All the Way to Outer Cantrail (±zRoof = ±0.785)!
-      buildRoofPatch(upperArr, -1.14, -0.77, 4, -zRoof,  zRoof, 10, cRoofXray, 1, 0, true); // Front Header
-      buildRoofPatch(upperArr, -0.77,  1.80, 10, -zRoof, -zPano, 5, cRoofXray, 1, 0, true); // Passenger Cantrail Roof
-      buildRoofPatch(upperArr, -0.77,  1.80, 10,  zPano,  zRoof, 5, cRoofXray, 1, 0, true); // Driver Cantrail Roof
-      buildRoofPatch(upperArr,  1.80,  2.25, 4, -zRoof,  zRoof, 10, cRoofXray, 1, 0, true); // Rear Header
-      buildRoofPatch(upperArr, -0.05,  0.13, 3, -zPano,  zPano, 6, cBlackPillar, 1, 0.001, true);
+      // Cutout Exterior Roof Sheet Metal Sealing Smoothly into Windshield Header (-1.145) & Rear Spoiler Hinge (+2.245)!
+      buildRoofPatch(upperArr, -1.145, -0.77, 6, -zRoof,  zRoof, 12, cRoofXray, 1, 0, true); // Curved Front Header
+      buildRoofPatch(upperArr, -0.77,   1.80, 10,-zRoof, -zPano, 5,  cRoofXray, 1, 0, true); // Passenger Cantrail Roof
+      buildRoofPatch(upperArr, -0.77,   1.80, 10, zPano,  zRoof, 5,  cRoofXray, 1, 0, true); // Driver Cantrail Roof
+      buildRoofPatch(upperArr,  1.80,   2.245, 6,-zRoof,  zRoof, 12, cRoofXray, 1, 0, true); // Curved Rear Header
+      buildRoofPatch(upperArr, -0.05,   0.13, 3, -zPano,  zPano, 6,  cBlackPillar, 1, 0.001, true);
 
       // 2-PART LOW-E PANORAMIC GLASS ROOF PANELS (Panel 1: Cockpit -0.77..-0.05, Panel 2: Lounge +0.13..+1.80)
       const panoPanels = [
@@ -2180,15 +2466,12 @@
       ];
       for (const pp of panoPanels) {
         const fritW = 0.044;
-        // Tinted Low-E Laminated Glass Skylight Surface
         buildRoofPatch(transGlass, pp.x0 + fritW, pp.x1 - fritW, pp.nx, -zPano + fritW, zPano - fritW, 8, cPanoGlass, 2, -0.002, true);
-        // Black Ceramic Frit Perimeter Frame around each glass panel
         buildRoofPatch(upperArr, pp.x0, pp.x0 + fritW, 1, -zPano, zPano, 6, cPanoFrit, 1, -0.001, true);
         buildRoofPatch(upperArr, pp.x1 - fritW, pp.x1, 1, -zPano, zPano, 6, cPanoFrit, 1, -0.001, true);
         buildRoofPatch(upperArr, pp.x0 + fritW, pp.x1 - fritW, 4, -zPano, -zPano + fritW, 1, cPanoFrit, 1, -0.001, true);
         buildRoofPatch(upperArr, pp.x0 + fritW, pp.x1 - fritW, 4,  zPano - fritW,  zPano, 1, cPanoFrit, 1, -0.001, true);
 
-        // Anodized Black Inner Cassette Frame + Molded Light-Grey Headliner Coffer Step (Visible Inside Cabin!)
         for (const side of [-1, 1]) {
           const zEdge = side * zPano;
           for (let ix = 0; ix < pp.nx; ix++) {
@@ -2196,13 +2479,10 @@
             const xb = pp.x0 + ((ix + 1) / pp.nx) * (pp.x1 - pp.x0);
             const yaTop = roofCrownY(xa, zEdge) - 0.003, ybTop = roofCrownY(xb, zEdge) - 0.003;
             const yaHL  = yaTop - 0.040,                 ybHL  = ybTop - 0.040;
-            // Upward-stepped molded headliner coffer bevel around panoramic glass
             pushQuadAO(opaque, [xa, yaHL, zEdge + side*0.018], [xb, ybHL, zEdge + side*0.018], [xb, ybTop, zEdge], [xa, yaTop, zEdge], cHeadliner, 0, 0.94, 0.94, 0.62, 0.62);
-            // Subtle Multivan panoramic ambient LED light guide along coffer rim
             pushTube(opaque, [[xa, yaHL + 0.012, zEdge + side*0.012], [xb, ybHL + 0.012, zEdge + side*0.012]], 0.0022, cAmbientLED, 4, 4);
           }
         }
-        // Front & Rear Transverse Coffer Walls of Each Panoramic Glass Panel
         for (const xEnd of [pp.x0, pp.x1]) {
           const isFront = (xEnd === pp.x0);
           const xOuter = isFront ? xEnd - 0.018 : xEnd + 0.018;
@@ -2210,23 +2490,20 @@
             const za = -zPano + (iz / 8) * (2 * zPano), zb = -zPano + ((iz + 1) / 8) * (2 * zPano);
             const yaTop = roofCrownY(xEnd, za) - 0.003, ybTop = roofCrownY(xEnd, zb) - 0.003;
             const yaHL  = roofCrownY(xOuter, za) - 0.043, ybHL = roofCrownY(xOuter, zb) - 0.043;
-            pushQuadAO(opaque, [xOuter, yaHL, za], [xOuter, yaHL + (ybHL-yaHL), zb], [xEnd, ybTop, zb], [xEnd, yaTop, za], cHeadliner, 0, 0.94, 0.94, 0.62, 0.62);
+            pushQuadAO(opaque, [xOuter, yaHL, za], [xOuter, ybHL, zb], [xEnd, ybTop, zb], [xEnd, yaTop, za], cHeadliner, 0, 0.94, 0.94, 0.62, 0.62);
           }
         }
       }
 
-      // 3D MOLDED INTERIOR HEADLINER PERIMETER & NARROW CANTRAIL TUNNELS (4.3 cm below roof skin!)
-      // Front Headliner Header (stops at X = -1.110 leaving realistic 5 mm windshield tuck gap!)
-      buildRoofPatch(opaque, -1.110, -0.788, 3, -0.755, 0.755, 8, cHeadliner, 0, -0.043, false);
-      // Center B-Pillar Interior Headliner Cross-Bridge (between Panel 1 & Panel 2) + Spot Lamps
+      // 3D MOLDED INTERIOR HEADLINER PERIMETER & NARROW CANTRAIL TUNNELS
+      buildRoofPatch(opaque, -1.105, -0.788, 3, -0.755, 0.755, 8, cHeadliner, 0, -0.043, false);
       buildRoofPatch(opaque, -0.032,  0.112, 2, -zPano - 0.018, zPano + 0.018, 6, cHeadliner, 0, -0.043, false);
       for (const side of [-1, 1]) {
         pushRoundedBox(opaque, 0.04, roofCrownY(0.04, side*0.36) - 0.045, side*0.36, 0.032, 0.006, 0.048, 0.004, cSatinBlack, 0);
         pushQuad(opaque, [0.02, roofCrownY(0.04, side*0.36) - 0.052, side*0.34], [0.06, roofCrownY(0.04, side*0.36) - 0.052, side*0.34], [0.06, roofCrownY(0.04, side*0.36) - 0.052, side*0.38], [0.02, roofCrownY(0.04, side*0.36) - 0.052, side*0.38], cAmbientLED, 4);
       }
-      // Driver-Side (LHS, Z > 0) Narrow Cantrail Headliner Channel
       buildRoofPatch(opaque, -0.788, 1.818, 10, zPano + 0.018, 0.792, 3, cHeadliner, 0, -0.043, false);
-      // Passenger-Side (RHS, Z < 0) Narrow Cantrail Headliner Channel (X-Ray see-through + outer lip flexes 1.8 cm in Step 4!)
+
       const rhsHLGrid = [];
       const rhsOuterFlex = (currentStep === 4 ? pryOpen * 0.019 : 0.0);
       for (let ix = 0; ix <= 12; ix++) {
@@ -2234,7 +2511,7 @@
         const doorBell = (x > -0.95 && x < 1.15) ? Math.sin(Math.max(0, Math.min(1, (x + 0.95) / 2.10)) * Math.PI) : 0.0;
         const row = [];
         for (let iz = 0; iz <= 3; iz++) {
-          const tZ = iz / 3; // 0 = outer pinch-weld edge (-0.795), 1 = inner panoramic coffer edge (-0.533)
+          const tZ = iz / 3;
           const z = -0.795 + tZ * (-zPano - 0.018 - (-0.795));
           const flexY = (1 - tZ) * rhsOuterFlex * (0.45 + 0.55 * doorBell);
           row.push([x, roofCrownY(x, z) - 0.043 - flexY, z]);
@@ -2243,13 +2520,13 @@
       }
       pushSmoothGrid(xray ? transPry : opaque, rhsHLGrid, cHeadlinerRHS, 0, false);
 
-      // Rear Headliner Header (X: 1.818 -> 2.035, with dark fleece acoustic pocket at Z = -0.24 for the 45 cm coil!)
       buildRoofPatch(xray ? transPry : opaque, 1.818, 2.035, 3, -0.755, 0.755, 8, cHeadlinerRHS, 0, -0.043, false);
       pushRoundedBox(opaque, 2.125, 1.820, -0.24, 0.068, 0.008, 0.052, 0.006, [0.22, 0.24, 0.28, 1.0], 0, 0, 0.55);
 
-      // Shark-Fin GPS Antenna + Rear Trunk Upper Steel Pinch-Weld Flange (X = 2.218)
-      pushTri(upperArr, [1.92, 1.896, 0.0], [2.08, 1.896, -0.022], [2.06, 1.956, 0.0], cGlossBlack, 1);
-      pushTri(upperArr, [1.92, 1.896, 0.0], [2.06, 1.956, 0.0], [2.08, 1.896,  0.022], cGlossBlack, 1);
+      // Sculpted Gloss-Black Shark-Fin GPS Antenna + Rear Trunk Upper Steel Pinch-Weld Flange
+      pushRoundedBox(upperArr, 1.98, 1.906, 0.0, 0.062, 0.010, 0.022, 0.006, cGlossBlack, 1);
+      pushTri(upperArr, [1.915, 1.902, 0.0], [2.055, 1.902, -0.018], [2.035, 1.962, 0.0], cGlossBlack, 1);
+      pushTri(upperArr, [1.915, 1.902, 0.0], [2.035, 1.962, 0.0], [2.055, 1.902,  0.018], cGlossBlack, 1);
       for (let iz = 0; iz < 10; iz++) {
         const za = -0.72 + (iz / 10) * 1.44, zb = -0.72 + ((iz + 1) / 10) * 1.44;
         const ya = 1.832 + 0.018 * (1 - (za/0.76)*(za/0.76));
@@ -2257,26 +2534,34 @@
         pushQuadAO(opaque, [2.216, ya + 0.016, za], [2.216, yb + 0.016, zb], [2.216, yb - 0.010, zb], [2.216, ya - 0.010, za], cBodySteel, 3, 0.50, 0.50, 0.92, 0.92);
       }
 
-      // Smoothly Cambered Front Windshield Glass (56-deg Rake) + Black Ceramic Frit Matrix
+      // Smoothly Cambered Front Windshield Glass (56-deg Rake) + Full Ceramic Frit Perimeter Band (Seals Top Header!)
       const wsGrid = [];
-      for (let iu = 0; iu <= 6; iu++) {
-        const v = iu / 6;
+      for (let iu = 0; iu <= 8; iu++) {
+        const v = iu / 8;
         const row = [];
-        for (let iz = 0; iz <= 12; iz++) {
-          const u = (iz / 12) * 2 - 1;
-          const zMax = (1 - v) * (zBelt * 0.96) + v * (zRoof * 0.95);
+        for (let iz = 0; iz <= 14; iz++) {
+          const u = (iz / 14) * 2 - 1;
+          const zMax = (1 - v) * (zBelt * 0.96) + v * (zRoof * 0.96);
           const z = u * zMax;
-          const camber = 0.052 * (1 - u * u) * (1 - 0.35 * v);
-          const x = (1 - v) * (-1.70) + v * (-1.115) - camber;
-          const y = (1 - v) * 1.172 + v * 1.828;
+          const camber = 0.052 * (1 - u * u) * (1 - 0.32 * v);
+          const x = (1 - v) * (-1.70) + v * (-1.125) - camber;
+          const y = (1 - v) * 1.170 + v * 1.828;
           row.push([x, y, z]);
         }
         wsGrid.push(row);
       }
-      pushSmoothGrid(transGlass, wsGrid, cGlass, 2, false);
+      pushSmoothGrid(transGlass, wsGrid, cGlassFront, 2, false);
+      // Top & bottom black ceramic frit bands along curved windshield (zero roof header gap!)
+      for (let iz = 0; iz < 14; iz++) {
+        pushQuad(upperArr, wsGrid[7][iz], wsGrid[7][iz+1], wsGrid[8][iz+1], wsGrid[8][iz], cWindowFrit, 1);
+        pushQuad(upperArr, wsGrid[0][iz], wsGrid[0][iz+1], wsGrid[1][iz+1], wsGrid[1][iz], cWindowFrit, 1);
+      }
       pushQuad(opaque, [-1.380, 1.560, -0.225], [-1.380, 1.560, 0.225], [-1.142, 1.818, 0.265], [-1.142, 1.818, -0.265], cGlossBlack, 0, 0.70);
 
-      // Animated Hinged Rear Tailgate + Molded Interior Tailgate Window Surround + Factory Rubber Wiring Boot
+      // =======================================================================
+      // ANIMATED HINGED SCULPTED TAILGATE, RECESSED PLATE PLINTH, 3D ROOF WING
+      // SPOILER, D-PILLAR AERO FINS & INNER 3D IQ.LIGHT LED TAILLIGHTS
+      // =======================================================================
       const tgAngle = tailgateOpen * 1.22;
       const rotTG = (x, y, z) => {
         const hx = 2.22, hy = 1.86;
@@ -2285,23 +2570,72 @@
         return [hx + dx*c - dy*s, hy + dx*s + dy*c, z];
       };
 
-      const tgLowerGrid = [], tgGlassGrid = [];
-      for (let iz = 0; iz <= 12; iz++) {
-        const u = (iz / 12) * 2 - 1;
-        const camber = 0.045 * (1 - u * u);
-        tgLowerGrid.push([
-          rotTG(2.445 + camber, 0.48, u * 0.90),
-          rotTG(2.455 + camber, 0.82, u * 0.91),
-          rotTG(2.430 + camber, 1.165, u * 0.915)
+      // Sculpted Tailgate Sheet Metal (Exact Z(y) Match to Rear Quarter Flank + Recessed Trapezoidal License Plate Plinth!)
+      const tgLowBodyGrid = [], tgUpBodyGrid = [], tgLowAO = [], tgGlassGrid = [];
+      for (let iz = 0; iz <= 16; iz++) {
+        const u = (iz / 16) * 2 - 1;
+        const au = Math.abs(u);
+        const camber = 0.056 * (1 - u * u);
+        const plinthMask = Math.max(0, 1 - Math.pow(au / 0.42, 4));
+
+        tgLowBodyGrid.push([
+          rotTG(2.426 + camber,                       0.512, u * 0.866),
+          rotTG(2.434 + camber - plinthMask * 0.020,  0.595, u * 0.892),
+          rotTG(2.436 + camber - plinthMask * 0.022,  0.775, u * 0.908),
+          rotTG(2.438 + camber,                       0.815, u * 0.909),
+          rotTG(2.432 + camber,                       0.949, u * 0.904)
         ]);
+        tgLowAO.push([0.85, 1.0 - plinthMask*0.28, 1.0 - plinthMask*0.42, 1.0, 0.96]);
+
+        tgUpBodyGrid.push([
+          rotTG(2.432 + camber,      0.949, u * 0.904),
+          rotTG(2.425 + camber,      1.060, u * 0.890),
+          rotTG(2.418 + camber*0.92, 1.168, u * 0.874)
+        ]);
+
         tgGlassGrid.push([
-          rotTG(2.425 + camber*0.9, 1.168, u * 0.86),
-          rotTG(2.345 + camber*0.7, 1.50,  u * 0.81),
-          rotTG(2.262 + camber*0.5, 1.825, u * (zRoof * 0.93))
+          rotTG(2.416 + camber*0.90, 1.170, u * 0.855),
+          rotTG(2.398 + camber*0.86, 1.225, u * 0.842),
+          rotTG(2.338 + camber*0.68, 1.510, u * 0.798),
+          rotTG(2.275 + camber*0.52, 1.775, u * (zRoof * 0.94)),
+          rotTG(2.256 + camber*0.46, 1.838, u * (zRoof * 0.92))
         ]);
       }
-      pushSmoothGrid(opaque,     tgLowerGrid, cPaint, 1, true);
-      pushSmoothGrid(transGlass, tgGlassGrid, cGlass, 2, true);
+      pushSmoothGrid(opaque,     tgLowBodyGrid, cPaintLower,   1, true, tgLowAO);
+      pushSmoothGrid(opaque,     tgUpBodyGrid,  cPaintUpper,   1, true);
+      pushSmoothGrid(transGlass, tgGlassGrid,   cGlassPrivacy, 2, true);
+      // Black Ceramic Frit Top & Bottom Bands on Tailgate Glass
+      for (let iz = 0; iz < 16; iz++) {
+        pushQuad(upperArr, tgGlassGrid[iz][0], tgGlassGrid[iz][1], tgGlassGrid[iz+1][1], tgGlassGrid[iz+1][0], cWindowFrit, 1);
+        pushQuad(upperArr, tgGlassGrid[iz][3], tgGlassGrid[iz][4], tgGlassGrid[iz+1][4], tgGlassGrid[iz+1][3], cWindowFrit, 1);
+      }
+
+      // 3D Sculpted Rear Roof Wing Spoiler + Gloss-Black D-Pillar Vertical Side Aero Blades + Wide LED 3rd Brake Light
+      const spGridTop = [], spGridBot = [];
+      for (let iz = 0; iz <= 12; iz++) {
+        const u = (iz / 12) * 2 - 1;
+        const z = u * (zRoof * 0.98);
+        const cr = 0.022 * (1 - u * u);
+        spGridTop.push([
+          rotTG(2.225, 1.852 + cr, z),
+          rotTG(2.310, 1.868 + cr, z * 0.98),
+          rotTG(2.382, 1.860 + cr*0.8, z * 0.95)
+        ]);
+        spGridBot.push([
+          rotTG(2.255, 1.836 + cr*0.5, z * 0.92),
+          rotTG(2.330, 1.842 + cr*0.6, z * 0.94),
+          rotTG(2.382, 1.856 + cr*0.8, z * 0.95)
+        ]);
+      }
+      pushSmoothGrid(upperArr, spGridTop, cRoofXray, 1, false);
+      pushSmoothGrid(upperArr, spGridBot, cBlackPillar, 1, true);
+      pushQuad(opaque, rotTG(2.378, 1.844, -0.28), rotTG(2.378, 1.844, 0.28), rotTG(2.385, 1.858, 0.28), rotTG(2.385, 1.858, -0.28), cTaillight, 4);
+      // Gloss-Black D-Pillar Side Aero Spoiler Fins framing Tailgate Glass
+      for (const side of [-1, 1]) {
+        pushQuad(upperArr,
+          rotTG(2.416, 1.170, side*0.855), rotTG(2.438, 1.170, side*0.872),
+          rotTG(2.355, 1.855, side*0.765), rotTG(2.256, 1.838, side*0.725), cBlackPillar, 1);
+      }
 
       // Molded Interior Tailgate Upper & Side Plastic Window Frame (Step 6: "SÖKMEYİN!" tight-clip frame + waterproof boot)
       const tgTopTrim = [];
@@ -2323,7 +2657,6 @@
         ];
         pushThickShellGrid(opaque, tgSideTrim, 0.008, cDashUpper, cTrimInner, 0, 0, side < 0);
       }
-      // Factory Ribbed Black Rubber Tailgate Wiring Accordion Grommet (at Z = +0.52)
       const bootPts = [ [2.21, 1.842, 0.52], rotTG(2.232, 1.832, 0.52), rotTG(2.250, 1.805, 0.52) ];
       pushTube(opaque, bootPts, 0.014, cEPDM, 8, 0, 0.75);
       if (showClips && currentStep === 6) {
@@ -2332,28 +2665,46 @@
         }
       }
 
-      // Tailgate Spoiler + 3rd Brake Light + Ruby LED Taillights + Rear Wiper + 5 Defroster Lines
-      pushQuad(upperArr, rotTG(2.24, 1.875, -0.74), rotTG(2.34, 1.855, -0.72), rotTG(2.34, 1.855, 0.72), rotTG(2.24, 1.875, 0.74), cPaint, 1);
-      pushQuad(opaque, rotTG(2.338, 1.838, -0.26), rotTG(2.338, 1.838, 0.26), rotTG(2.344, 1.854, 0.26), rotTG(2.344, 1.854, -0.26), cTaillight, 4);
+      // Inner Tailgate 3D IQ.LIGHT LED Taillights + Bulli Chrome Continuity + Flush 3D Rear VW Emblem
       for (const side of [-1, 1]) {
-        pushQuad(opaque, rotTG(2.455, 0.96, side*0.89), rotTG(2.472, 0.96, side*0.36), rotTG(2.462, 1.075, side*0.36), rotTG(2.445, 1.075, side*0.89), cTaillight, 4);
-        pushQuad(opaque, rotTG(2.460, 0.995, side*0.82), rotTG(2.475, 0.995, side*0.42), rotTG(2.473, 1.022, side*0.42), rotTG(2.458, 1.022, side*0.82), cHeadlight, 4);
+        const zOutT = side * 0.902, zInT = side * 0.420;
+        const xOutT = 2.432, xInT = 2.478;
+        pushQuad(opaque, rotTG(xOutT, 0.952, zOutT), rotTG(xInT, 0.952, zInT), rotTG(xInT - 0.005, 1.042, zInT + side*0.02), rotTG(xOutT - 0.004, 1.046, zOutT - side*0.008), cTailHousing, 1);
+        for (let b = 0; b < 3; b++) {
+          const t0 = 0.06 + b * 0.30, t1 = t0 + 0.23;
+          const za = zOutT + (zInT - zOutT) * t0, zb = zOutT + (zInT - zOutT) * t1;
+          const xa = xOutT + (xInT - xOutT) * t0 + 0.003, xb = xOutT + (xInT - xOutT) * t1 + 0.003;
+          pushQuad(opaque, rotTG(xa, 0.964, za), rotTG(xb, 0.964, zb), rotTG(xb - 0.002, 1.012, zb), rotTG(xa - 0.002, 1.012, za), cTaillight, 4);
+        }
+        pushQuad(opaque, rotTG(xOutT + 0.003, 1.018, side*0.86), rotTG(xInT + 0.003, 1.018, side*0.46), rotTG(xInT + 0.002, 1.034, side*0.46), rotTG(xOutT + 0.002, 1.034, side*0.86), cHeadlight, 4);
+        pushQuad(opaque, rotTG(xOutT + 0.002, 0.942, zOutT), rotTG(xInT + 0.004, 0.942, 0), rotTG(xInT + 0.004, 0.953, 0), rotTG(xOutT + 0.002, 0.953, zOutT), cChrome, 3);
+      }
+      // Flush 3D Rear VW Emblem (Sleek circular disk + Chrome ring + V & W chevrons)
+      for (let i = 0; i < 20; i++) {
+        const a0 = (i / 20) * Math.PI * 2, a1 = ((i + 1) / 20) * Math.PI * 2;
+        pushTri(opaque, rotTG(2.490, 1.045, 0.0), rotTG(2.490, 1.045 + Math.sin(a0)*0.048, Math.cos(a0)*0.048), rotTG(2.490, 1.045 + Math.sin(a1)*0.048, Math.cos(a1)*0.048), cGlossBlack, 1);
       }
       const vwRearRing = [];
-      for (let i = 0; i <= 18; i++) {
-        const a = (i / 18) * Math.PI * 2;
-        vwRearRing.push(rotTG(2.482, 1.03 + Math.sin(a)*0.052, Math.cos(a)*0.052));
+      for (let i = 0; i <= 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        vwRearRing.push(rotTG(2.492, 1.045 + Math.sin(a)*0.048, Math.cos(a)*0.048));
       }
-      pushTube(opaque, vwRearRing, 0.007, cChrome, 6, 3);
-      pushQuad(opaque, rotTG(2.492, 0.66, -0.26), rotTG(2.492, 0.66, 0.26), rotTG(2.495, 0.77, 0.26), rotTG(2.495, 0.77, -0.26), [0.96, 0.97, 0.99, 1.0], 0);
-      pushTube(opaque, [rotTG(2.44, 1.19, 0.02), rotTG(2.43, 1.22, 0.46)], 0.009, cGlossBlack, 6, 0);
+      pushTube(opaque, vwRearRing, 0.0048, cChrome, 6, 3);
+      pushTube(opaque, [rotTG(2.494, 1.076, -0.020), rotTG(2.495, 1.038, 0.0), rotTG(2.494, 1.076, 0.020)], 0.0038, cChrome, 6, 3);
+      pushTube(opaque, [rotTG(2.494, 1.055, -0.034), rotTG(2.495, 1.010, -0.014), rotTG(2.495, 1.036, 0.0), rotTG(2.495, 1.010, 0.014), rotTG(2.494, 1.055, 0.034)], 0.0038, cChrome, 6, 3);
+
+      // Recessed Rear EU/TR License Plate + Sculpted Rear Wiper Arm & Blade + 5 Defroster Lines
+      pushQuad(opaque, rotTG(2.473, 0.635, -0.245), rotTG(2.473, 0.635, 0.208), rotTG(2.475, 0.735, 0.208), rotTG(2.475, 0.735, -0.245), [0.97, 0.98, 1.00, 1.0], 0);
+      pushQuad(opaque, rotTG(2.474, 0.635,  0.208), rotTG(2.474, 0.635, 0.245), rotTG(2.476, 0.735, 0.245), rotTG(2.476, 0.735,  0.208), [0.06, 0.28, 0.74, 1.0], 0);
+      pushRoundedBox(opaque, ...rotTG(2.472, 1.192, 0.02), 0.015, 0.016, 0.022, 0.008, cGlossBlack, 1, 0);
+      pushTube(opaque, [rotTG(2.470, 1.192, 0.02), rotTG(2.456, 1.210, 0.24), rotTG(2.438, 1.222, 0.46)], 0.0075, cGlossBlack, 6, 0);
 
       for (let dl = 0; dl < 5; dl++) {
         const v = 0.20 + dl * 0.165;
         const dy = (1 - v) * 1.17 + v * 1.83;
-        const dx = (1 - v) * 2.42 + v * 2.26 + 0.030;
-        const dz = (1 - v) * 0.80 + v * 0.70;
-        pushTube(opaque, [rotTG(dx, dy, -dz), rotTG(dx + 0.008, dy, 0), rotTG(dx, dy, dz)], 0.0022, [0.85, 0.48, 0.16, 1.0], 4, 4);
+        const dx = (1 - v) * 2.41 + v * 2.256 + 0.034;
+        const dz = (1 - v) * 0.79 + v * 0.69;
+        pushTube(opaque, [rotTG(dx, dy, -dz), rotTG(dx + 0.012, dy, 0), rotTG(dx, dy, dz)], 0.0022, [0.85, 0.48, 0.16, 1.0], 4, 4);
       }
       // Fitcamx Cylindrical Rear Camera + Grey 3M VHB Adhesive Pad Centered Cleanly Between Defroster Lines 3 & 4!
       pushQuad(opaque, rotTG(2.322, 1.655, -0.038), rotTG(2.322, 1.655, 0.038), rotTG(2.314, 1.682, 0.038), rotTG(2.314, 1.682, -0.038), [0.56, 0.59, 0.63, 1.0], 0);
@@ -2570,18 +2921,18 @@
       const slackB = [2.240 + tailgateOpen * 0.11, 1.675 + tailgateOpen * 0.04, -0.045];
 
       const cableWaypoints = smoothCurve([
-        [-1.16, 1.765, -0.055],
-        [-1.12, 1.806, -0.15],
-        [-1.11, 1.808, -0.46],
-        [-1.08, 1.808, -0.720],
-        [-1.01, 1.816, -0.748],
-        [-0.45, 1.828, -0.748],
-        [ 0.35, 1.838, -0.748],
-        [ 1.25, 1.846, -0.748],
-        [ 2.06, 1.846, -0.738],
-        [ 2.13, 1.838, -0.52],
-        [ 2.15, 1.836, -0.16],
-        [ 2.165, 1.830, 0.00],
+        [-1.16, 1.762, -0.055],
+        [-1.12, 1.786, -0.16],
+        [-1.10, 1.786, -0.46],
+        [-1.06, 1.784, -0.715],
+        [-1.00, 1.798, -0.748],
+        [-0.45, 1.824, -0.748],
+        [ 0.35, 1.834, -0.748],
+        [ 1.25, 1.842, -0.748],
+        [ 2.04, 1.828, -0.738],
+        [ 2.12, 1.820, -0.52],
+        [ 2.15, 1.818, -0.16],
+        [ 2.165, 1.814, 0.00],
         slackA,
         slackB,
         rearCamPlug
@@ -2800,6 +3151,8 @@
       if (clipZoomActive) {
         const chkClips = document.getElementById('chk-clips');
         if (chkClips && !chkClips.checked) chkClips.checked = true;
+        const chkXray = document.getElementById('chk-xray');
+        if (chkXray && !chkXray.checked) chkXray.checked = true;
       }
       meshDirty = true;
       targetCam = { ...(clipZoomActive ? STEPS[currentStep].clipCam : STEPS[currentStep].cam) };
@@ -3002,6 +3355,8 @@
     function selectStep(n) {
       currentStep = n;
       clipZoomActive = false;
+      const chkXray = document.getElementById('chk-xray');
+      if (chkXray) chkXray.checked = (n >= 2);
       meshDirty = true;
       targetCam = { ...STEPS[n].cam };
       syncClipCamBtn();

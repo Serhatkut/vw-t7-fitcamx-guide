@@ -916,8 +916,8 @@
         pryBadge: 'Mavi Trim: U-Yaka + 4 Yan Tırnak + 56° Ön Kızak Kancalı HD2-D1130 Kapak',
         routeCaption: 'Adım 2 İç Kabin Ön Cam: OEM HD2-D1130 kapak sökümü, sağdaki 3-pin yağmur sensörü Y-kablosu ve sağa üst tavan geçişi',
         pryCaption: 'Adım 2 İç Kabin Söküm Detayı: Ayna yakasını çıkarma, 56° iç cama paralel aşağı kaydırma ve 3-pin mandallı soket',
-        cam: { az: 0.12, el: -0.14, dist: 1.35, tx: -1.24, ty: 1.63, tz: -0.14 },
-        beacon: [-1.24, 1.66, -0.06],
+        cam: { az: -0.42, el: -0.15, dist: 0.98, tx: -1.23, ty: 1.63, tz: -0.06 },
+        beacon: [-1.24, 1.65, -0.06],
         alertType: 'info',
         alert: 'Birebir VW Multivan T7 Donanımı: Kapağı çıkardığınızda ortada döküm ayna ayağı ve gri soğutma kanatçıklı Şerit Takip (Lane Assist) kamerası, SAĞ tarafta ise 3-pinli Yağmur/Işık Sensörü soketi görünür.',
         pryDetail: {
@@ -1158,7 +1158,7 @@
 
     // Dedicated 3D Macro Clip & Pry-Tool Inspection Cameras ("🔩 Klipse Yaklaş")
     STEPS[1].clipCam = { az: -1.96, el: 0.62, dist: 3.55, tx:  0.32, ty: 1.66, tz: -0.28 };
-    STEPS[2].clipCam = { az:  0.42, el: -0.10, dist: 0.62, tx: -1.25, ty: 1.64, tz: -0.07 };
+    STEPS[2].clipCam = { az: -0.58, el: -0.11, dist: 0.54, tx: -1.25, ty: 1.64, tz: -0.07 };
     STEPS[3].clipCam = { az:  0.76, el: -0.08, dist: 0.56, tx: -1.03, ty: 1.72, tz: -0.77 };
     STEPS[4].clipCam = { az:  1.28, el: -0.11, dist: 0.66, tx: -0.08, ty: 1.74, tz: -0.78 };
     STEPS[5].clipCam = { az:  2.56, el: -0.08, dist: 0.68, tx:  2.12, ty: 1.79, tz: -0.36 };
@@ -1989,36 +1989,64 @@
         pushThickShellGrid(opaque, dPilIn, 0.006, cHeadliner, cTrimInner, 0, 0, side > 0);
       }
 
-      // Overhead SOS / Reading Console + Rearview Mirror + Exact T7 Windshield Sensor Hardware
+      // Exact VW Multivan T7 curved windshield surface X(y, z) helper (matches wsGrid)
+      const wsSurfX = (y, z) => {
+        const v = Math.max(0, Math.min(1, (y - 1.170) / 0.658));
+        const zMax = (1 - v) * 0.89472 + v * 0.75360;
+        const u = Math.max(-1, Math.min(1, z / zMax));
+        const camber = 0.052 * (1 - u * u) * (1 - 0.32 * v);
+        return (1 - v) * (-1.70) + v * (-1.125) - camber;
+      };
+      const uWsUp = [0.658, 0.753, 0];
+      const uWsIn = [0.753, -0.658, 0];
+
+      // Overhead SOS / Reading Console + Authentic VW T7 Frameless Auto-Dimming Mirror (7T0 857 511)
       pushRoundedBox(opaque, -0.91, 1.774, 0.0, 0.125, 0.022, 0.145, 0.012, cSatinBlack, 0, 0);
       pushQuad(opaque, [-0.95, 1.751, -0.09], [-0.85, 1.751, -0.09], [-0.85, 1.751, -0.03], [-0.95, 1.751, -0.03], cAmbientLED, 4);
       pushQuad(opaque, [-0.95, 1.751,  0.03], [-0.85, 1.751,  0.03], [-0.85, 1.751,  0.09], [-0.95, 1.751,  0.09], cAmbientLED, 4);
-      // Cast-metal mirror foot & stalk + frameless VW auto-dimming mirror
-      pushTube(opaque, [[-1.19, 1.705, 0.0], [-1.19, 1.51, 0.0]], 0.017, cSatinBlack, 10, 0);
-      pushRoundedBox(opaque, -1.18, 1.485, 0.0, 0.024, 0.042, 0.135, 0.015, cSatinBlack, 0, 0);
-      pushQuad(opaque, [-1.154, 1.452, -0.122], [-1.154, 1.452, 0.122], [-1.154, 1.518, 0.122], [-1.154, 1.518, -0.122], cChrome, 3);
 
-      // Fixed Black Ceramic Windshield Sensor Base Frame (with 4 female snap-slots & 2 front hook rails!)
+      const mirFootX = wsSurfX(1.668, 0.0) + 0.020;
+      pushOrientedBox(opaque, [mirFootX, 1.668, 0.0], uWsUp, [0, 0, 1], uWsIn, 0.022, 0.024, 0.010, cSatinBlack, 0, 0.72);
+      pushTube(opaque, [[mirFootX + 0.006, 1.666, 0.0], [-1.224, 1.640, 0.0], [-1.174, 1.604, 0.0]], 0.0115, cSatinBlack, 12, 0, 0.88);
+      pushRoundedBox(opaque, -1.164, 1.598, 0.0, 0.013, 0.014, 0.017, 0.007, cSatinBlack, 0, 0, 0.85, 0.10);
+      pushRoundedBox(opaque, -1.146, 1.590, 0.0, 0.012, 0.029, 0.124, 0.010, cSatinBlack, 0, -0.04, 0.94, 0.10);
+      const uMirX = norm3([Math.cos(0.10), -0.04, Math.sin(0.10)]);
+      const uMirZ = [-Math.sin(0.10), 0, Math.cos(0.10)];
+      const uMirY = norm3(cross3(uMirZ, uMirX));
+      pushOrientedBox(opaque, [-1.134, 1.590, 0.001], uMirX, uMirY, uMirZ, 0.0022, 0.0268, 0.1215, [0.78, 0.84, 0.91, 1.0], 3, 1.0);
+      pushOrientedBox(opaque, [-1.131, 1.566, 0.001], uMirX, uMirY, uMirZ, 0.0018, 0.0022, 0.0045, cGlossBlack, 0, 0.65);
+
+      // Fixed 56°-Aligned Black Ceramic Windshield Sensor Base Rails (4 female snap-slots & 2 front hook pockets)
       for (const side of [-1, 1]) {
-        // Side rail bonded to windshield ceramic frit
-        pushOrientedBox(opaque, [-1.262, 1.678, side * 0.168], [0.68, -0.73, 0], [0, 0, 1], [0.73, 0.68, 0], 0.115, 0.009, 0.008, cGlossBlack, 0, 0.65);
-        // 2 female snap-tab catch slots per side
-        for (const [sx, sy] of [[-1.210, 1.732], [-1.308, 1.628]]) {
-          pushOrientedBox(opaque, [sx, sy, side * 0.168], [0.68, -0.73, 0], [0, 0, 1], [0.73, 0.68, 0], 0.014, 0.011, 0.009, cShutLine, 0, 0.12);
+        const zRail = side * 0.156;
+        const yMid = 1.682;
+        const railCtr = [wsSurfX(yMid, zRail) + 0.020 * uWsIn[0], yMid + 0.020 * uWsIn[1], zRail];
+        pushOrientedBox(opaque, railCtr, uWsUp, [0, 0, 1], uWsIn, 0.094, 0.0075, 0.0055, cGlossBlack, 0, 0.65);
+        for (const sOff of [-0.055, 0.055]) {
+          const slotCtr = add3(railCtr, scale3(uWsUp, sOff));
+          pushOrientedBox(opaque, slotCtr, uWsUp, [0, 0, 1], uWsIn, 0.013, 0.0095, 0.0065, cShutLine, 0, 0.14);
         }
-        // Forward 56-deg slide-hook catch pocket at nose of windshield bracket
-        pushOrientedBox(opaque, [-1.368, 1.565, side * 0.088], [0.68, -0.73, 0], [0, 0, 1], [0.73, 0.68, 0], 0.016, 0.013, 0.009, cGlossBlack, 0, 0.45);
+        const yHookBase = 1.572, zHook = side * 0.086;
+        const hookRecess = [wsSurfX(yHookBase, zHook) + 0.020 * uWsIn[0], yHookBase + 0.020 * uWsIn[1], zHook];
+        pushOrientedBox(opaque, hookRecess, uWsUp, [0, 0, 1], uWsIn, 0.015, 0.012, 0.0065, cGlossBlack, 0, 0.45);
       }
-      // Finned Cast-Aluminum VW Lane-Assist Camera Module (center-left of mirror stalk)
-      pushBox(opaque, -1.29, 1.622, 0.006, -1.16, 1.702, 0.096, [0.66, 0.70, 0.76, 1.0], 3);
+      // Finned Cast-Aluminum VW IQ.DRIVE Lane-Assist Camera Module (56°-parallel)
+      const laneCtr = [wsSurfX(1.692, 0.052) + 0.024, 1.692, 0.052];
+      pushOrientedBox(opaque, laneCtr, uWsUp, [0, 0, 1], uWsIn, 0.046, 0.038, 0.012, [0.66, 0.70, 0.76, 1.0], 3, 0.92);
       for (let f = 0; f < 6; f++) {
-        const fz = 0.014 + f * 0.015;
-        pushBox(opaque, -1.282, 1.612, fz - 0.0025, -1.168, 1.623, fz + 0.0025, cChrome, 3);
+        const finCtr = add3(laneCtr, [uWsIn[0]*0.013, uWsIn[1]*0.013, -0.030 + f * 0.012]);
+        pushOrientedBox(opaque, finCtr, uWsUp, [0, 0, 1], uWsIn, 0.040, 0.0022, 0.004, cChrome, 3);
       }
       // Factory 3-Pin Rain/Light Sensor Socket + Latched Fitcamx Y-Cable + Foam Sleeve (RIGHT / Passenger Z < 0)
-      pushBox(opaque, -1.258, 1.656, -0.095, -1.196, 1.706, -0.032, [0.95, 0.48, 0.10, 1.0], 0);
-      pushBox(opaque, -1.228, 1.652, -0.105, -1.202, 1.676, -0.088, [0.85, 0.18, 0.20, 1.0], 0); // Red locking tab
-      pushTube(opaque, [[-1.22, 1.67, -0.064], [-1.19, 1.64, -0.105], [-1.23, 1.60, -0.075], [-1.27, 1.57, -0.065]], 0.0075, cSatinBlack, 8, 0);
+      const yPlugCtr = [wsSurfX(1.686, -0.064) + 0.024, 1.686, -0.064];
+      pushOrientedBox(opaque, yPlugCtr, uWsUp, [0, 0, 1], uWsIn, 0.026, 0.024, 0.011, [0.95, 0.48, 0.10, 1.0], 0, 0.94);
+      pushOrientedBox(opaque, add3(yPlugCtr, [uWsIn[0]*0.006, uWsIn[1]*0.006, -0.024]), uWsUp, [0, 0, 1], uWsIn, 0.011, 0.006, 0.008, [0.85, 0.18, 0.20, 1.0], 0);
+      pushTube(opaque, [
+        add3(yPlugCtr, [uWsIn[0]*0.012, uWsIn[1]*0.012, 0.0]),
+        [-1.218, 1.646, -0.092],
+        [-1.258, 1.602, -0.072],
+        [-1.302, 1.576, -0.058]
+      ], 0.0070, cSatinBlack, 8, 0);
 
       // 2. REALISTIC 19" TWO-TONE "HALMSTAD" DIAMOND-CUT ALLOY WHEELS, TIRES & BRAKES
       for (const wx of [-1.562, 1.562]) {
@@ -2805,7 +2833,27 @@
         pushQuad(upperArr, wsGrid[7][iz], wsGrid[7][iz+1], wsGrid[8][iz+1], wsGrid[8][iz], cWindowFrit, 1);
         pushQuad(upperArr, wsGrid[0][iz], wsGrid[0][iz+1], wsGrid[1][iz+1], wsGrid[1][iz], cWindowFrit, 1);
       }
-      pushQuad(opaque, [-1.380, 1.560, -0.225], [-1.380, 1.560, 0.225], [-1.142, 1.818, 0.265], [-1.142, 1.818, -0.265], cGlossBlack, 0, 0.70);
+      const fritGrid = [];
+      for (let iv = 0; iv <= 4; iv++) {
+        const tv = iv / 4;
+        const yf = 1.558 + tv * (1.824 - 1.558);
+        const zHalf = 0.182 + tv * 0.036;
+        const fRow = [];
+        for (let iu = 0; iu <= 6; iu++) {
+          const zf = ((iu / 6) * 2 - 1) * zHalf;
+          fRow.push([wsSurfX(yf, zf) + 0.0028, yf, zf]);
+        }
+        fritGrid.push(fRow);
+      }
+      pushSmoothGrid(upperArr, fritGrid, cWindowFrit, 0, false);
+      pushSmoothGrid(upperArr, fritGrid, cWindowFrit, 0, true);
+      const adasB0 = [wsSurfX(1.690, -0.036) + 0.0018, 1.690, -0.036];
+      const adasB1 = [wsSurfX(1.690,  0.036) + 0.0018, 1.690,  0.036];
+      const adasT1 = [wsSurfX(1.758,  0.015) + 0.0018, 1.758,  0.015];
+      const adasT0 = [wsSurfX(1.758, -0.015) + 0.0018, 1.758, -0.015];
+      pushQuad(opaque, adasB0, adasB1, adasT1, adasT0, [0.06, 0.08, 0.12, 1.0], 1, 0.55);
+      pushOrientedBox(opaque, [wsSurfX(1.716, 0.0) + 0.0032, 1.716, 0.0], uWsUp, [0, 0, 1], uWsIn, 0.009, 0.009, 0.002, [0.18, 0.38, 0.68, 1.0], 3);
+      pushOrientedBox(opaque, [wsSurfX(1.642, 0.0) + 0.0020, 1.642, 0.0], uWsUp, [0, 0, 1], uWsIn, 0.015, 0.015, 0.0015, [0.10, 0.16, 0.30, 1.0], 3);
 
       // =======================================================================
       // ANIMATED HINGED SCULPTED TAILGATE, RECESSED PLATE PLINTH, 3D ROOF WING
@@ -2990,56 +3038,75 @@
 
       // --- ASSEMBLY A (Step 2): 2-Piece Fitcamx / OEM HD2-D1130 Mirror & Sensor Shroud ---
       const s2Slide = (currentStep === 2 ? pOff : 0);
-      const dX2 = s2Slide * 0.048, dY2 = -s2Slide * 0.068;
+      const dX2 = s2Slide * (-0.052 * uWsUp[0] + 0.024 * uWsIn[0]);
+      const dY2 = s2Slide * (-0.052 * uWsUp[1] + 0.024 * uWsIn[1]);
       const s2Col = currentStep === 2 ? cPryActive : (pOff > 0.1 && currentStep === 1 ? cPryIdle : cD1130);
       const s2Arr = s2Col[3] < 1 ? transPry : opaque;
       const s2Mat = s2Col[3] < 1 ? 2 : 0;
 
       // Piece A1: Small Detachable U-Shaped Mirror Stalk Collar (pops out first!)
-      const colDX = s2Slide * 0.062, colDY = -s2Slide * 0.042;
+      const colDX = s2Slide * 0.044, colDY = -s2Slide * 0.018;
       const uCollarGrid = [
-        [[-1.225 + colDX, 1.692 + colDY, -0.044], [-1.175 + colDX, 1.682 + colDY, -0.048], [-1.160 + colDX, 1.678 + colDY, 0.0], [-1.175 + colDX, 1.682 + colDY, 0.048], [-1.225 + colDX, 1.692 + colDY, 0.044]],
-        [[-1.205 + colDX, 1.735 + colDY, -0.052], [-1.162 + colDX, 1.725 + colDY, -0.056], [-1.148 + colDX, 1.720 + colDY, 0.0], [-1.162 + colDX, 1.725 + colDY, 0.056], [-1.205 + colDX, 1.735 + colDY, 0.052]]
+        [[-1.258 + colDX, 1.652 + colDY, -0.046], [-1.216 + colDX, 1.646 + colDY, -0.036], [-1.202 + colDX, 1.644 + colDY, 0.0], [-1.216 + colDX, 1.646 + colDY, 0.036], [-1.258 + colDX, 1.652 + colDY, 0.046]],
+        [[-1.208 + colDX, 1.720 + colDY, -0.052], [-1.176 + colDX, 1.714 + colDY, -0.038], [-1.164 + colDX, 1.712 + colDY, 0.0], [-1.176 + colDX, 1.714 + colDY, 0.038], [-1.208 + colDX, 1.720 + colDY, 0.052]],
+        [[-1.156 + colDX, 1.790 + colDY, -0.058], [-1.132 + colDX, 1.786 + colDY, -0.040], [-1.122 + colDX, 1.784 + colDY, 0.0], [-1.132 + colDX, 1.786 + colDY, 0.040], [-1.156 + colDX, 1.790 + colDY, 0.058]]
       ];
-      pushThickShellGrid(s2Arr, uCollarGrid, 0.004, s2Col, cTrimInner, s2Mat, 0, true);
+      pushThickShellGrid(s2Arr, uCollarGrid, 0.0038, s2Col, cTrimInner, s2Mat, 0, false);
       for (const side of [-1, 1]) {
-        pushOrientedBox(opaque, [-1.212 + colDX, 1.712 + colDY, side * 0.048], [1,0,0], [0,1,0], [0,0,1], 0.009, 0.007, 0.0045, cChrome, 3);
+        pushOrientedBox(opaque, [-1.224 + colDX, 1.692 + colDY, side * 0.048], uWsUp, [0, 0, 1], uWsIn, 0.009, 0.0045, 0.006, cChrome, 3);
       }
 
       // Piece A2: Thick-Walled Molded Wide HD2-D1130 Main Housing + Side Louvers + 4K Lens Pod
-      const d1130Grid = [
-        [[-1.375 + dX2, 1.555 + dY2, -0.155], [-1.390 + dX2, 1.546 + dY2, -0.08], [-1.392 + dX2, 1.545 + dY2, 0.0], [-1.390 + dX2, 1.546 + dY2, 0.08], [-1.375 + dX2, 1.555 + dY2, 0.155]],
-        [[-1.260 + dX2, 1.665 + dY2, -0.174], [-1.274 + dX2, 1.646 + dY2, -0.09], [-1.276 + dX2, 1.644 + dY2, 0.0], [-1.274 + dX2, 1.646 + dY2, 0.09], [-1.260 + dX2, 1.665 + dY2, 0.174]],
-        [[-1.142 + dX2, 1.804 + dY2, -0.190], [-1.152 + dX2, 1.788 + dY2, -0.10], [-1.154 + dX2, 1.786 + dY2, 0.0], [-1.152 + dX2, 1.788 + dY2, 0.10], [-1.142 + dX2, 1.804 + dY2, 0.190]]
-      ];
-      pushThickShellGrid(s2Arr, d1130Grid, 0.0045, s2Col, cTrimInner, s2Mat, 0, true);
+      const d1130Y = [1.548, 1.628, 1.716, 1.804];
+      const d1130Z = [0.148, 0.164, 0.174, 0.184];
+      const d1130D = [0.028, 0.052, 0.054, 0.038];
+      const d1130Grid = [];
+      for (let iv = 0; iv < 4; iv++) {
+        const yB = d1130Y[iv], zH = d1130Z[iv], dH = d1130D[iv];
+        const row = [];
+        for (let iu = 0; iu <= 6; iu++) {
+          const u = (iu / 6) * 2 - 1;
+          const z = u * zH;
+          const inw = 0.010 + dH * Math.pow(1 - u * u, 0.75);
+          row.push([wsSurfX(yB, z) + inw * uWsIn[0] + dX2, yB + inw * uWsIn[1] + dY2, z]);
+        }
+        d1130Grid.push(row);
+      }
+      pushThickShellGrid(s2Arr, d1130Grid, 0.0042, s2Col, cTrimInner, s2Mat, 0, false);
       for (const side of [-1, 1]) {
         for (let lv = 0; lv < 4; lv++) {
-          const lx = -1.325 + lv * 0.026 + dX2, ly = 1.595 + lv * 0.028 + dY2;
-          pushBox(opaque, lx - 0.008, ly - 0.002, side*0.145, lx + 0.008, ly + 0.003, side*0.162, cGlossBlack, 0, 0.25);
+          const yLv = 1.612 + lv * 0.028, zLv = side * 0.136;
+          const inwLv = 0.024;
+          const lvPos = [wsSurfX(yLv, zLv) + inwLv * uWsIn[0] + dX2, yLv + inwLv * uWsIn[1] + dY2, zLv];
+          pushOrientedBox(opaque, lvPos, uWsUp, [0, 0, 1], uWsIn, 0.003, 0.009, 0.003, cGlossBlack, 0, 0.22);
         }
       }
-      pushRoundedBox(s2Arr, -1.305 + dX2, 1.534 + dY2, -0.065, 0.052, 0.036, 0.045, 0.015, s2Col, s2Mat, 0.35);
-      pushTube(opaque, [[-1.345 + dX2, 1.524 + dY2, -0.065], [-1.370 + dX2, 1.518 + dY2, -0.065]], 0.018, cGlossBlack, 12, 3);
-      pushTube(opaque, [[-1.366 + dX2, 1.519 + dY2, -0.065], [-1.372 + dX2, 1.517 + dY2, -0.065]], 0.011, [0.16, 0.34, 0.62, 1.0], 3);
+      const camPodCtr = [wsSurfX(1.580, -0.056) + 0.044 * uWsIn[0] + dX2, 1.580 + 0.044 * uWsIn[1] + dY2, -0.056];
+      pushRoundedBox(s2Arr, camPodCtr[0], camPodCtr[1], camPodCtr[2], 0.028, 0.020, 0.032, 0.010, s2Col, s2Mat, 0.25);
+      pushTube(opaque, [[camPodCtr[0] - 0.016, camPodCtr[1] - 0.002, -0.056], [camPodCtr[0] - 0.031, camPodCtr[1] - 0.002, -0.056]], 0.0135, cGlossBlack, 14, 3);
+      pushTube(opaque, [[camPodCtr[0] - 0.029, camPodCtr[1] - 0.002, -0.056], [camPodCtr[0] - 0.032, camPodCtr[1] - 0.002, -0.056]], 0.0090, [0.16, 0.36, 0.68, 1.0], 14, 3);
 
       // 4 Molded ABS Side Snap-Tabs + 2 Forward 56-Deg Parallel Slide-Hooks on HD2-D1130!
       for (const side of [-1, 1]) {
-        for (const [cx, cy] of [[-1.210, 1.720], [-1.308, 1.616]]) {
-          const tabPos = [cx + dX2, cy + dY2, side * 0.166];
-          pushOrientedBox(opaque, tabPos, [0.68, -0.73, 0], [-0.73, -0.68, 0], [0, 0, side], 0.012, 0.016, 0.0045, [0.92, 0.95, 0.99, 1.0], 3);
-          if (showClips && (currentStep === 2 || currentStep === 1)) {
+        const zRail = side * 0.156;
+        const railCtr = [wsSurfX(1.682, zRail) + 0.020 * uWsIn[0], 1.682 + 0.020 * uWsIn[1], zRail];
+        for (const sOff of [-0.055, 0.055]) {
+          const tabPos = add3(add3(railCtr, scale3(uWsUp, sOff)), [dX2, dY2, 0]);
+          pushOrientedBox(opaque, tabPos, uWsUp, [0, 0, 1], uWsIn, 0.011, 0.005, 0.007, [0.92, 0.95, 0.99, 1.0], 3);
+          if (showClips && (currentStep === 2 || (currentStep === 1 && xray))) {
             pushClipCalloutRing(opaque, tabPos, [0, 0, side], 0.018, cClipActive, currentStep === 2);
           }
         }
-        const hookPos = [-1.368 + dX2, 1.558 + dY2, side * 0.088];
-        pushOrientedBox(opaque, hookPos, [-0.56, -0.83, 0], [0.83, -0.56, 0], [0, 0, 1], 0.020, 0.006, 0.009, [0.95, 0.82, 0.30, 1.0], 3);
+        const zHook = side * 0.086;
+        const hookPos = [wsSurfX(1.572, zHook) + 0.022 * uWsIn[0] + dX2, 1.572 + 0.022 * uWsIn[1] + dY2, zHook];
+        pushOrientedBox(opaque, hookPos, uWsUp, [0, 0, 1], uWsIn, 0.018, 0.008, 0.006, [0.95, 0.82, 0.30, 1.0], 3);
         if (showClips && currentStep === 2) {
-          pushClipCalloutRing(opaque, hookPos, [0, -0.56, side*0.83], 0.019, cClipActive, true);
+          pushClipCalloutRing(opaque, hookPos, uWsIn, 0.019, cClipActive, true);
         }
       }
       if (showClips && currentStep === 2) {
-        pushBluePryTool3D(opaque, [-1.215 + dX2*0.4, 1.722 + dY2*0.4, -0.170], [0.42, -0.35, -0.84], [0.68, 0.73, 0.0], 'wedge');
+        const pryTip = [wsSurfX(1.724, -0.158) + 0.016 + dX2*0.35, 1.724 + dY2*0.35, -0.162];
+        pushBluePryTool3D(opaque, pryTip, [0.52, -0.44, -0.73], uWsUp, 'wedge');
       }
 
       // --- ASSEMBLY B (Step 3): Molded C-Section Passenger Rear Split A-Pillar Trim & 2-Stage Tether Clip ---

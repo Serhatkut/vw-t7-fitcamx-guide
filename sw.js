@@ -1,14 +1,14 @@
-const CACHE_NAME = 'vw-t7-customization-portal-v3';
+const CACHE_NAME = 'vw-t7-customization-portal-v4';
 const ASSETS = [
   './',
   './index.html',
-  './css/portal.css?v=3',
-  './js/scenarios/fitcamx.js?v=3',
-  './js/scenarios/ambient-light.js?v=3',
-  './js/scenarios/camper-bed.js?v=3',
-  './js/scenarios/registry.js?v=3',
-  './js/t7-3d-engine.js?v=3',
-  './js/portal-app.js?v=3',
+  './css/portal.css?v=4',
+  './js/scenarios/fitcamx.js?v=4',
+  './js/scenarios/ambient-light.js?v=4',
+  './js/scenarios/camper-bed.js?v=4',
+  './js/scenarios/registry.js?v=4',
+  './js/t7-3d-engine.js?v=4',
+  './js/portal-app.js?v=4',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',

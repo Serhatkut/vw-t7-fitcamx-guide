@@ -273,6 +273,7 @@
         setMobileMode('split');
       }
     }
+    sync3DFullscreenHeader();
   }
 
   // ==========================================================================
@@ -1003,15 +1004,122 @@
     if (scroller) { scroller.scrollTop = 0; scroller.scrollLeft = 0; }
   }
 
+  let is3DFullscreen = false;
+
+  function getNativeFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function sync3DFullscreenHeader() {
+    const scen = getActiveScenario();
+    if (!scen) return;
+    const pillsEl = document.getElementById('fs-scenario-pills');
+    if (pillsEl) {
+      pillsEl.innerHTML = getScenarios().map(sc => {
+        const act = sc.id === scen.id;
+        return `<button type="button" onclick="selectScenario('${escapeHtml(sc.id)}')" class="btn btn-sm" style="background:${act ? '#2563eb' : 'rgba(255,255,255,0.10)'}; color:#fff; border-color:${act ? '#60a5fa' : 'rgba(255,255,255,0.22)'};">${escapeHtml(sc.icon)} ${escapeHtml(sc.shortTitle)}</button>`;
+      }).join('');
+    }
+    const stepLbl = document.getElementById('fs-step-label');
+    if (stepLbl) {
+      const cnt = getStepCount(scen);
+      const st = scen.steps[state.currentStep] || scen.steps[1];
+      stepLbl.textContent = `Adım ${state.currentStep}/${cnt}: ${st ? st.tab : ''}`;
+    }
+  }
+
+  function apply3DFullscreenUI(active) {
+    is3DFullscreen = !!active;
+    const card = document.getElementById('webgl-card');
+    if (card) card.classList.toggle('is-fullscreen', is3DFullscreen);
+    document.body.classList.toggle('body-3d-fs', is3DFullscreen);
+
+    const fabBtn = document.getElementById('btn-3d-fullscreen');
+    if (fabBtn) {
+      fabBtn.classList.toggle('active', is3DFullscreen);
+      fabBtn.textContent = is3DFullscreen ? '✕ Çıkış' : '⛶ Tam Ekran';
+    }
+    const tbBtn = document.getElementById('btn-toolbar-fs');
+    if (tbBtn) {
+      tbBtn.classList.toggle('active', is3DFullscreen);
+      tbBtn.textContent = is3DFullscreen ? '✕ Tam Ekrandan Çık' : '⛶ Tam Ekran';
+    }
+    if (is3DFullscreen) {
+      // Ensure 3D stage is visible even if mobile mode was previously set to 'diagram'
+      if (state.mobileMode === 'diagram') setMobileMode('split');
+      sync3DFullscreenHeader();
+    }
+    if (window.T7Engine) {
+      requestAnimationFrame(() => {
+        window.T7Engine.render3D();
+        setTimeout(() => window.T7Engine.render3D(), 90);
+      });
+    }
+  }
+
+  function exit3DFullscreen() {
+    const fsEl = getNativeFsElement();
+    if (fsEl) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFn) {
+        try { Promise.resolve(exitFn.call(document)).catch(() => {}); } catch (_) {}
+      }
+    }
+    apply3DFullscreenUI(false);
+  }
+
+  function toggle3DFullscreen() {
+    if (is3DFullscreen || getNativeFsElement()) {
+      exit3DFullscreen();
+      return;
+    }
+    const card = document.getElementById('webgl-card');
+    apply3DFullscreenUI(true);
+    if (card) {
+      const reqFn = card.requestFullscreen || card.webkitRequestFullscreen;
+      if (reqFn) {
+        try {
+          Promise.resolve(reqFn.call(card)).catch(() => {
+            // Sandboxed iframes or iOS Safari keep clean CSS 100vw x 100dvh fullscreen fallback
+          });
+        } catch (_) {}
+      }
+    }
+  }
+
+  const onNativeFsChange = () => {
+    const card = document.getElementById('webgl-card');
+    const fsEl = getNativeFsElement();
+    if (fsEl === card) {
+      apply3DFullscreenUI(true);
+    } else if (!fsEl && is3DFullscreen) {
+      apply3DFullscreenUI(false);
+    }
+  };
+  document.addEventListener('fullscreenchange', onNativeFsChange);
+  document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
   function closeLightbox() { document.getElementById('lightbox')?.classList.remove('open'); }
   function openPhoneModal() { document.getElementById('phone-modal')?.classList.add('open'); }
   function closePhoneModal() { document.getElementById('phone-modal')?.classList.remove('open'); }
 
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeLightbox(); closePhoneModal(); return; }
+    if (e.key === 'Escape') {
+      if (document.getElementById('lightbox')?.classList.contains('open')) { closeLightbox(); return; }
+      if (document.getElementById('phone-modal')?.classList.contains('open')) { closePhoneModal(); return; }
+      if (is3DFullscreen) { exit3DFullscreen(); return; }
+      return;
+    }
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (state.workspaceTab === 'guide') {
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (!document.getElementById('lightbox')?.classList.contains('open')) {
+        e.preventDefault();
+        toggle3DFullscreen();
+        return;
+      }
+    }
+    if (state.workspaceTab === 'guide' || is3DFullscreen) {
       if (e.key === 'ArrowLeft') prevStep();
       if (e.key === 'ArrowRight') nextStep();
     }
@@ -1093,6 +1201,8 @@
     copyOrderUrl,
     closeExtLinkToast,
     setMobileMode,
+    toggle3DFullscreen,
+    exit3DFullscreen,
     openLightbox,
     switchLightboxImage,
     closeLightbox,

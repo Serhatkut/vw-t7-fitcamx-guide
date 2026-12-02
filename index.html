@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/portal.css?v=3" />
+  <link rel="stylesheet" href="css/portal.css?v=4" />
 </head>
 <body class="portal-body">
   <div class="portal-shell">
@@ -32,7 +32,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <span class="kbd-badge" title="Klavye sağ/sol ok tuşlarıyla adımlar arasında geçiş yapabilirsiniz">⌨️ ← / → Adım</span>
+        <span class="kbd-badge" title="Klavye ok tuşlarıyla adımlar arasında geçin, F tuşuyla 3D modeli tam ekran açın">⌨️ ← / → Adım • F: 3D Tam Ekran</span>
         <span id="global-steps-pill" class="metric-pill">✓ 0 / 17 Adım</span>
         <span id="global-bom-pill" class="metric-pill">🛒 0 / 23 Malzeme</span>
         <button type="button" id="btn-open-pwa" onclick="openPhoneModal()" class="btn btn-primary">
@@ -70,7 +70,18 @@
     <main id="studio-grid" class="studio-grid mode-split">
       <!-- LEFT: SHARED 3D VEHICLE MODEL + WORKSHOP DIAGRAMS -->
       <div class="studio-left">
-        <section class="surface-card webgl-card" aria-label="Paylaşımlı 3B VW Multivan T7 sahnesi">
+        <section id="webgl-card" class="surface-card webgl-card" aria-label="Paylaşımlı 3B VW Multivan T7 sahnesi">
+          <!-- Fullscreen Top Control Bar (Shown automatically in 3D Fullscreen mode) -->
+          <div id="fs-top-bar" class="fs-top-bar">
+            <div id="fs-scenario-pills" class="chip-group"></div>
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; margin-left:auto;">
+              <span id="fs-step-label" style="font-size:12.5px; font-weight:700; color:#f8fafc;"></span>
+              <button type="button" onclick="prevStep()" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);">← Önceki Adım</button>
+              <button type="button" onclick="nextStep()" class="btn btn-sm" style="background:#2563eb; color:#fff; border-color:#3b82f6;">Sonraki Adım →</button>
+              <button type="button" onclick="toggle3DFullscreen()" class="btn btn-sm" style="background:#dc2626; color:#fff; border-color:#ef4444;" title="Tam Ekrandan Çık (ESC veya F)">✕ Tam Ekrandan Çık</button>
+            </div>
+          </div>
+
           <!-- Row 1: Scenario Legend + Scenario-Specific 3D Layer Controls + Shared Door/X-Ray Toggles -->
           <div class="toolbar-row">
             <div id="stage-legend" class="legend-group"></div>
@@ -92,6 +103,9 @@
                 <input id="chk-tailgate" type="checkbox" onchange="toggleTailgate()" style="accent-color:#133c7c;" />
                 <span>Bagajı Aç</span>
               </label>
+              <button type="button" id="btn-toolbar-fs" onclick="toggle3DFullscreen()" class="toggle-chip" style="border-color:var(--brand); color:var(--brand); font-weight:700;" title="3D Sahneyi Tam Ekran Aç / Kapat (Kısayol: F)">
+                ⛶ Tam Ekran
+              </button>
             </div>
           </div>
 
@@ -155,6 +169,7 @@
                 <button type="button" id="btn-reset-cam" onclick="resetStepCam()" class="cam-fab" title="3D Açıyı Sıfırla">↺ Sıfırla</button>
                 <button type="button" id="btn-zoom-in" onclick="zoomBy(0.80)" class="cam-fab" aria-label="Yakınlaştır">+</button>
                 <button type="button" id="btn-zoom-out" onclick="zoomBy(1.22)" class="cam-fab" aria-label="Uzaklaştır">−</button>
+                <button type="button" id="btn-3d-fullscreen" onclick="toggle3DFullscreen()" class="cam-fab fs-fab" title="3D Modeli Tam Ekran Aç / Kapat (Kısayol: F)">⛶ Tam Ekran</button>
               </div>
             </div>
           </div>
@@ -329,11 +344,11 @@
   </div>
 
   <!-- Modular Portal Scripts -->
-  <script src="js/scenarios/fitcamx.js?v=3"></script>
-  <script src="js/scenarios/ambient-light.js?v=3"></script>
-  <script src="js/scenarios/camper-bed.js?v=3"></script>
-  <script src="js/scenarios/registry.js?v=3"></script>
-  <script src="js/t7-3d-engine.js?v=3"></script>
-  <script src="js/portal-app.js?v=3"></script>
+  <script src="js/scenarios/fitcamx.js?v=4"></script>
+  <script src="js/scenarios/ambient-light.js?v=4"></script>
+  <script src="js/scenarios/camper-bed.js?v=4"></script>
+  <script src="js/scenarios/registry.js?v=4"></script>
+  <script src="js/t7-3d-engine.js?v=4"></script>
+  <script src="js/portal-app.js?v=4"></script>
 </body>
 </html>

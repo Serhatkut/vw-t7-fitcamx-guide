@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vw-t7-fitcamx-3d-v9';
+const CACHE_NAME = 'vw-t7-fitcamx-3d-v10';
 const ASSETS = [
   './',
   './index.html',

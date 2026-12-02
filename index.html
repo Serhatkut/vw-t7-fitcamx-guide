@@ -602,6 +602,30 @@
             </div>
           </div>
 
+          <!-- Cabin 6-Rail Seat Configurator & Sliding/Transforming Multifunction Console-Table Bar -->
+          <div style="padding:0.45rem 0.8rem; border-bottom:1px solid #e2e8f0; background-color:#f8fafc; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; font-size:12px;">
+            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <label for="sel-seats" style="font-weight:700; color:#334155;">🪑 Koltuk Düzeni:</label>
+              <select id="sel-seats" onchange="onSelectSeatPreset(this.value)" style="padding:0.24rem 0.5rem; border-radius:0.45rem; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12px; font-weight:600; cursor:pointer;">
+                <option value="7_std">7 Koltuk (2+2+3 Standart)</option>
+                <option value="7_visavis">7 Koltuk (Vis-à-Vis Konferans)</option>
+                <option value="6_vip">6 Koltuk (2+2+2 VIP Koridor)</option>
+                <option value="5_luggage">5 Koltuk (2+3 Geniş Bagaj)</option>
+                <option value="4_limo">4 Koltuk (2+2 Limuzin)</option>
+                <option value="2_cargo">2 Koltuk (Kargo • 6 Ray Açık)</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" id="btn-table-mode" onclick="cycleTableMode()" class="toggle-chip" style="border-color:#2563eb; color:#1e40af; font-weight:700;">🧭 Konsol (Alçak)</button>
+              <label style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:600; color:#334155;">
+                <span>↔ Masa Rayı:</span>
+                <input id="rng-table" type="range" min="0" max="100" value="0" oninput="onTableSlider(this.value)" style="width:6.5rem; accent-color:#1d4ed8; cursor:pointer;" />
+                <span id="lbl-table-pos" style="font-family:monospace; font-weight:700; color:#0f172a; min-width:4.5rem;">Ön Konsol</span>
+              </label>
+              <button type="button" onclick="focusCabinConfig()" class="toggle-chip" style="font-weight:700;" title="6 Ray, Koltuk ve Masa Görünümüne Odaklan">👁 Kabin İçi</button>
+            </div>
+          </div>
+
           <!-- 3D WebGL Stage -->
           <div class="gl-stage">
             <canvas id="gl-canvas"></canvas>
@@ -1050,6 +1074,59 @@
     let tailgateOpen = 0, targetTailgateOpen = 0;
     let pryOpen = 1, targetPryOpen = 1;
     let clipZoomActive = false;
+
+    const SEAT_CONFIGS = {
+      '7_std': {
+        r2: { active: true,  x: 0.30, yaw: 0 },
+        r3Side: { active: true, x: 1.42 },
+        r3Center: { active: true, x: 1.42 },
+        suggestTable: null
+      },
+      '7_visavis': {
+        r2: { active: true,  x: 0.14, yaw: Math.PI },
+        r3Side: { active: true, x: 1.46 },
+        r3Center: { active: true, x: 1.46 },
+        suggestTable: { slider: 58, mode: 'table' }
+      },
+      '6_vip': {
+        r2: { active: true,  x: 0.32, yaw: 0 },
+        r3Side: { active: true, x: 1.44 },
+        r3Center: { active: false, x: 1.44 },
+        suggestTable: null
+      },
+      '5_luggage': {
+        r2: { active: false, x: 0.30, yaw: 0 },
+        r3Side: { active: true, x: 0.58 },
+        r3Center: { active: true, x: 0.58 },
+        suggestTable: { slider: 0, mode: 'console' }
+      },
+      '4_limo': {
+        r2: { active: true,  x: 0.98, yaw: 0 },
+        r3Side: { active: false, x: 1.44 },
+        r3Center: { active: false, x: 1.44 },
+        suggestTable: { slider: 44, mode: 'table' }
+      },
+      '2_cargo': {
+        r2: { active: false, x: 0.30, yaw: 0 },
+        r3Side: { active: false, x: 1.44 },
+        r3Center: { active: false, x: 1.44 },
+        suggestTable: { slider: 0, mode: 'console' }
+      }
+    };
+    const seatSlots = [
+      { id: 'r1R', x: -0.74, tx: -0.74, z: -0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.212, armrests: true,  beltSide: 0  },
+      { id: 'r1L', x: -0.74, tx: -0.74, z:  0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.212, armrests: true,  beltSide: 0  },
+      { id: 'r2R', x:  0.30, tx:  0.30, z: -0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.205, armrests: true,  beltSide: -1 },
+      { id: 'r2L', x:  0.30, tx:  0.30, z:  0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.205, armrests: true,  beltSide:  1 },
+      { id: 'r3R', x:  1.42, tx:  1.42, z: -0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.195, armrests: false, beltSide: 0  },
+      { id: 'r3C', x:  1.42, tx:  1.42, z:  0.00, yaw: 0, tyaw: 0, active: true, railHalf: 0.115, wHalf: 0.182, armrests: false, beltSide:  1 },
+      { id: 'r3L', x:  1.42, tx:  1.42, z:  0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.195, armrests: false, beltSide: 0  }
+    ];
+    let seatPresetId = '7_std';
+    let tableMode = 'console';
+    let tableSliderT = 0.0;
+    let tableX = -0.74, targetTableX = -0.74;
+    let tableOpen = 0.0, targetTableOpen = 0.0;
     const PAINT_PRESETS = [
       { id: 'starlight_blue', label: '🎨 Starlight Blue',     upper: [0.095, 0.220, 0.420], lower: [0.088, 0.205, 0.400] }, // Starlight Blue Metallic (LH5X)
       { id: 'twotone_blue',   label: '🎨 Çift Renk: Mavi',    upper: [0.810, 0.840, 0.890], lower: [0.095, 0.220, 0.420] }, // Reflex Silver + Starlight Blue
@@ -1414,10 +1491,11 @@
     }
 
     // Smooth Contoured Cushion / Rounded Box
-    function pushRoundedBox(arr, cx, cy, cz, hx, hy, hz, r, col, mat = 0, tiltYZ = 0, ao = 1.0) {
+    function pushRoundedBox(arr, cx, cy, cz, hx, hy, hz, r, col, mat = 0, tiltYZ = 0, ao = 1.0, yawY = 0) {
       const uSeg = 8, vSeg = 5;
       const rx = Math.max(0.001, hx - r), ry = Math.max(0.001, hy - r), rz = Math.max(0.001, hz - r);
       const ct = Math.cos(tiltYZ), st = Math.sin(tiltYZ);
+      const cyw = Math.cos(yawY), syw = Math.sin(yawY);
       const grid = [];
       const aoGrid = ao !== 1.0 ? [] : null;
       for (let iv = 0; iv <= vSeg; iv++) {
@@ -1432,7 +1510,7 @@
           const lz = Math.sign(nz)*rz + nz*r;
           const tx = lx * ct + ly * st;
           const ty = -lx * st + ly * ct;
-          row.push([cx + tx, cy + ty, cz + lz]);
+          row.push([cx + tx * cyw - lz * syw, cy + ty, cz + tx * syw + lz * cyw]);
           if (aoGrid) aoRow.push(ao);
         }
         grid.push(row);
@@ -1732,10 +1810,23 @@
       }
 
       // 1. DETAILED CABIN INTERIOR: WALKTHROUGH FLOOR, 4 RAILS, INNOVISION COCKPIT & 7 SEATS
+      // Flat VW Multivan T7 Wood-Optic Cabin Floor + Authentic 6-Rail Bodenschienen System
       pushBox(opaque, -2.18, 0.27, -0.87, 2.30, 0.325, 0.87, cFloorWood, 0, 0.90);
-      for (const rz of [-0.58, -0.20, 0.20, 0.58]) {
-        pushBox(opaque, -0.52, 0.326, rz - 0.024, 2.16, 0.334, rz + 0.024, cChrome, 3);
-        pushBox(opaque, -0.50, 0.335, rz - 0.007, 2.14, 0.337, rz + 0.007, cGlossBlack, 0, 0.40);
+      for (let zp = -0.78; zp <= 0.79; zp += 0.12) {
+        pushQuad(opaque, [-1.18, 0.3256, zp - 0.002], [2.22, 0.3256, zp - 0.002], [2.22, 0.3256, zp + 0.002], [-1.18, 0.3256, zp + 0.002], cGlossBlack, 0, 0.35);
+      }
+      const pushFloorRail = (x0, x1, rz) => {
+        pushBox(opaque, x0, 0.325, rz - 0.019, x1, 0.333, rz + 0.019, cSilverRail, 3);
+        pushBox(opaque, x0 + 0.010, 0.333, rz - 0.006, x1 - 0.010, 0.336, rz + 0.006, cGlossBlack, 0, 0.35);
+        pushBox(opaque, x0 - 0.014, 0.325, rz - 0.021, x0 + 0.008, 0.335, rz + 0.021, cSatinBlack, 0, 0.78);
+        pushBox(opaque, x1 - 0.008, 0.325, rz - 0.021, x1 + 0.014, 0.335, rz + 0.021, cSatinBlack, 0, 0.78);
+      };
+      for (const rz of [-0.640, -0.340, 0.340, 0.640]) {
+        pushFloorRail(-0.96, -0.50, rz);
+        pushFloorRail(-0.26,  2.16, rz);
+      }
+      for (const rz of [-0.115, 0.115]) {
+        pushFloorRail(-0.98,  2.16, rz);
       }
 
       // Sculpted LHD VW T7 Dashboard
@@ -1774,27 +1865,88 @@
       pushTube(opaque, [[-1.09, 0.99, 0.45], [-1.13, 0.85, 0.45]], 0.013, cSatinBlack, 6, 0);
       pushTube(opaque, [[-1.27, 0.91, 0.45], [-1.10, 0.99, 0.45]], 0.036, cDashUpper, 0);
 
-      // 7 Contoured VW Multivan Individual Seats + Center Multifunction Table Console
-      pushRoundedBox(opaque, 0.25, 0.49, 0.0, 0.32, 0.15, 0.115, 0.028, cDashUpper, 0, 0, 0.88);
-      const seatLayout = [
-        { rx: -0.74, zs: [-0.46, 0.46], armrests: true },
-        { rx:  0.34, zs: [-0.46, 0.46], armrests: true },
-        { rx:  1.38, zs: [-0.52, 0.00, 0.52], armrests: false }
-      ];
-      for (const row of seatLayout) {
-        const wHalf = row.zs.length === 3 ? 0.205 : 0.225;
-        for (const sz of row.zs) {
-          pushRoundedBox(opaque, row.rx - 0.04, 0.405, sz, 0.16, 0.075, wHalf * 0.72, 0.02, cSatinBlack, 0, 0, 0.80);
-          pushRoundedBox(opaque, row.rx - 0.03, 0.525, sz, 0.22, 0.058, wHalf, 0.032, cSeatBolster, 0, 0.06);
-          pushRoundedBox(opaque, row.rx - 0.04, 0.555, sz, 0.17, 0.035, wHalf * 0.68, 0.018, cSeatCenter, 0, 0.06);
-          pushRoundedBox(opaque, row.rx + 0.14, 0.88, sz, 0.068, 0.31, wHalf * 0.95, 0.035, cSeatBolster, 0, 0.20);
-          pushRoundedBox(opaque, row.rx + 0.125, 0.87, sz, 0.055, 0.24, wHalf * 0.64, 0.020, cSeatCenter, 0, 0.20);
-          pushTube(opaque, [[row.rx + 0.19, 1.15, sz - 0.06], [row.rx + 0.21, 1.25, sz - 0.06]], 0.007, cChrome, 6, 3);
-          pushTube(opaque, [[row.rx + 0.19, 1.15, sz + 0.06], [row.rx + 0.21, 1.25, sz + 0.06]], 0.007, cChrome, 6, 3);
-          pushRoundedBox(opaque, row.rx + 0.20, 1.29, sz, 0.052, 0.085, 0.115, 0.028, cSeatBolster, 0, 0.14);
-          if (row.armrests) {
-            const armZ = sz < 0 ? sz + wHalf + 0.028 : sz - wHalf - 0.028;
-            pushRoundedBox(opaque, row.rx + 0.02, 0.76, armZ, 0.15, 0.028, 0.026, 0.014, cSeatBolster, 0, 0.04);
+      // Sliding & Transforming Multifunction Center Console / Table (7T0 861 171 on Twin Center Rails z = +-0.115)
+      if (tableMode !== 'removed') {
+        const r3CenterSeat = seatSlots[5];
+        const effTableX = r3CenterSeat.active ? Math.min(tableX, r3CenterSeat.x - 0.56) : tableX;
+        const frontClearance = effTableX < -0.40 ? Math.max(0.0, (effTableX + 0.54) / 0.14) : 1.0;
+        const effOpen = tableOpen * frontClearance;
+        const topY = 0.585 + effOpen * 0.135;
+        const cSandwick = [0.64, 0.63, 0.59, 1.0];
+
+        for (const rz of [-0.115, 0.115]) {
+          pushBox(opaque, effTableX - 0.265, 0.334, rz - 0.022, effTableX + 0.265, 0.358, rz + 0.022, cSatinBlack, 0, 0.82);
+        }
+        pushBox(opaque, effTableX - 0.282, 0.342, -0.055, effTableX - 0.262, 0.362, 0.055, [0.90, 0.36, 0.12, 1.0], 0);
+        pushRoundedBox(opaque, effTableX, 0.448, 0.0, 0.258, 0.092, 0.106, 0.020, cDashUpper, 0, 0, 0.90);
+        pushBox(opaque, effTableX - 0.155, 0.378, -0.108, effTableX + 0.155, 0.478, 0.108, cGlossBlack, 0, 0.24);
+        pushRoundedBox(opaque, effTableX, 0.548, 0.0, 0.265, 0.022, 0.110, 0.010, cSandwick, 0, 0, 0.96);
+        if (effOpen > 0.02) {
+          pushBox(opaque, effTableX - 0.165, 0.555, -0.078, effTableX + 0.165, topY - 0.010, 0.078, cSatinBlack, 0, 0.85);
+          for (const gz of [-0.055, 0.055]) {
+            pushTube(opaque, [[effTableX - 0.12, 0.555, gz], [effTableX - 0.12, topY - 0.01, gz]], 0.008, cChrome, 8, 3);
+            pushTube(opaque, [[effTableX + 0.12, 0.555, gz], [effTableX + 0.12, topY - 0.01, gz]], 0.008, cChrome, 8, 3);
+          }
+        }
+        pushRoundedBox(opaque, effTableX, topY, 0.0, 0.276, 0.014, 0.112, 0.007, cDashUpper, 0, 0, 0.98);
+        for (const cz of [-0.052, 0.052]) {
+          const chRing = [];
+          for (let i = 0; i <= 14; i++) {
+            const a = (i / 14) * Math.PI * 2;
+            chRing.push([effTableX - 0.185 + Math.cos(a)*0.032, topY + 0.015, cz + Math.sin(a)*0.032]);
+          }
+          pushTube(opaque, chRing, 0.003, cChrome, 6, 3);
+        }
+        pushBox(opaque, effTableX + 0.225, topY + 0.012, -0.028, effTableX + 0.258, topY + 0.018, 0.028, cChrome, 3);
+        const beta = (1.0 - effOpen) * (Math.PI * 0.5);
+        for (const side of [-1, 1]) {
+          const uSpan  = [0, -Math.sin(beta), side * Math.cos(beta)];
+          const uThick = [0,  Math.cos(beta), side * Math.sin(beta)];
+          const yH = topY - 0.002, zH = side * 0.110;
+          const wCtr = [effTableX, yH + uSpan[1]*0.084 + uThick[1]*0.002, zH + uSpan[2]*0.084 + uThick[2]*0.002];
+          pushOrientedBox(opaque, wCtr, [1, 0, 0], uThick, uSpan, 0.258, 0.007, 0.084, cDashMid, 0, 0.96);
+          const trimCtr = [effTableX, yH + uSpan[1]*0.168 + uThick[1]*0.002, zH + uSpan[2]*0.168 + uThick[2]*0.002];
+          pushOrientedBox(opaque, trimCtr, [1, 0, 0], uThick, uSpan, 0.256, 0.006, 0.004, cSandwick, 3, 1.0);
+        }
+      }
+
+      // Configurable & 180-Deg Swiveling Individual VW Multivan T7 Seats Mounted Precisely on the 6 Floor Rails
+      for (const s of seatSlots) {
+        if (!s.active) continue;
+        const sx = s.x, sz = s.z, yaw = s.yaw;
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const loc = (lx, ly, lz) => [sx + lx * cyw - lz * syw, ly, sz + lx * syw + lz * cyw];
+        const uXs = [cyw, 0, syw], uZs = [-syw, 0, cyw];
+
+        for (const rSide of [-1, 1]) {
+          const rzOff = rSide * s.railHalf;
+          pushOrientedBox(opaque, loc(-0.01, 0.346, rzOff), uXs, [0, 1, 0], uZs, 0.185, 0.012, 0.022, cSatinBlack, 0, 0.80);
+          pushOrientedBox(opaque, loc( 0.18, 0.348, rzOff), uXs, [0, 1, 0], uZs, 0.016, 0.006, 0.014, [0.88, 0.22, 0.20, 1.0], 0, 0.95);
+        }
+        const baseCtr = loc(-0.035, 0.408, 0);
+        pushRoundedBox(opaque, baseCtr[0], baseCtr[1], baseCtr[2], 0.155, 0.068, s.railHalf * 0.98, 0.018, cSatinBlack, 0, 0, 0.82, yaw);
+        const cushCtr = loc(-0.028, 0.522, 0);
+        pushRoundedBox(opaque, cushCtr[0], cushCtr[1], cushCtr[2], 0.218, 0.056, s.wHalf, 0.030, cSeatBolster, 0, 0.06, 1.0, yaw);
+        const cushIn = loc(-0.038, 0.552, 0);
+        pushRoundedBox(opaque, cushIn[0], cushIn[1], cushIn[2], 0.168, 0.034, s.wHalf * 0.68, 0.018, cSeatCenter, 0, 0.06, 1.0, yaw);
+        const backCtr = loc(0.140, 0.875, 0);
+        pushRoundedBox(opaque, backCtr[0], backCtr[1], backCtr[2], 0.066, 0.305, s.wHalf * 0.95, 0.034, cSeatBolster, 0, 0.20, 1.0, yaw);
+        const backIn = loc(0.124, 0.865, 0);
+        pushRoundedBox(opaque, backIn[0], backIn[1], backIn[2], 0.054, 0.235, s.wHalf * 0.64, 0.020, cSeatCenter, 0, 0.20, 1.0, yaw);
+        if (s.beltSide !== 0) {
+          const bTop = loc(0.145, 1.155, s.beltSide * s.wHalf * 0.72);
+          const bHip = loc(0.045, 0.555, -s.beltSide * s.wHalf * 0.82);
+          pushOrientedBox(opaque, bTop, uXs, [0, 1, 0], uZs, 0.028, 0.020, 0.028, cSatinBlack, 0, 0.92);
+          pushTube(opaque, [bTop, loc(0.095, 0.86, 0), bHip], 0.007, cGlossBlack, 6, 0);
+        }
+        pushTube(opaque, [loc(0.188, 1.15, -0.058), loc(0.208, 1.25, -0.058)], 0.007, cChrome, 6, 3);
+        pushTube(opaque, [loc(0.188, 1.15,  0.058), loc(0.208, 1.25,  0.058)], 0.007, cChrome, 6, 3);
+        const hrCtr = loc(0.198, 1.288, 0);
+        pushRoundedBox(opaque, hrCtr[0], hrCtr[1], hrCtr[2], 0.050, 0.082, 0.112, 0.026, cSeatBolster, 0, 0.14, 1.0, yaw);
+        if (s.armrests) {
+          for (const aSide of [-1, 1]) {
+            const armPos = loc(0.02, 0.765, aSide * (s.wHalf + 0.024));
+            pushRoundedBox(opaque, armPos[0], armPos[1], armPos[2], 0.148, 0.026, 0.022, 0.012, cSeatBolster, 0, 0.04, 1.0, yaw);
           }
         }
       }
@@ -3181,6 +3333,33 @@
         tailgateOpen = targetTailgateOpen; meshDirty = true;
       }
 
+      if (Math.abs(targetTableX - tableX) > 0.002) {
+        tableX += (targetTableX - tableX) * 0.18;
+        meshDirty = true; dirty = true;
+      } else if (tableX !== targetTableX) {
+        tableX = targetTableX; meshDirty = true;
+      }
+      if (Math.abs(targetTableOpen - tableOpen) > 0.003) {
+        tableOpen += (targetTableOpen - tableOpen) * 0.16;
+        meshDirty = true; dirty = true;
+      } else if (tableOpen !== targetTableOpen) {
+        tableOpen = targetTableOpen; meshDirty = true;
+      }
+      for (const s of seatSlots) {
+        if (Math.abs(s.tx - s.x) > 0.002) {
+          s.x += (s.tx - s.x) * 0.16;
+          meshDirty = true; dirty = true;
+        } else if (s.x !== s.tx) {
+          s.x = s.tx; meshDirty = true;
+        }
+        if (Math.abs(s.tyaw - s.yaw) > 0.004) {
+          s.yaw += (s.tyaw - s.yaw) * 0.15;
+          meshDirty = true; dirty = true;
+        } else if (s.yaw !== s.tyaw) {
+          s.yaw = s.tyaw; meshDirty = true;
+        }
+      }
+
       if (Math.abs(targetPryOpen - pryOpen) > 0.003) {
         pryOpen += (targetPryOpen - pryOpen) * 0.16;
         meshDirty = true; dirty = true;
@@ -3240,6 +3419,111 @@
       e.preventDefault();
       zoomBy(e.deltaY > 0 ? 1.10 : 0.90);
     }, { passive: false });
+
+    function syncTableUI() {
+      const btn = document.getElementById('btn-table-mode');
+      if (btn) {
+        btn.textContent = tableMode === 'console' ? '🧭 Konsol (Alçak)'
+                        : tableMode === 'table'   ? '🍽️ Masa (Açık)'
+                                                  : '🚫 Masa Yok';
+      }
+      const lbl = document.getElementById('lbl-table-pos');
+      if (lbl) {
+        if (tableMode === 'removed') {
+          lbl.textContent = 'Çıkarıldı';
+        } else {
+          const r3c = seatSlots[5];
+          const ex = r3c.active ? Math.min(targetTableX, r3c.tx - 0.56) : targetTableX;
+          lbl.textContent = ex < -0.35 ? 'Ön Konsol'
+                          : ex <  0.52 ? '2. Sıra'
+                          : ex <  1.10 ? 'Konferans'
+                                       : '3. Sıra';
+        }
+      }
+    }
+
+    function ensureCabinVisible() {
+      const xr = document.getElementById('chk-xray');
+      const sd = document.getElementById('chk-sliding-doors');
+      const fd = document.getElementById('chk-front-doors');
+      if (xr && sd && fd && !xr.checked && !sd.checked && !fd.checked) {
+        sd.checked = true;
+        xr.checked = true;
+        targetSlidingDoorsOpen = 1;
+      }
+    }
+
+    function onSelectSeatPreset(presetId) {
+      const cfg = SEAT_CONFIGS[presetId];
+      if (!cfg) return;
+      seatPresetId = presetId;
+      seatSlots[2].active = seatSlots[3].active = cfg.r2.active;
+      seatSlots[2].tx = seatSlots[3].tx = cfg.r2.x;
+      seatSlots[2].tyaw = seatSlots[3].tyaw = cfg.r2.yaw;
+      seatSlots[4].active = seatSlots[6].active = cfg.r3Side.active;
+      seatSlots[4].tx = seatSlots[6].tx = cfg.r3Side.x;
+      seatSlots[5].active = cfg.r3Center.active;
+      seatSlots[5].tx = cfg.r3Center.x;
+      if (cfg.suggestTable) {
+        const rng = document.getElementById('rng-table');
+        if (rng) rng.value = String(cfg.suggestTable.slider);
+        tableSliderT = cfg.suggestTable.slider / 100;
+        targetTableX = -0.74 + tableSliderT * (1.68 - (-0.74));
+        tableMode = cfg.suggestTable.mode;
+        targetTableOpen = (tableMode === 'table') ? 1.0 : 0.0;
+      }
+      ensureCabinVisible();
+      syncTableUI();
+      meshDirty = true;
+      requestRender();
+    }
+
+    function cycleTableMode() {
+      tableMode = tableMode === 'console' ? 'table' : (tableMode === 'table' ? 'removed' : 'console');
+      targetTableOpen = (tableMode === 'table') ? 1.0 : 0.0;
+      if (tableMode === 'table' && targetTableX < -0.35) {
+        tableSliderT = 0.46;
+        targetTableX = -0.74 + tableSliderT * (1.68 - (-0.74));
+        const rng = document.getElementById('rng-table');
+        if (rng) rng.value = '46';
+      }
+      ensureCabinVisible();
+      syncTableUI();
+      meshDirty = true;
+      requestRender();
+    }
+
+    function onTableSlider(val) {
+      tableSliderT = Math.max(0, Math.min(1, Number(val) / 100));
+      targetTableX = -0.74 + tableSliderT * (1.68 - (-0.74));
+      if (tableMode === 'removed') {
+        tableMode = targetTableX < -0.35 ? 'console' : 'table';
+        targetTableOpen = (tableMode === 'table') ? 1.0 : 0.0;
+      }
+      ensureCabinVisible();
+      syncTableUI();
+      meshDirty = true;
+      requestRender();
+    }
+
+    function focusCabinConfig() {
+      clipZoomActive = false;
+      const xr = document.getElementById('chk-xray');
+      const sd = document.getElementById('chk-sliding-doors');
+      const fd = document.getElementById('chk-front-doors');
+      if (xr) xr.checked = true;
+      if (sd) sd.checked = true;
+      if (fd) fd.checked = true;
+      targetSlidingDoorsOpen = 1;
+      targetFrontDoorsOpen = 1;
+      targetCam = { az: -1.68, el: 0.56, dist: 3.35, tx: 0.22, ty: 0.56, tz: 0.0 };
+      const vb = document.getElementById('hud-view-badge');
+      const pb = document.getElementById('hud-pry-badge');
+      if (vb) vb.textContent = '🪑 Kabin & 6 Ray Konfigüratörü: Koltuklar & Kayar Masa';
+      if (pb) pb.textContent = 'Orta İkili Uzun Ray: Ön Konsol (-0.74m) ↔ Bagaj (+1.68m)';
+      meshDirty = true;
+      requestRender();
+    }
 
     function syncClipCamBtn() {
       const btn = document.getElementById('btn-clip-cam');

@@ -1,25 +1,22 @@
 {
-  "name": "VW Multivan T7 Short \u2014 Fitcamx 3D Guide",
-  "short_name": "T7 Fitcamx",
-  "description": "Realistic 3D & step-by-step Fitcamx HD2-D1130 roof-top installation guide for VW Multivan T7 Short (LHD)",
+  "name": "VW Multivan T7 Customization Portal",
+  "short_name": "T7 Portal",
+  "description": "Paylaşımlı 3B VW Multivan T7 modeli üzerinde kamera, ambiyans aydınlatma ve katlanır kamp yatağı projeleri, araç-gereç ve sipariş portalı.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f3f6fb",
-  "theme_color": "#f3f6fb",
+  "background_color": "#eef2f8",
+  "theme_color": "#133c7c",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

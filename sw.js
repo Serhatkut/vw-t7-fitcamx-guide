@@ -1,7 +1,15 @@
-const CACHE_NAME = 'vw-t7-fitcamx-3d-v13';
+const CACHE_NAME = 'vw-t7-customization-portal-v1';
 const ASSETS = [
   './',
   './index.html',
+  './css/portal.css',
+  './js/fitcamx-media.js',
+  './js/scenarios/fitcamx.js',
+  './js/scenarios/ambient-light.js',
+  './js/scenarios/camper-bed.js',
+  './js/scenarios/registry.js',
+  './js/t7-3d-engine.js',
+  './js/portal-app.js',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',

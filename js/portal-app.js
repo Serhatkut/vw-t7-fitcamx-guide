@@ -498,16 +498,31 @@
         ? ov.customPrice.trim()
         : `~${it.estPrice} ${it.currency || '€'}`;
 
-      const defaultLinksHtml = (it.links || []).map(lk => `
-        <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="order-link">
-          🛒 ${escapeHtml(lk.label)} ↗
-        </a>
-      `).join('');
+      const hostOf = u => {
+        try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; }
+      };
+
+      const defaultLinksHtml = (it.links || []).map(lk => {
+        const host = hostOf(lk.url);
+        return `
+          <span style="display:inline-flex; align-items:stretch; gap:0.15rem;">
+            <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="order-link" title="${escapeHtml(lk.url)}">
+              <span>🛒 ${escapeHtml(lk.label)}</span>
+              ${host ? `<span style="font-size:10.5px; opacity:0.72; font-family:var(--font-mono);">(${escapeHtml(host)})</span>` : ''}
+              <span>↗</span>
+            </a>
+            <button type="button" onclick="copyOrderUrl('${escapeHtml(lk.url)}')" class="btn btn-sm" style="padding:0.24rem 0.42rem; font-size:11px;" title="Sipariş linkini panoya kopyala: ${escapeHtml(lk.url)}">📋</button>
+          </span>
+        `;
+      }).join('');
 
       const savedCustomLinkHtml = (ov.customUrl && ov.customUrl.trim()) ? `
-        <a href="${escapeHtml(ov.customUrl.trim())}" target="_blank" rel="noopener noreferrer" class="order-link custom-saved">
-          🔗 Sipariş Linkim ↗
-        </a>
+        <span style="display:inline-flex; align-items:stretch; gap:0.15rem;">
+          <a href="${escapeHtml(ov.customUrl.trim())}" target="_blank" rel="noopener noreferrer" class="order-link custom-saved" title="${escapeHtml(ov.customUrl.trim())}">
+            🔗 Sipariş Linkim (${escapeHtml(hostOf(ov.customUrl.trim()) || 'özel')}) ↗
+          </a>
+          <button type="button" onclick="copyOrderUrl('${escapeHtml(ov.customUrl.trim())}')" class="btn btn-sm" style="padding:0.24rem 0.42rem; font-size:11px;" title="Özel linki kopyala">📋</button>
+        </span>
       ` : '';
 
       const customNoteHtml = (ov.note && ov.note.trim()) ? `
@@ -957,6 +972,55 @@
     }
   });
 
+  let toastTimer = null;
+  function showExtLinkToast(msg, url) {
+    const box = document.getElementById('ext-link-toast');
+    const txt = document.getElementById('ext-link-toast-msg');
+    const btn = document.getElementById('ext-link-toast-open');
+    if (!box || !txt || !btn) return;
+    txt.textContent = msg;
+    btn.href = url;
+    box.style.display = 'flex';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.style.display = 'none'; }, 7000);
+  }
+  function closeExtLinkToast() {
+    const box = document.getElementById('ext-link-toast');
+    if (box) box.style.display = 'none';
+  }
+  function copyOrderUrl(url) {
+    if (!url) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showExtLinkToast(`📋 Link kopyalandı: ${url}`, url);
+      }).catch(() => {
+        showExtLinkToast(`🔗 Sipariş adresi: ${url}`, url);
+      });
+    } else {
+      showExtLinkToast(`🔗 Sipariş adresi: ${url}`, url);
+    }
+  }
+
+  // Ensure external links work smoothly even inside sandboxed IDE preview iframes
+  document.addEventListener('click', e => {
+    const a = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null;
+    if (!a || a.id === 'ext-link-toast-open') return;
+    const href = a.getAttribute('href');
+    if (!href || href === '#' || href.startsWith('javascript:')) return;
+    let inIframe = false;
+    try { inIframe = (window.self !== window.top); } catch (_) { inIframe = true; }
+    if (inIframe) {
+      e.preventDefault();
+      let win = null;
+      try { win = window.open(href, '_blank', 'noopener,noreferrer'); } catch (_) {}
+      if (!win) {
+        copyOrderUrl(href);
+      } else {
+        showExtLinkToast(`↗ Açılıyor: ${href}`, href);
+      }
+    }
+  });
+
   // Expose public handlers for HTML attributes
   Object.assign(window, {
     selectScenario,
@@ -981,6 +1045,8 @@
     saveNewCustomBomItem,
     deleteCustomBomItem,
     exportScenarioBomCsv,
+    copyOrderUrl,
+    closeExtLinkToast,
     setMobileMode,
     openLightbox,
     closeLightbox,

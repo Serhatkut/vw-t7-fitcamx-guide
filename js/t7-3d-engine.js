@@ -160,17 +160,15 @@
       void main() {
         // 4: Emissive / LEDs / Neon Cable / CAD Callout Rings & Studio Floor Shadow
         if (vMat > 3.5 && vMat < 4.5) {
-          vec3 N0 = normalize(vNorm);
+          vec3 N0 = normalize(gl_FrontFacing ? vNorm : -vNorm);
           vec3 V0 = normalize(uEye - vPos);
-          if (dot(N0, V0) < 0.0) N0 = -N0;
           float tubeShade = 0.78 + 0.22 * max(dot(N0, V0), 0.0);
           gl_FragColor = vec4(min(vCol.rgb * tubeShade * vAO, vec3(1.0)), vCol.a);
           return;
         }
 
-        vec3 N = normalize(vNorm);
+        vec3 N = normalize(gl_FrontFacing ? vNorm : -vNorm);
         vec3 V = normalize(uEye - vPos);
-        if (dot(N, V) < 0.0) N = -N;
 
         vec3 L1 = normalize(vec3(-0.46, 0.85, -0.52));
         vec3 L2 = normalize(vec3( 0.60, 0.56,  0.56));
@@ -328,20 +326,24 @@
       pushVert(arr, p3, n, col, mat, ao3);
     }
     function pushBox(arr, x0, y0, z0, x1, y1, z1, col, mat = 0, ao = 1.0) {
-      pushQuad(arr, [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], col, mat, ao);
-      pushQuad(arr, [x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0], col, mat, ao);
-      pushQuad(arr, [x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0], col, mat, ao);
-      pushQuad(arr, [x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], col, mat, ao);
-      pushQuad(arr, [x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1], col, mat, ao);
-      pushQuad(arr, [x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], col, mat, ao);
+      const lx0 = Math.min(x0, x1), lx1 = Math.max(x0, x1);
+      const ly0 = Math.min(y0, y1), ly1 = Math.max(y0, y1);
+      const lz0 = Math.min(z0, z1), lz1 = Math.max(z0, z1);
+      pushQuad(arr, [lx0,ly0,lz1],[lx1,ly0,lz1],[lx1,ly1,lz1],[lx0,ly1,lz1], col, mat, ao);
+      pushQuad(arr, [lx1,ly0,lz0],[lx0,ly0,lz0],[lx0,ly1,lz0],[lx1,ly1,lz0], col, mat, ao);
+      pushQuad(arr, [lx0,ly1,lz1],[lx1,ly1,lz1],[lx1,ly1,lz0],[lx0,ly1,lz0], col, mat, ao);
+      pushQuad(arr, [lx0,ly0,lz0],[lx1,ly0,lz0],[lx1,ly0,lz1],[lx0,ly0,lz1], col, mat, ao);
+      pushQuad(arr, [lx1,ly0,lz1],[lx1,ly0,lz0],[lx1,ly1,lz0],[lx1,ly1,lz1], col, mat, ao);
+      pushQuad(arr, [lx0,ly0,lz0],[lx0,ly0,lz1],[lx0,ly1,lz1],[lx0,ly1,lz0], col, mat, ao);
     }
 
-    // Oriented 3D Box in arbitrary local frame (axX, axY, axZ unit vectors)
+    // Oriented 3D Box in arbitrary local frame (enforces right-handed outward CCW winding)
     function pushOrientedBox(arr, center, axX, axY, axZ, hx, hy, hz, col, mat = 0, ao = 1.0) {
+      const effZ = dot3(cross3(axX, axY), axZ) < 0 ? scale3(axZ, -1) : axZ;
       const pt = (sx, sy, sz) => [
-        center[0] + axX[0]*sx*hx + axY[0]*sy*hy + axZ[0]*sz*hz,
-        center[1] + axX[1]*sx*hx + axY[1]*sy*hy + axZ[1]*sz*hz,
-        center[2] + axX[2]*sx*hx + axY[2]*sy*hy + axZ[2]*sz*hz
+        center[0] + axX[0]*sx*hx + axY[0]*sy*hy + effZ[0]*sz*hz,
+        center[1] + axX[1]*sx*hx + axY[1]*sy*hy + effZ[1]*sz*hz,
+        center[2] + axX[2]*sx*hx + axY[2]*sy*hy + effZ[2]*sz*hz
       ];
       const p000=pt(-1,-1,-1), p100=pt(1,-1,-1), p110=pt(1,1,-1), p010=pt(-1,1,-1);
       const p001=pt(-1,-1, 1), p101=pt(1,-1, 1), p111=pt(1,1, 1), p011=pt(-1,1, 1);
@@ -420,45 +422,116 @@
       }
     }
 
-    // Smooth Contoured Cushion / Rounded Box
+    // Watertight 6-Face Contoured Cushion / Rounded Box with Exact Analytical Normals & CCW Winding
+    const RB_QUADS = [
+      { sx:  1, sz:  1, a0: 0 },
+      { sx: -1, sz:  1, a0: Math.PI * 0.5 },
+      { sx: -1, sz: -1, a0: Math.PI },
+      { sx:  1, sz: -1, a0: Math.PI * 1.5 }
+    ];
+    const RB_COLS = [];
+    for (const q of RB_QUADS) {
+      for (let k = 0; k <= 2; k++) {
+        const th = q.a0 + (k / 2) * (Math.PI * 0.5);
+        RB_COLS.push({ sx: q.sx, sz: q.sz, ux: Math.cos(th), uz: Math.sin(th) });
+      }
+    }
+    const RB_VPROF = [
+      { sy: -1, cp: 0.0,           sp: -1.0 },
+      { sy: -1, cp: Math.SQRT1_2,  sp: -Math.SQRT1_2 },
+      { sy: -1, cp: 1.0,           sp:  0.0 },
+      { sy:  1, cp: 1.0,           sp:  0.0 },
+      { sy:  1, cp: Math.SQRT1_2,  sp:  Math.SQRT1_2 },
+      { sy:  1, cp: 0.0,           sp:  1.0 }
+    ];
     function pushRoundedBox(arr, cx, cy, cz, hx, hy, hz, r, col, mat = 0, tiltYZ = 0, ao = 1.0, yawY = 0) {
-      const uSeg = 8, vSeg = 5;
-      const rx = Math.max(0.001, hx - r), ry = Math.max(0.001, hy - r), rz = Math.max(0.001, hz - r);
+      const cr = Math.max(0.0004, Math.min(r, hx * 0.92, hy * 0.92, hz * 0.92));
+      const rx = Math.max(0.0002, hx - cr);
+      const ry = Math.max(0.0002, hy - cr);
+      const rz = Math.max(0.0002, hz - cr);
       const ct = Math.cos(tiltYZ), st = Math.sin(tiltYZ);
       const cyw = Math.cos(yawY), syw = Math.sin(yawY);
-      const grid = [];
-      const aoGrid = ao !== 1.0 ? [] : null;
-      for (let iv = 0; iv <= vSeg; iv++) {
-        const phi = -Math.PI * 0.48 + (iv / vSeg) * Math.PI * 0.96;
-        const cp = Math.cos(phi), sp = Math.sin(phi);
-        const row = [], aoRow = [];
-        for (let iu = 0; iu <= uSeg; iu++) {
-          const th = (iu / uSeg) * Math.PI * 2;
-          const nx = cp * Math.cos(th), ny = sp, nz = cp * Math.sin(th);
-          const lx = Math.sign(nx)*rx + nx*r;
-          const ly = Math.sign(ny)*ry + ny*r;
-          const lz = Math.sign(nz)*rz + nz*r;
-          const tx = lx * ct + ly * st;
-          const ty = -lx * st + ly * ct;
-          row.push([cx + tx * cyw - lz * syw, cy + ty, cz + tx * syw + lz * cyw]);
-          if (aoGrid) aoRow.push(ao);
+
+      const xformP = (lx, ly, lz) => {
+        const tx = lx * ct + ly * st;
+        const ty = -lx * st + ly * ct;
+        return [cx + tx * cyw - lz * syw, cy + ty, cz + tx * syw + lz * cyw];
+      };
+      const xformN = (nx, ny, nz) => {
+        const tnx = nx * ct + ny * st;
+        const tny = -nx * st + ny * ct;
+        return [tnx * cyw - nz * syw, tny, tnx * syw + nz * cyw];
+      };
+
+      const nU = RB_COLS.length; // 12
+      const nV = RB_VPROF.length; // 6
+      const rings = new Array(nV);
+      for (let iv = 0; iv < nV; iv++) {
+        const vp = RB_VPROF[iv];
+        const row = new Array(nU);
+        for (let iu = 0; iu < nU; iu++) {
+          const c = RB_COLS[iu];
+          const lx = c.sx * rx + cr * vp.cp * c.ux;
+          const ly = vp.sy * ry + cr * vp.sp;
+          const lz = c.sz * rz + cr * vp.cp * c.uz;
+          const nx = vp.cp * c.ux, ny = vp.sp, nz = vp.cp * c.uz;
+          row[iu] = { p: xformP(lx, ly, lz), n: xformN(nx, ny, nz) };
         }
-        grid.push(row);
-        if (aoGrid) aoGrid.push(aoRow);
+        rings[iv] = row;
       }
-      pushSmoothGrid(arr, grid, col, mat, false, aoGrid);
+
+      // 4 Flat Sides + 12 Rounded Bevel Edges + 8 Rounded Corners (Outward CCW)
+      for (let iv = 0; iv < nV - 1; iv++) {
+        const r0 = rings[iv], r1 = rings[iv + 1];
+        for (let iu = 0; iu < nU; iu++) {
+          const nu = (iu + 1) % nU;
+          const v00 = r0[iu], v10 = r1[iu], v11 = r1[nu], v01 = r0[nu];
+          pushVert(arr, v00.p, v00.n, col, mat, ao);
+          pushVert(arr, v10.p, v10.n, col, mat, ao);
+          pushVert(arr, v11.p, v11.n, col, mat, ao);
+          pushVert(arr, v00.p, v00.n, col, mat, ao);
+          pushVert(arr, v11.p, v11.n, col, mat, ao);
+          pushVert(arr, v01.p, v01.n, col, mat, ao);
+        }
+      }
+
+      // Watertight Bottom Cap (-hy) & Top Cap (+hy) (Outward CCW)
+      const pBot = xformP(0, -hy, 0), nBot = xformN(0, -1, 0);
+      const pTop = xformP(0,  hy, 0), nTop = xformN(0,  1, 0);
+      const rBot = rings[0], rTop = rings[nV - 1];
+      for (let iu = 0; iu < nU; iu++) {
+        const nu = (iu + 1) % nU;
+        pushVert(arr, pBot, nBot, col, mat, ao * 0.90);
+        pushVert(arr, rBot[iu].p, nBot, col, mat, ao * 0.92);
+        pushVert(arr, rBot[nu].p, nBot, col, mat, ao * 0.92);
+
+        pushVert(arr, pTop, nTop, col, mat, ao);
+        pushVert(arr, rTop[nu].p, nTop, col, mat, ao);
+        pushVert(arr, rTop[iu].p, nTop, col, mat, ao);
+      }
     }
 
-    // Smooth 3D Tube Extruder along a 3D Polyline
+    // Smooth 3D Tube Extruder along a 3D Polyline (Parallel-Transport Frame + Outward CCW + End Caps)
     function pushTube(arr, pts, radius, col, sides = 10, mat = 0, ao = 1.0) {
       if (pts.length < 2) return;
       const rings = [];
+      const tangs = [];
+      let prevB1 = null;
       for (let i = 0; i < pts.length; i++) {
         const prev = pts[Math.max(0, i - 1)];
         const next = pts[Math.min(pts.length - 1, i + 1)];
         const tang = norm3(sub3(next, prev));
-        const ref = Math.abs(tang[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0];
-        const b1 = norm3(cross3(tang, ref));
+        tangs.push(tang);
+        let b1;
+        if (prevB1) {
+          const proj = sub3(prevB1, scale3(tang, dot3(prevB1, tang)));
+          const len = Math.hypot(proj[0], proj[1], proj[2]);
+          b1 = len > 1e-4 ? [proj[0]/len, proj[1]/len, proj[2]/len] : norm3(cross3(tang, Math.abs(tang[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0]));
+        } else {
+          const ref = Math.abs(tang[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0];
+          b1 = norm3(cross3(tang, ref));
+        }
+        prevB1 = b1;
         const b2 = norm3(cross3(tang, b1));
         const ring = [];
         for (let s = 0; s < sides; s++) {
@@ -478,9 +551,24 @@
         const rA = rings[i], rB = rings[i + 1];
         for (let s = 0; s < sides; s++) {
           const ns = (s + 1) % sides;
-          for (const v of [rA[s], rB[s], rB[ns], rA[s], rB[ns], rA[ns]]) {
+          for (const v of [rA[s], rB[ns], rB[s], rA[s], rA[ns], rB[ns]]) {
             pushVert(arr, v.p, v.n, col, mat, ao);
           }
+        }
+      }
+      const pFirst = pts[0], pLast = pts[pts.length - 1];
+      const closed = Math.hypot(pFirst[0] - pLast[0], pFirst[1] - pLast[1], pFirst[2] - pLast[2]) < radius * 0.5;
+      if (!closed) {
+        const nStart = scale3(tangs[0], -1), nEnd = tangs[tangs.length - 1];
+        const r0 = rings[0], rL = rings[rings.length - 1];
+        for (let s = 0; s < sides; s++) {
+          const ns = (s + 1) % sides;
+          pushVert(arr, pFirst, nStart, col, mat, ao);
+          pushVert(arr, r0[s].p, nStart, col, mat, ao);
+          pushVert(arr, r0[ns].p, nStart, col, mat, ao);
+          pushVert(arr, pLast, nEnd, col, mat, ao);
+          pushVert(arr, rL[ns].p, nEnd, col, mat, ao);
+          pushVert(arr, rL[s].p, nEnd, col, mat, ao);
         }
       }
     }
@@ -855,10 +943,14 @@
         }
         const baseCtr = loc(-0.035, 0.408, 0);
         pushRoundedBox(opaque, baseCtr[0], baseCtr[1], baseCtr[2], 0.155, 0.068, s.railHalf * 0.98, 0.018, cSatinBlack, 0, 0, 0.82, yaw);
-        const cushCtr = loc(-0.028, 0.522, 0);
-        pushRoundedBox(opaque, cushCtr[0], cushCtr[1], cushCtr[2], 0.218, 0.056, s.wHalf, 0.030, cSeatBolster, 0, 0.06, 1.0, yaw);
-        const cushIn = loc(-0.038, 0.552, 0);
-        pushRoundedBox(opaque, cushIn[0], cushIn[1], cushIn[2], 0.168, 0.034, s.wHalf * 0.68, 0.018, cSeatCenter, 0, 0.06, 1.0, yaw);
+        const cushCtr = loc(-0.028, 0.520, 0);
+        pushRoundedBox(opaque, cushCtr[0], cushCtr[1], cushCtr[2], 0.218, 0.052, s.wHalf, 0.026, cSeatBolster, 0, 0.06, 0.96, yaw);
+        for (const bSide of [-1, 1]) {
+          const bolCush = loc(-0.024, 0.556, bSide * (s.wHalf * 0.79));
+          pushRoundedBox(opaque, bolCush[0], bolCush[1], bolCush[2], 0.198, 0.026, s.wHalf * 0.21, 0.016, cSeatBolster, 0, 0.06, 1.0, yaw);
+        }
+        const cushIn = loc(-0.036, 0.548, 0);
+        pushRoundedBox(opaque, cushIn[0], cushIn[1], cushIn[2], 0.178, 0.032, s.wHalf * 0.62, 0.016, cSeatCenter, 0, 0.06, 1.0, yaw);
 
         const ang = -0.17 + f * 1.72;
         const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -873,31 +965,35 @@
         ];
 
         const backCtr = bPt(0.0, 0.285, 0);
-        pushRoundedBox(opaque, backCtr[0], backCtr[1], backCtr[2], 0.056, 0.285, s.wHalf * 0.95, 0.030, cSeatBolster, 0, -ang, 1.0, yaw);
-        const backIn = bPt(-0.016, 0.275, 0);
-        pushRoundedBox(opaque, backIn[0], backIn[1], backIn[2], 0.044, 0.220, s.wHalf * 0.64, 0.018, cSeatCenter, 0, -ang, 1.0, yaw);
+        pushRoundedBox(opaque, backCtr[0], backCtr[1], backCtr[2], 0.054, 0.285, s.wHalf * 0.95, 0.026, cSeatBolster, 0, -ang, 0.97, yaw);
+        for (const bSide of [-1, 1]) {
+          const bolBack = bPt(-0.028, 0.278, bSide * (s.wHalf * 0.75));
+          pushRoundedBox(opaque, bolBack[0], bolBack[1], bolBack[2], 0.036, 0.245, s.wHalf * 0.20, 0.016, cSeatBolster, 0, -ang, 1.0, yaw);
+        }
+        const backIn = bPt(-0.020, 0.275, 0);
+        pushRoundedBox(opaque, backIn[0], backIn[1], backIn[2], 0.042, 0.228, s.wHalf * 0.58, 0.016, cSeatCenter, 0, -ang, 1.0, yaw);
 
         if (s.hasTrayBack) {
-          pushOrientedBox(opaque, bPt(0.054, 0.285, 0), uBx, uBy, uBz, 0.005, 0.244, s.wHalf * 0.86, cSatinBlack, 0, 0.92);
-          pushOrientedBox(opaque, bPt(0.058, 0.285, 0), uBx, uBy, uBz, 0.0025, 0.224, s.wHalf * 0.78, [0.09, 0.11, 0.14, 1.0], 0, 0.84);
+          pushOrientedBox(opaque, bPt(0.058, 0.285, 0), uBx, uBy, uBz, 0.005, 0.244, s.wHalf * 0.86, cSatinBlack, 0, 0.92);
+          pushOrientedBox(opaque, bPt(0.062, 0.285, 0), uBx, uBy, uBz, 0.0025, 0.224, s.wHalf * 0.78, [0.09, 0.11, 0.14, 1.0], 0, 0.84);
           for (const rSide of [-1, 1]) {
-            pushOrientedBox(opaque, bPt(0.061, 0.285, rSide * s.wHalf * 0.81), uBx, uBy, uBz, 0.0045, 0.238, 0.011, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
+            pushOrientedBox(opaque, bPt(0.065, 0.285, rSide * s.wHalf * 0.81), uBx, uBy, uBz, 0.0045, 0.238, 0.011, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
           }
-          pushOrientedBox(opaque, bPt(0.061, 0.054, 0), uBx, uBy, uBz, 0.0045, 0.011, s.wHalf * 0.84, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
-          pushOrientedBox(opaque, bPt(0.061, 0.516, 0), uBx, uBy, uBz, 0.0045, 0.011, s.wHalf * 0.84, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
-          pushOrientedBox(opaque, bPt(0.063, 0.084, 0), uBx, uBy, uBz, 0.0022, 0.0055, s.wHalf * 0.72, cChrome, 3);
-          pushOrientedBox(opaque, bPt(0.061, 0.142, 0), uBx, uBy, uBz, 0.0030, 0.0075, s.wHalf * 0.62, [0.03, 0.04, 0.06, 1.0], 0, 0.35);
+          pushOrientedBox(opaque, bPt(0.065, 0.054, 0), uBx, uBy, uBz, 0.0045, 0.011, s.wHalf * 0.84, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
+          pushOrientedBox(opaque, bPt(0.065, 0.516, 0), uBx, uBy, uBz, 0.0045, 0.011, s.wHalf * 0.84, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
+          pushOrientedBox(opaque, bPt(0.067, 0.084, 0), uBx, uBy, uBz, 0.0022, 0.0055, s.wHalf * 0.72, cChrome, 3);
+          pushOrientedBox(opaque, bPt(0.065, 0.142, 0), uBx, uBy, uBz, 0.0030, 0.0075, s.wHalf * 0.62, [0.03, 0.04, 0.06, 1.0], 0, 0.35);
           for (const cSide of [-1, 1]) {
             const cw = cSide * s.wHalf * 0.43;
-            pushOrientedBox(opaque, bPt(0.060, 0.430, cw), uBx, uBy, uBz, 0.0030, 0.030, 0.030, [0.03, 0.04, 0.06, 1.0], 0, 0.30);
+            pushOrientedBox(opaque, bPt(0.064, 0.430, cw), uBx, uBy, uBz, 0.0030, 0.030, 0.030, [0.03, 0.04, 0.06, 1.0], 0, 0.30);
             const cupRing = [];
             for (let ic = 0; ic <= 12; ic++) {
               const a2 = (ic / 12) * Math.PI * 2;
-              cupRing.push(bPt(0.064, 0.430 + Math.cos(a2) * 0.033, cw + Math.sin(a2) * 0.033));
+              cupRing.push(bPt(0.068, 0.430 + Math.cos(a2) * 0.033, cw + Math.sin(a2) * 0.033));
             }
             pushTube(opaque, cupRing, 0.0032, cChrome, 6, 3);
           }
-          pushOrientedBox(opaque, bPt(0.056, 0.022, 0), uBx, uBy, uBz, 0.0035, 0.012, 0.020, [0.88, 0.20, 0.20, 1.0], 0, 0.95);
+          pushOrientedBox(opaque, bPt(0.060, 0.022, 0), uBx, uBy, uBz, 0.0035, 0.012, 0.020, [0.88, 0.20, 0.20, 1.0], 0, 0.95);
         }
 
         if (s.beltSide !== 0) {

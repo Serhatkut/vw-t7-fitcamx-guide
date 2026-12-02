@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/portal.css" />
+  <link rel="stylesheet" href="css/portal.css?v=2" />
 </head>
 <body class="portal-body">
   <div class="portal-shell">
@@ -314,13 +314,22 @@
     </div>
   </div>
 
+  <!-- External Link Helper Toast (for sandboxed preview iframes & quick URL copy) -->
+  <div id="ext-link-toast" style="display:none; position:fixed; left:50%; bottom:1.1rem; transform:translateX(-50%); z-index:9999; max-width:min(94vw, 40rem); width:max-content; background:#0f172a; color:#f8fafc; padding:0.65rem 0.9rem; border-radius:0.75rem; box-shadow:0 16px 36px rgba(15,23,42,0.38); border:1px solid rgba(148,163,184,0.32); font-size:12.5px; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+    <span id="ext-link-toast-msg" style="font-weight:600; word-break:break-all;"></span>
+    <div style="display:inline-flex; gap:0.4rem; margin-left:auto;">
+      <a id="ext-link-toast-open" href="#" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; text-decoration:none; padding:0.32rem 0.65rem; border-radius:0.45rem; font-weight:700;">Yeni Sekmede Aç ↗</a>
+      <button type="button" onclick="closeExtLinkToast()" style="background:rgba(255,255,255,0.12); color:#fff; border:none; padding:0.32rem 0.55rem; border-radius:0.45rem; cursor:pointer; font-weight:700;">✕</button>
+    </div>
+  </div>
+
   <!-- Modular Portal Scripts -->
-  <script src="js/fitcamx-media.js"></script>
-  <script src="js/scenarios/fitcamx.js"></script>
-  <script src="js/scenarios/ambient-light.js"></script>
-  <script src="js/scenarios/camper-bed.js"></script>
-  <script src="js/scenarios/registry.js"></script>
-  <script src="js/t7-3d-engine.js"></script>
-  <script src="js/portal-app.js"></script>
+  <script src="js/fitcamx-media.js?v=2"></script>
+  <script src="js/scenarios/fitcamx.js?v=2"></script>
+  <script src="js/scenarios/ambient-light.js?v=2"></script>
+  <script src="js/scenarios/camper-bed.js?v=2"></script>
+  <script src="js/scenarios/registry.js?v=2"></script>
+  <script src="js/t7-3d-engine.js?v=2"></script>
+  <script src="js/portal-app.js?v=2"></script>
 </body>
 </html>

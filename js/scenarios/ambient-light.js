@@ -214,118 +214,124 @@ window.SCENARIO_AMBIENT_LIGHT = {
   bom: [
     {
       id: 'amb-kit-18in1',
-      name: '64-Renk RGBIC Symphony Akrilik Fiber-Optik Ambiyans Seti (18-in-1)',
-      spec: '1× 110cm Göğüs + 4× 75cm Kapı + 4× Ayak LED + Kablosuz RF Alt Beyinler',
+      name: '64-Renk RGBIC Symphony Akrilik Fiber-Optik Kabin Seti (18-in-1 RF Senkron)',
+      spec: '1× 110cm Göğüs + 4× 75cm Kapı Akrilik Şerit + 4× Ayak LED + 1 Ana / 4 RF Alt Kontrolcü',
       category: 'Ana Donanım',
       qty: '1 Tam Set',
       estPrice: 89,
       currency: '€',
       stepRef: 2,
-      desc: '1.1 mm ince etekli homojen akrilik optik şeritler, ana Bluetooth beyin ve kapılara kablo çekmeden senkron çalışan 4 adet mini RF sub-kontrolcü.',
+      desc: 'Noktasız homojen ışık veren 1.1 mm ince etekli akrilik optik çıtalar ve kapılara kablo çekmeden senkron çalışan 4 adet kablosuz RF alt kontrolcü içeren tam kabin kiti.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Symphony+Acrylic+Ambient+Light+18+in+1+Car' },
-        { label: 'AliExpress Ara', url: 'https://www.aliexpress.com/w/wholesale-symphony-acrylic-ambient-light-18-in-1.html' }
+        { label: 'Amazon DE (18-in-1 Acryl)', url: 'https://www.amazon.de/s?k=Ambiente+Beleuchtung+Auto+Acryl+18+in+1' },
+        { label: 'Amazon TR (Akrilik Set)', url: 'https://www.amazon.com.tr/s?k=arac+ici+akrilik+ambiyans+aydinlatma' }
       ]
     },
     {
-      id: 'amb-pano-cob',
-      name: 'Panoramik Cam Tavan 5.5 m Yan-Işımalı Silikon Difüzörlü RGBIC Şerit',
-      spec: '5 mm Ultra-İnce Silikon Tüp • 12V WS2811 / Symphony Uyumlu (5.5 m)',
+      id: 'amb-govee-footwell',
+      name: 'Govee RGBIC Akıllı Araç İçi Ayak & Konsol Altı LED Seti (Model H7090)',
+      spec: 'Govee H7090 • 4× 30 cm Su Geçirmez RGBIC LED • Govee Home Bluetooth Uygulaması',
       category: 'Ana Donanım',
-      qty: '1 Rulo (5.5m)',
-      estPrice: 34,
+      qty: '1 Set',
+      estPrice: 39,
+      currency: '€',
+      stepRef: 6,
+      desc: 'Ön ve 2. sıra koltuk altı ayak aydınlatması için markalı, garantili ve mobil uygulamalı hazır alternatif/tamamlayıcı set.',
+      links: [
+        { label: 'Govee Resmi Ürün Sayfası', url: 'https://eu.govee.com/en-ee/products/govee-rgbic-interior-car-lights' },
+        { label: 'Amazon DE (Govee H7090)', url: 'https://www.amazon.de/s?k=Govee+H7090+RGBIC+Auto' }
+      ]
+    },
+    {
+      id: 'amb-osram-strip',
+      name: 'OSRAM LEDambient TUNING LIGHTS / CONNECT Esnek İç Aydınlatma Kiti (LEDINT201)',
+      spec: 'OSRAM LEDINT201 • 12V ECE-R10 Elektromanyetik Uyumlu Kabin Optik Şerit',
+      category: 'Ana Donanım',
+      qty: '1 Set',
+      estPrice: 48,
       currency: '€',
       stepRef: 5,
-      desc: 'T7’nin 2 bölmeli panoramik cam tavan çerçevesinin 4 mm iç dudağına noktasız homojen ışık halkası oluşturan esnek silikon difüzör şerit.',
+      desc: 'Alman OSRAM üretimi, araç elektroniğinde parazit yapmayan 2 yıl garantili iç mekan ambiyans aydınlatma ve basamak/tavan uzatma şeritleri.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=panoramic+sunroof+ambient+light+strip+5m' },
-        { label: 'AliExpress Ara', url: 'https://www.aliexpress.com/w/wholesale-panoramic-sunroof-ambient-led-strip.html' }
+        { label: 'OSRAM Resmi Katalog', url: 'https://www.osram.com/ecat/LEDambient%20TUNING%20LIGHTS-Remotely%20controlled%20LED%20styling%20lights-Car%20lighting-Automotive/com/en/GPS01_1215545/ZMP_1184231/' },
+        { label: 'Amazon DE (OSRAM LEDINT)', url: 'https://www.amazon.de/s?k=OSRAM+LEDambient+LEDINT201' }
       ]
     },
     {
-      id: 'amb-sill-cob',
-      name: 'Sürgülü Kapı Basamak Eşiği IP67 Su Geçirmez COB LED Şerit (2× 90 cm)',
-      spec: '12V IP67 Silikon Kaplı COB LED • 3M VHB Sırtlı',
-      category: 'Ana Donanım',
-      qty: '1 Çift',
-      estPrice: 18,
+      id: 'amb-kufatec-oem',
+      name: 'KUFATEC VW Multivan T7 (Typ ST) Orijinal Ambiyans & Bagaj Tesisat Kiti (Art. 48898 / 47595)',
+      spec: 'KUFATEC Art.-Nr. 48898 (Bagaj Ambiyans) & 47595 (T7 Kontur Aydınlatma) • OEM Soketli',
+      category: 'Kablo & Elektrik',
+      qty: '1 Takım (Opsiyonel OEM)',
+      estPrice: 39,
       currency: '€',
-      stepRef: 4,
-      desc: 'Sağ ve sol sürgülü kapı açıldığında basamak eşiğini boydan boya aydınlatan suya ve toza dayanıklı karşılama şeritleri.',
+      stepRef: 5,
+      desc: 'VW Multivan T7 (Typ ST) için kesme/biçme gerektirmeyen, orijinal VW 7E0 947 123 lambalarıyla birebir tak-çalıştır fabrika kablo demeti.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=12V+COB+LED+Strip+IP67+Warm+White+RGB' }
+        { label: 'KUFATEC 48898 (T7 Bagaj)', url: 'https://kufatec.com/en/kufatec-wiring-harness-ambient-lighting-tailgate-for-vw-caddy-sb-t7-st/48898' },
+        { label: 'KUFATEC VW T7 ST Kataloğu', url: 'https://kufatec.com/en/volkswagen/vw-multivan-transporter/t7-st/' }
+      ]
+    },
+    {
+      id: 'amb-fusetap',
+      name: 'Littelfuse® FHM20200ZPA MICRO2 Add-A-Circuit Sigorta Çoklayıcı (Fuse-Tap)',
+      spec: 'Littelfuse FHM20200ZPA • 32V 16 AWG • 3A / 5A / 7.5A / 10A MICRO2 Sigortalar Dahil',
+      category: 'Kablo & Elektrik',
+      qty: '1 Paket',
+      estPrice: 11,
+      currency: '€',
+      stepRef: 1,
+      desc: 'VW T7 SC sigorta panelinden orijinal tesisatı kesmeden ve garantiyi bozmadan kontaklı 12V (Terminal 15) hat almaya yarayan endüstriyel standart sigorta adaptörü.',
+      links: [
+        { label: 'Littelfuse Resmi Sayfa', url: 'https://www.littelfuse.com/products/fuses-overcurrent-protection/fuse-holders-fuse-blocks-accessories/fuse-holders/in-line-fuse-holders/add-a-circuit-mini-carded/fhm20200zpa' },
+        { label: 'Amazon TR (Micro2 Fuse Tap)', url: 'https://www.amazon.com.tr/s?k=micro2+sigorta+coklayici' },
+        { label: 'Amazon DE (Micro2 Stromdieb)', url: 'https://www.amazon.de/s?k=Littelfuse+FHM20200ZPA+Micro2' }
       ]
     },
     {
       id: 'amb-pogo-pin',
-      name: 'Sürgülü Kapı 2-Pin / 3-Pin Yaylı Pirinç Kontak Anahtarı (Pogo-Pin)',
-      spec: '12V Van Sliding Door Brass Contact Switch • 2 Çift',
+      name: 'Sürgülü Kapı Yaylı Pirinç Pogo-Pin Kontak Anahtarı (12V 2-Pin / 3-Pin)',
+      spec: 'B-Sütunu Karşılıklı Yaylı İletken Pim • Sağ & Sol Sürgülü Kapı İçin 2 Çift',
       category: 'Kablo & Elektrik',
       qty: '2 Adet',
       estPrice: 14,
       currency: '€',
       stepRef: 4,
-      desc: 'Sürgülü kapı iç çıtasına hareketli kablo çekmeden B-sütunu üzerinden güvenli 12V güç aktaran yaylı kontak takımı.',
+      desc: 'T7’nin sürgülü kapılarına hareketli kablo çekmeden, kapı kapandığında 12V beslemeyi aktaran yaylı pirinç temas bloğu.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Schiebet%C3%BCr+Kontakt+12V+Transporter' },
-        { label: 'AliExpress Ara', url: 'https://www.aliexpress.com/w/wholesale-sliding-door-contact-switch-van.html' }
-      ]
-    },
-    {
-      id: 'amb-fusetap',
-      name: 'Micro2 & Mini Sigorta Çoklayıcı (Fuse-Tap) + 5A Bıçak Sigorta Seti',
-      spec: '12V Add-A-Circuit Fuse Tap + M6 Şase Pabuçlu Kablo',
-      category: 'Kablo & Elektrik',
-      qty: '1 Set',
-      estPrice: 9,
-      currency: '€',
-      stepRef: 1,
-      desc: 'Fabrika kablosunu kesmeden SC sigorta panelinden kontaklı 12V (ACC) besleme almaya yarayan tak-çalıştır sigorta adaptörü.',
-      links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Micro2+Mini+Stromdieb+Sicherungshalter+Set' },
-        { label: 'Trendyol Ara', url: 'https://www.trendyol.com/sr?q=oto+sigorta+coklayici+fuse+tap' }
+        { label: 'Amazon DE (Schiebetür Kontakt)', url: 'https://www.amazon.de/s?k=Schiebet%C3%BCr+Kontakt+12V+Transporter' },
+        { label: 'Amazon TR', url: 'https://www.amazon.com.tr/s?k=surgulu+kapi+kontak+12v' }
       ]
     },
     {
       id: 'amb-tesa-51608',
-      name: 'Tesa 51608 Tüylü Akustik Bez Bant (2 Rulo)',
-      spec: '19 mm × 15 m • Kapı İçi ve Torpido Kablo Yalıtımı',
+      name: 'tesa® 51608 Akustik Kablo Demeti Tüylü Bez Bant (2× 19 mm × 25 m)',
+      spec: 'tesa® 51608 PET Fleece • Kapı İçi ve Torpido Altı Tıkırtı Yalıtımı',
       category: 'El Aleti & Sarf',
       qty: '2 Rulo',
       estPrice: 12,
       currency: '€',
       stepRef: 1,
-      desc: 'Tüm alt kontrolcüleri ve kablo eklerini fabrika kablo demeti görünümünde ve sıfır sesle yalıtmak için.',
+      desc: 'Alt kontrolcüleri ve tüm kablo geçişlerini VW fabrika kablo ağacı standardında sessizleştirmek için.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Tesa+51608+2er+Pack' }
-      ]
-    },
-    {
-      id: 'amb-gloves-spatula',
-      name: 'İnce Trim Spatulası + Beyaz Pamuk/Nitril Tavan Eldiveni',
-      spec: '0.8 mm Esnek Plastik Spatula + Leke Önleyici Eldiven',
-      category: 'El Aleti & Sarf',
-      qty: '1 Set',
-      estPrice: 8,
-      currency: '€',
-      stepRef: 5,
-      desc: 'Akrilik şeridi göğüs derzine çizmeden oturtmak ve cam tavan açık gri kumaşını tertemiz tutmak için.',
-      links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Kunststoffspachtel+Zierleisten+Baumwollhandschuhe' }
+        { label: 'tesa® 51608 Resmi Sayfa', url: 'https://www.tesa.com/en/industry/tesa-51608.html' },
+        { label: 'Amazon TR', url: 'https://www.amazon.com.tr/s?k=tesa+51608' }
       ]
     },
     {
       id: 'amb-multimeter',
-      name: 'Dijital Oto Multimetre / 12V Faz Kalemi',
-      spec: 'DC 12V Kontak (ACC) vs Sürekli (B+) Sigorta Testi',
+      name: 'Dijital Otomotiv Multimetre (DC 12V Terminal 15 / 30 Sigorta Testi)',
+      spec: 'Otomatik Kademeli DC Voltaj & Süreklilik (Buzzer) Ölçü Aleti',
       category: 'El Aleti & Sarf',
       qty: '1 Adet',
-      estPrice: 15,
+      estPrice: 18,
       currency: '€',
       stepRef: 1,
-      desc: 'SC sigorta kutusunda kontak kapandığında elektriği kesilen doğru sigorta yuvasını 10 saniyede bulmak için.',
+      desc: 'SC sigorta kutusunda kontak kapandığında 0V’a düşen doğru ACC yuvasını ve Fuse-Tap yönünü hatasız tespit etmek için.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Digital+Multimeter+KFZ+12V' }
+        { label: 'Reichelt Multimetre Kataloğu', url: 'https://www.reichelt.de/de/de/shop/kategorie/multimeter-5890' },
+        { label: 'Conrad Ölçüm Rehberi', url: 'https://www.conrad.de/de/ratgeber/handwerk/multimeter-anleitung.html' },
+        { label: 'Amazon TR', url: 'https://www.amazon.com.tr/s?k=dijital+multimetre' }
       ]
     }
   ],

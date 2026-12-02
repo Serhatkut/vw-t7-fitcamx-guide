@@ -1,15 +1,15 @@
-const CACHE_NAME = 'vw-t7-customization-portal-v1';
+const CACHE_NAME = 'vw-t7-customization-portal-v2';
 const ASSETS = [
   './',
   './index.html',
-  './css/portal.css',
-  './js/fitcamx-media.js',
-  './js/scenarios/fitcamx.js',
-  './js/scenarios/ambient-light.js',
-  './js/scenarios/camper-bed.js',
-  './js/scenarios/registry.js',
-  './js/t7-3d-engine.js',
-  './js/portal-app.js',
+  './css/portal.css?v=2',
+  './js/fitcamx-media.js?v=2',
+  './js/scenarios/fitcamx.js?v=2',
+  './js/scenarios/ambient-light.js?v=2',
+  './js/scenarios/camper-bed.js?v=2',
+  './js/scenarios/registry.js?v=2',
+  './js/t7-3d-engine.js?v=2',
+  './js/portal-app.js?v=2',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
@@ -32,6 +32,10 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  let url;
+  try { url = new URL(event.request.url); } catch (_) { return; }
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
     fetch(event.request).then(resp => {
       if (resp && resp.status === 200 && resp.type === 'basic') {

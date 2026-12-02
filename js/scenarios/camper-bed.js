@@ -181,128 +181,138 @@ window.SCENARIO_CAMPER_BED = {
   bom: [
     {
       id: 'cmp-multiflex',
-      name: 'VW Multivan T7 Uyumlu Ray Kilitli Arka Multiflex Board Platform',
-      spec: 'T7 Short (2021+) • 132 × 54 × 69 cm • M10 T-Civatalı Çelik Ayaklar',
+      name: 'VanEssa "Schlafsystem Van" — VW Multivan T7 Katlanır Yatak & Arka Köprü (Şilte Dahil)',
+      spec: 'VanEssa Mobilcamping (Almanya) • T7 Kısa Şasi Ray Kilitli Arka Board + Katlanır Comfort Şilte',
       category: 'Kamp & Konfor',
-      qty: '1 Takım',
-      estPrice: 365,
+      qty: '1 Tam Sistem',
+      estPrice: 1745,
       currency: '€',
       stepRef: 2,
-      desc: 'Zemin raylarına deliksiz bağlanan, katlanmış koltuk sırtlıklarıyla aynı kotta (69 cm) arka yatak köprüsü ve çift katlı bagaj rafı.',
+      desc: 'VW Multivan T7’nin yeni MQB zemin raylarına deliksiz kilitlenen arka taşıyıcı platform ve 90° katlanan arka koltukların üzerine açılan 3 parçalı ortopedik şilte seti. (Not: Kendi CNC huş kontrplak + özel sünger DIY imalatınızda ~380 €’ya mal edip fiyatı buradan güncelleyebilirsiniz.)',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=VW+Multivan+T7+Multiflexboard' },
-        { label: 'eBay DE Ara', url: 'https://www.ebay.de/sch/i.html?_nkw=VW+Multivan+T7+Multiflexboard' }
-      ]
-    },
-    {
-      id: 'cmp-mattress-3fold',
-      name: 'VW Multivan T7 3 Parçalı Katlanır Visco Kamp Yatağı (195 × 132 × 8 cm)',
-      spec: '5 cm HR35 Sünger + 3 cm Visco • Fermuarlı Yıkanabilir Antrasit Kılıf',
-      category: 'Kamp & Konfor',
-      qty: '1 Adet',
-      estPrice: 215,
-      currency: '€',
-      stepRef: 3,
-      desc: 'Bagajda 65×132×24 cm olarak 3 katlı duran, açıldığında 2. ve 3. sıra koltukların üstünü tamamen düzleyen ortopedik kamp şiltesi.',
-      links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Klappmatratze+VW+Multivan+T7+Campingbett' },
-        { label: 'Trendyol (Özel Ölçü)', url: 'https://www.trendyol.com/sr?q=katlanir+kamp+yatagi+sunger' }
+        { label: 'VanEssa T7 Schlafsystem', url: 'https://vanessa-mobilcamping.de/produkt/schlafsystem-van-vw-multivan-t7/' },
+        { label: 'VanEssa Surfer Bölünmüş Yatak', url: 'https://vanessa-mobilcamping.de/produkt/schlafsystem-surfer-geteilt-vw-multivan-t7/' },
+        { label: 'QUQUQ BusBox-3 (Yatak+Mutfak)', url: 'https://ququq.info/ququq/busbox-3-en/' }
       ]
     },
     {
       id: 'cmp-drawer-slide',
-      name: 'Bagaj Kızaklı Çekmece Sistemi (Heckauszug 700 mm • 120 kg Kilitli)',
-      spec: 'T7 Ray Montajlı Alüminyum Tepsi + Mandallı Teleskopik Ray Çifti',
+      name: 'Camptools / VanEssa Riva Bagaj Kızaklı Çekmece (Heckauszug VW T7 Multivan • 65 cm)',
+      spec: 'Camptools 65 cm Premium • T7 Bodenschienen Ray Kilitli • Airline Raylı & Çift Kilit Mandallı',
       category: 'Kamp & Konfor',
       qty: '1 Set',
-      estPrice: 280,
+      estPrice: 499,
       currency: '€',
       stepRef: 4,
-      desc: 'Multiflex ayaklarının arasından 68 cm dışarı kayan, kilitli mandallı bagaj çekmecesi ve mutfak taşıyıcı platform.',
+      desc: 'T7 Multivan (6/7 koltuk) bagaj zemin raylarına deliksiz bağlanan, tam açık ve kapalı konumda kilitlenen ağır hizmet alüminyum kızaklı çekmece (Camptools 499 € / VanEssa Riva 780 €).',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Heckauszug+VW+Multivan+T7' },
-        { label: 'Ağır Hizmet Ray Ara', url: 'https://www.amazon.de/s?k=Schwerlastauszug+700mm+mit+Verriegelung' }
+        { label: 'Camptools T7 Heckauszug (499 €)', url: 'https://www.camptools.com/products/heckauszug-vw-t7' },
+        { label: 'VanEssa Riva T7 (780 €)', url: 'https://vanessa-mobilcamping.de/produkt/vanessa-heckauszug-riva-fuer-vw-multivan-t7/' },
+        { label: 'Van Vagabunden T7 Auszug', url: 'https://www.van-vagabunden.de/p/heckauszug-fuer-vw-t7-multivan-und-new-california-beach' }
       ]
     },
     {
       id: 'cmp-thermo-8pc',
-      name: 'VW Multivan T7 Short 8 Parça 7-Katmanlı Termal Cam Karartma Seti',
-      spec: 'Ön + Yanlar + Bagaj Tam Set • Taşıma Çantalı Isı & Işık Yalıtımı',
+      name: 'Project Camper / VanEssa VW T7 Multivan Mıknatıslı Termal Cam Karartma Seti (8 Parça)',
+      spec: 'VW T7 Kısa Şasi (Kurzer Überhang) Tam Kalıp • Mıknatıslı Çerçeve Tutuşlu Isı & Işık Yalıtımı',
       category: 'Kamp & Konfor',
-      qty: '1 Set (8 Parça)',
-      estPrice: 119,
+      qty: '1 Tam Set',
+      estPrice: 230,
       currency: '€',
       stepRef: 5,
-      desc: 'Aracı tam karanlık uyku kabinine çeviren, yazın sıcağı kışın soğuğu kesen T7 Short birebir kalıp termal mat seti.',
+      desc: 'T7 Multivan camlarına vantuzsuz/yapıştırmasız oturan tam karanlık termal set: VanEssa Black Edition 8’li set 230 €, el dikimi mıknatıslı Project Camper (Cockpit + Wohnraum) 552 €.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Thermomatten+VW+Multivan+T7+Set' },
-        { label: 'AliExpress Ara', url: 'https://www.aliexpress.com/w/wholesale-VW-Multivan-T7-thermal-window-blinds.html' }
+        { label: 'Project Camper T7 Mıknatıslı', url: 'https://www.project-camper.de/shop/magnet-thermomatten-vw-t7' },
+        { label: 'VanEssa T7 Black Edition (230 €)', url: 'https://vanessa-mobilcamping.de/produkte/volkswagen/multivan-t7-campingmodule/' }
       ]
     },
     {
       id: 'cmp-vent-grille',
-      name: 'Ön Kapı Camı Güvenlikli Metal Kamp Havalandırma Menfezi (Sağ + Sol)',
-      spec: 'Siyah Eloksal Alüminyum • Sineklikli & Yağmur Panjurlu (T7 Uyumlu)',
+      name: 'Hülsberg AIRvent® Exclusiv Ön Kapı Camı Güvenlikli Havalandırma Menfezi (VW T7 ST)',
+      spec: 'Hülsberg Parça No: 114-040 (Sağ + Sol Çift) • Siyah Alüminyum • Sineklikli & Yağmur Panjurlu',
       category: 'Kamp & Konfor',
       qty: '1 Çift',
-      estPrice: 74,
+      estPrice: 119,
       currency: '€',
       stepRef: 5,
-      desc: 'Gece uyurken dışarıdan açılamayan, yağmur ve sivrisinek geçirmeyen taze hava sirkülasyon ızgarası.',
+      desc: 'VW T7 Multivan (Typ ST, 2021+) ön kapı camlarına özel üretilen, dışarıdan açılamayan hırsızlık korumalı ve sineklikli gece taze hava ızgarası.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Frischluftgitter+L%C3%BCftungsgitter+VW+Multivan+T7' }
+        { label: 'Lila-Bus-Shop (Hülsberg T7)', url: 'https://www.lila-bus-shop.de/Lueftungsgitter/Volkswagen/T7-2245/Lueftungsgitter-Fahrerhaus-T7-EXCLUSIV.html' },
+        { label: 'SpaceCamper Airvent T7', url: 'https://www.spacecamper-shop.de/de/airvent-konfigurierbar.html' },
+        { label: 'Camping Wagner (Reimo T7)', url: 'https://www.campingwagner.de/de/p/reimo-airvent-lueftungsgitter-fuer-vw-t7-breite-ausfuehrung-schiebefenster-rechts_143299' }
       ]
     },
     {
-      id: 'cmp-stove-water',
-      name: 'Rüzgar Siperlikli Yassı Kamp Ocağı + 12L Musluklu Su Bidonu + Eurobox',
-      spec: 'Çantalı Gaz Kartuşlu Ocak + BPA-Free Musluklu Bidon + 40×30 Eurobox',
+      id: 'cmp-stove-bistro',
+      name: 'Campingaz® Camp’Bistro 3 Stopgaz Çantalı Yassı Kamp Ocağı (2200 W)',
+      spec: 'CP 250 Kartuşlu • Piezo Çakmaklı • Çift Emniyet Valfli (Stopgaz) & Taşıma Çantalı',
       category: 'Kamp & Konfor',
-      qty: '1 Mutfak Seti',
-      estPrice: 68,
+      qty: '1 Adet',
+      estPrice: 29,
       currency: '€',
       stepRef: 4,
-      desc: 'Kızaklı bagaj çekmecesine tam sığan kompakt dış mekan pişirme ve yıkama istasyonu.',
+      desc: 'Kızaklı bagaj çekmecesindeki 40×30 Eurobox yanına tam oturan, kartuş emniyet kilidine sahip Avrupa standardı yassı kamp ocağı.',
       links: [
-        { label: 'Kamp Ocağı Ara', url: 'https://www.amazon.de/s?k=Gaskocher+Camping+flach+Koffer' },
-        { label: '12L Musluklu Bidon', url: 'https://www.amazon.de/s?k=Wasserkanister+12L+mit+Hahn+Camping' }
+        { label: 'Amazon DE (Camp Bistro 3)', url: 'https://www.amazon.de/s?k=Campingaz+Camp+Bistro+3' },
+        { label: 'Amazon TR (Çantalı Ocak)', url: 'https://www.amazon.com.tr/s?k=cantali+kamp+ocagi' },
+        { label: 'Campingaz Teknik Kılavuz (PDF)', url: 'https://www.campingaz.com/trade/images/SpareParts/db83c6bd-0d87-4d21-9aaf-f90b315174d1/NWL0001299259.pdf' }
       ]
     },
     {
-      id: 'cmp-tbolts-m10',
-      name: 'VW T7 Zemin Rayı Paslanmaz M10 T-Kanal Civata & Yıldız Somun Seti (4’lü)',
-      spec: 'A2 Paslanmaz Çelik • VW T7 Bodenschienen Kanal Uyumlu',
-      category: 'El Aleti & Sarf',
-      qty: '1 Paket (4 Adet)',
-      estPrice: 19,
+      id: 'cmp-water-eurobox',
+      name: 'Hünersdorff 12L Musluklu Su Bidonu (DIN 96) + 2× BAUHAUS Eurobox (40×30×22 cm)',
+      spec: 'Gıdaya Uygun HDPE Musluklu Bidon + 21L Gri Kapaklı Endüstriyel Eurobox Kasalar',
+      category: 'Kamp & Konfor',
+      qty: '1 Mutfak Seti',
+      estPrice: 34,
       currency: '€',
-      stepRef: 2,
-      desc: 'Multiflex ayaklarını, çekmeceyi veya bisiklet/yük halkalarını T7’nin 6 rayına aletsiz sabitleyen özel T-kafa civata takımı.',
+      stepRef: 4,
+      desc: '65 cm kızaklı çekmece üzerine milimetrik dizilen standart 40×30 cm Eurobox mutfak erzak kasaları ve musluklu temiz su bidonu.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Nutensteine+M10+VW+Multivan+T7+Bodenschiene' }
+        { label: 'BAUHAUS Eurobox 40×30×22', url: 'https://www.bauhaus.info/euroboxen/bauhaus-eurobox/p/10753175' },
+        { label: 'OBI Eurobox 40×30×22', url: 'https://www.obi.de/p/2230951/eurobox-system-box-vollwand-40-cm-x-30-cm-x-22-cm-grau' },
+        { label: 'Camping Wagner Su Bidonları', url: 'https://www.campingwagner.de/de/c/wasserkanister/' }
+      ]
+    },
+    {
+      id: 'cmp-airlock-hook',
+      name: 'VanEssa Bagaj Kapağı Gece Havalandırma Kancası (Airlock — VW T7 Multivan)',
+      spec: 'Paslanmaz Çelik Kilit Karşılığı • İçeriden Kilitlenebilir 10 cm Hava Aralığı',
+      category: 'El Aleti & Sarf',
+      qty: '1 Adet',
+      estPrice: 24,
+      currency: '€',
+      stepRef: 5,
+      desc: 'Bagaj kapağını gece ~10 cm aralık bırakıp merkezi kilitle dışarıdan açılmayacak şekilde kilitleyen T7 uyumlu çelik havalandırma aparatı.',
+      links: [
+        { label: 'VanEssa T7 Aksesuarlar (23,50 €)', url: 'https://vanessa-mobilcamping.de/produkte/volkswagen/multivan-t7-campingmodule/' },
+        { label: 'Amazon DE (Heckklappenaufsteller)', url: 'https://www.amazon.de/s?k=Heckklappenaufsteller+Edelstahl+VW+Bus' }
       ]
     },
     {
       id: 'cmp-bedding',
-      name: 'Çift Kişilik Kompakt Visco Kamp Yastığı (2×) & Antrasit Lastikli Çarşaf',
-      spec: '140×200 cm Penye Lastikli Çarşaf + Kılıflı Seyahat Yastıkları',
+      name: 'Quechua Comfort Yıkanabilir Kamp Yastığı (2×) & 140×200 cm Antrasit Lastikli Çarşaf',
+      spec: 'Decathlon Quechua 45×30×13 cm Yastık + Pamuklu Jersey Lastikli Çarşaf',
       category: 'Kamp & Konfor',
       qty: '1 Takım',
-      estPrice: 38,
+      estPrice: 32,
       currency: '€',
       stepRef: 3,
-      desc: '195×132 cm katlanır kamp şiltesini tek parça ev yatağı konforuna dönüştüren uyku tekstili.',
+      desc: '3 parçalı katlanır kamp şiltesinin ek yerlerini tek parça yatak hissine kavuşturan lastikli çarşaf ve kompakt seyahat yastıkları.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Campingkissen+Memory+Foam+2er+Set' }
+        { label: 'Decathlon TR (Quechua Yastık)', url: 'https://www.decathlon.com.tr/p/kamp-yastigi-mavi-comfort/_/R-p-308735' },
+        { label: 'Decathlon TR Kamp Yatakları', url: 'https://www.decathlon.com.tr/tum-sporlar/kamp/kamp-yataklari-ve-matlar' }
       ]
     }
   ],
   references: [
     {
-      group: 'VW Multivan T7 Kamp & Yatak Dönüşüm Kaynakları',
+      group: 'VW Multivan T7 Gerçek Kamp Modülü Üreticileri & İncelemeler',
       items: [
-        { label: 'Resmi VW Multivan T7 3D İç Mekan Konfigüratörü', url: 'https://www.volkswagen-comerciales.es/es/configurador.html' },
-        { label: 'VW Multivan T7 Kamp Yatağı & Arka Çekmece İncelemeleri', url: 'https://www.youtube.com/results?search_query=VW+Multivan+T7+Camper+Ausbau+Bett' }
+        { label: 'VanEssa Mobilcamping — VW Multivan T7 Modül Kataloğu', url: 'https://vanessa-mobilcamping.de/produkte/volkswagen/multivan-t7-campingmodule/' },
+        { label: 'QUQUQ BusBox-3 — VW T7 Multivan Hepsi-Bir-Arada Kamp Kutusu', url: 'https://ququq.info/ququq/busbox-3-en/' },
+        { label: 'Project Camper — VW T7 Multivan Mıknatıslı Termal Perdeler', url: 'https://www.project-camper.de/shop/magnet-thermomatten-vw-t7' },
+        { label: 'Camptools — VW T7 Multivan Ağır Hizmet Kızaklı Çekmece', url: 'https://www.camptools.com/products/heckauszug-vw-t7' }
       ]
     }
   ]

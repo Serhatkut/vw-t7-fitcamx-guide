@@ -224,106 +224,109 @@ window.SCENARIO_FITCAMX = {
   bom: [
     {
       id: 'fcx-cam-dual',
-      name: 'Fitcamx 4K Ön + 1080p Arka OEM Kamera Seti (HD2-D1130)',
-      spec: 'Model: HD2-D1130 • VW Multivan T7 (2021–2026) Geniş Sensör Kapaklı',
+      name: 'FITCAMX 4K Ön + 1080p Arka OEM Kamera Seti (VW Özel Kapak • HD2-D1130)',
+      spec: 'FITCAMX VW 4K Dual Cam • 2160p f/1.6 Ön + 1080p Arka (5.5 m Kablo + Yağmur Sensörü Y-Kablo)',
       category: 'Ana Donanım',
       qty: '1 Set',
-      estPrice: 198,
+      estPrice: 179,
       currency: '€',
       stepRef: 2,
-      desc: 'OEM dikiz aynası kapağı formunda 4K UHD (2160p) ön kamera, 5.5 m kablosuyla 1080p arka kamera ve 3-pin yağmur sensörü Y-kablosu dahil tam kit.',
+      desc: 'VW Multivan T7 (2021–2026) ayna arkası sensör kapağıyla birebir değişen 4K ön + 1080p arka kamera seti. Sipariş sonrası Fitcamx ekibi ayna kapağı fotoğrafınızla HD2-D1130 kalıbını teyit ederek gönderir.',
       links: [
-        { label: 'Fitcamx Resmi', url: 'https://fitcamx.com/collections/volkswagen' },
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Fitcamx+VW+Multivan+T7+4K+Dual' },
-        { label: 'AliExpress Ara', url: 'https://www.aliexpress.com/w/wholesale-Fitcamx-VW-Multivan-T7.html' }
+        { label: 'Fitcamx VW Ürün Sayfası', url: 'https://fitcamx.com/products/fitcamx-dash-cam-forvw-volkswagen' },
+        { label: 'Fitcamx VW Kataloğu', url: 'https://fitcamx.com/collections/volkswagen' },
+        { label: 'Amazon TR', url: 'https://www.amazon.com.tr/s?k=Fitcamx+4K+Volkswagen' }
       ]
     },
     {
       id: 'fcx-sd-card',
-      name: 'Yüksek Dayanımlı MicroSD Kart (256 GB U3 V30 Endurance)',
-      spec: 'Samsung PRO Endurance / SanDisk MAX Endurance 256GB',
+      name: 'Samsung PRO Endurance 256 GB U3 V30 MicroSDXC Kart (MB-MJ256KA/EU)',
+      spec: 'Model: MB-MJ256KA/EU • 140.160 Saat Döngüsel Kayıt Ömrü • 100 MB/sn',
       category: 'Ana Donanım',
       qty: '1 Adet',
       estPrice: 32,
       currency: '€',
       stepRef: 1,
-      desc: 'Sürekli döngüsel 4K+1080p araç içi kaydında yazma hatası vermeyen yüksek sıcaklık dayanımlı Endurance serisi hafıza kartı.',
+      desc: 'Standart hafıza kartları sürekli 4K döngüsel araç kaydında 3–6 ayda bozulurken, Samsung PRO Endurance ve Fitcamx U3 kartlar yüksek kabin sıcaklığına (-25°C / +85°C) dayanacak şekilde üretilmiştir.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Samsung+PRO+Endurance+256GB+microSD' },
-        { label: 'Hepsiburada Ara', url: 'https://www.hepsiburada.com/ara?q=Samsung+Pro+Endurance+256gb' }
-      ]
-    },
-    {
-      id: 'fcx-tesa-tape',
-      name: 'Tesa 51608 Otomotiv Tüylü Bez Bant (Fleece Tape)',
-      spec: 'Tesa 51608 • 19 mm × 15 m • Akustik Kablo Yalıtım Bandı',
-      category: 'El Aleti & Sarf',
-      qty: '1 Rulo',
-      estPrice: 7,
-      currency: '€',
-      stepRef: 5,
-      desc: 'Ön Y-kablo soketini ve arka tavandaki ~45 cm yedek kablo sargısını sararak sac üzerinde sıfır tıkırtı (OEM sessizlik) sağlar.',
-      links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Tesa+51608+19mm' },
-        { label: 'Trendyol Ara', url: 'https://www.trendyol.com/sr?q=tesa+51608+bez+bant' }
-      ]
-    },
-    {
-      id: 'fcx-pry-kit',
-      name: 'POM / Naylon Oto Trim & Klips Sökme Levye Seti',
-      spec: 'Çizmez Mavi POM Plastik • İnce Küt Uç + Çatal Klips Ucu',
-      category: 'El Aleti & Sarf',
-      qty: '1 Set',
-      estPrice: 9,
-      currency: '€',
-      stepRef: 3,
-      desc: 'Fitcamx kutusundan 1 adet çıkar; A-sütunu 2-kademe klips ve arka V-klipslerde çatal uçlu geniş trim seti işi çok kolaylaştırır.',
-      links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=auto+zierleistenkeile+set+nylon' },
-        { label: 'AliExpress Ara', url: 'https://www.aliexpress.com/w/wholesale-car-trim-removal-tool-nylon.html' }
+        { label: 'Samsung Resmi Sayfa', url: 'https://www.samsung.com/uk/memory-storage/memory-card/memory-cardpro-endurance-256gb-mb-mj256ka-eu/' },
+        { label: 'Fitcamx SD Kart', url: 'https://fitcamx.com/products/memory-card' },
+        { label: 'Amazon TR', url: 'https://www.amazon.com.tr/s?k=MB-MJ256KA' }
       ]
     },
     {
       id: 'fcx-cpl-filter',
-      name: 'Fitcamx CPL Polarize Yansıma Önleyici Lens Filtresi (Opsiyonel)',
-      spec: 'Fitcamx CPL-4K • ÖnTorpido Cam Yansımasını Keser',
+      name: 'FITCAMX CPL Polarize Yansıma Önleyici Ön Lens Filtresi (Opsiyonel)',
+      spec: 'FITCAMX Anti-Glare CPL-4K • Döner Polarize Halka • 3M Çerçeve',
       category: 'Ana Donanım',
       qty: '1 Adet',
+      estPrice: 19,
+      currency: '€',
+      stepRef: 2,
+      desc: 'T7’nin derin ve yatık (56°) ön camında güneşli günlerde oluşan torpido üstü yansımasını keserek plaka okunurluğunu belirgin artırır.',
+      links: [
+        { label: 'Fitcamx CPL Ürün Sayfası', url: 'https://fitcamx.com/products/fitcamx-cpl-filter-anti-glare-circular-polarizing-lens' },
+        { label: 'Amazon DE', url: 'https://www.amazon.de/s?k=FITCAMX+CPL+Filter' }
+      ]
+    },
+    {
+      id: 'fcx-hardwire-kit',
+      name: 'FITCAMX 4-in-1 Sigorta Kutusu 24s Park Modu Kablosu (Opsiyonel)',
+      spec: 'Micro2 / Mini / Low-Profile Mini / ATO Çift Sigorta Uçlu (ACC + BAT+)',
+      category: 'Ana Donanım',
+      qty: '1 Kit',
       estPrice: 22,
       currency: '€',
       stepRef: 2,
-      desc: 'T7’nin geniş 56° eğimli ön camında güneşli havalarda torpido yansımasını keserek plaka okunurluğunu belirgin artırır.',
+      desc: 'Kutudan çıkan yağmur sensörü Y-kablosu kontakla çalışır; araç park halindeyken darbe kaydı (Parking Mode) isterseniz SC sigorta kutusuna bağlanan orijinal Fitcamx kiti kullanılır.',
       links: [
-        { label: 'Fitcamx CPL', url: 'https://fitcamx.com/products/cpl-filter' },
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Fitcamx+CPL+Filter' }
+        { label: 'Fitcamx Hardwire Kit', url: 'https://fitcamx.com/products/fuse-box-cable-kit-for-fitcamx' }
+      ]
+    },
+    {
+      id: 'fcx-tesa-tape',
+      name: 'tesa® 51608 Otomotiv Kablo Demeti Tüylü Bez Bant (19 mm × 25 m)',
+      spec: 'tesa® 51608 PET Fleece • Akustik Tıkırtı Yalıtımı (VW Fabrika Standardı)',
+      category: 'El Aleti & Sarf',
+      qty: '1 Rulo',
+      estPrice: 6,
+      currency: '€',
+      stepRef: 5,
+      desc: 'Volkswagen’in fabrika kablo demetlerinde kullandığı orijinal tüylü bez bant. Ön Y-kablo soketini ve arka tavandaki ~45 cm yedek kablo sargısını sararak sac tıkırtısını sıfırlar.',
+      links: [
+        { label: 'tesa® 51608 Teknik Sayfa', url: 'https://www.tesa.com/en/industry/tesa-51608.html' },
+        { label: 'Amazon TR', url: 'https://www.amazon.com.tr/s?k=tesa+51608+19mm' },
+        { label: 'Amazon DE', url: 'https://www.amazon.de/s?k=tesa+51608+19mm+25m' }
+      ]
+    },
+    {
+      id: 'fcx-pry-kit',
+      name: 'HAZET 1965-21 / BGS 3027 POM Plastik Oto Trim & Klips Sökme Seti',
+      spec: 'Cam Elyaf Takviyeli Çizmez Plastik • İnce Küt Uç + Çatal Klips Levyesi',
+      category: 'El Aleti & Sarf',
+      qty: '1 Set (5 Parça)',
+      estPrice: 14,
+      currency: '€',
+      stepRef: 3,
+      desc: 'Fitcamx kutusundan 1 adet küçük mavi levye çıkar; ancak A-sütunu 2-kademe metal klipsi ve arka V-klipsleri beyazlatmadan açmak için çatal uçlu profesyonel levye seti önerilir.',
+      links: [
+        { label: 'Amazon DE (HAZET 1965-21)', url: 'https://www.amazon.de/s?k=HAZET+1965-21' },
+        { label: 'Amazon TR (Trim Seti)', url: 'https://www.amazon.com.tr/s?k=oto+trim+sokme+seti' }
       ]
     },
     {
       id: 'fcx-ipa-clean',
-      name: 'İzopropil Alkol (IPA %99) & Tüy Bırakmayan Mikrofiber Bez',
-      spec: '3M VHB Cam Yüzey Hazırlayıcı + Açık Gri Tavan Koruma',
+      name: '%99.9 İzopropil Alkol (IPA) Yüzey Hazırlayıcı & Tüy Bırakmayan Mikrofiber Bez',
+      spec: '3M VHB Cam Yapışma Astar Temizliği + Açık Gri Tavan Kumaşı Koruma',
       category: 'El Aleti & Sarf',
       qty: '1 Set',
       estPrice: 8,
       currency: '€',
       stepRef: 6,
-      desc: 'Arka camda iki rezistans teli arasına 3M VHB yapıştırmadan önce silikon/yağ kalıntısını temizler ve ellerdeki fitil mastiğini siler.',
+      desc: 'Arka camda iki rezistans teli arasına 3M VHB yapıştırmadan önce silikon/yağ kalıntısını 100% arındırır ve kapı fitili mastiğinin açık gri tavana bulaşmasını önler.',
       links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=Isopropanol+99.9+Mikrofasertuch' }
-      ]
-    },
-    {
-      id: 'fcx-headlamp',
-      name: 'Şarjlı Kafa Lambası / İnce Muayene El Feneri',
-      spec: 'COB LED Kafa Feneri • A-Sütunu Perde Airbag Kontrolü İçin',
-      category: 'El Aleti & Sarf',
-      qty: '1 Adet',
-      estPrice: 12,
-      currency: '€',
-      stepRef: 3,
-      desc: 'Adım 3 ve Adım 5’te iki eliniz serbestken A-sütunu içindeki beyaz perde airbag tüpünü ve V-klips ayaklarını net görmenizi sağlar.',
-      links: [
-        { label: 'Amazon Ara', url: 'https://www.amazon.de/s?k=LED+Stirnlampe+wiederaufladbar+werkstatt' }
+        { label: 'Amazon TR (IPA %99.9)', url: 'https://www.amazon.com.tr/s?k=izopropil+alkol+99.9' },
+        { label: 'Amazon DE (Isopropanol)', url: 'https://www.amazon.de/s?k=Isopropanol+99%2C9' }
       ]
     }
   ],

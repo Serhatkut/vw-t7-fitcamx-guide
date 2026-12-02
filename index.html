@@ -615,7 +615,7 @@
                 <span class="mouse-hint">Sol tık sürükle çevir • Tekerlek yakınlaştır</span>
               </span>
               <div style="display:flex; align-items:center; gap:0.35rem; pointer-events:auto; flex-wrap:wrap;">
-                <button type="button" id="btn-paint" onclick="cyclePaintPreset()" class="cam-fab" title="VW Multivan T7 Dış Gövde Rengi / Bulli Çift Renk Değiştir" style="font-size:12px; font-weight:600;">🎨 Çift Renk: Mavi</button>
+                <button type="button" id="btn-paint" onclick="cyclePaintPreset()" class="cam-fab" title="VW Multivan T7 Dış Gövde Rengi / Bulli Çift Renk Değiştir" style="font-size:12px; font-weight:600;">🎨 Starlight Blue</button>
                 <button type="button" id="btn-clip-cam" onclick="toggleClipCam()" class="cam-fab clip-btn" title="Aktif adımın klips ve levye noktasına 3D makro yakınlaş" style="font-size:12px; font-weight:700;">🔩 Klipse Yaklaş</button>
                 <button type="button" onclick="resetStepCam()" class="cam-fab" title="3D Açıyı Sıfırla" style="font-size:12px; font-weight:600;">↺ Sıfırla</button>
                 <button type="button" onclick="zoomBy(0.80)" class="cam-fab" aria-label="Yakınlaştır">+</button>
@@ -1041,10 +1041,11 @@
     let pryOpen = 1, targetPryOpen = 1;
     let clipZoomActive = false;
     const PAINT_PRESETS = [
-      { id: 'twotone_blue',   label: '🎨 Çift Renk: Mavi',    upper: [0.81, 0.84, 0.89], lower: [0.11, 0.25, 0.45] }, // Reflex Silver + Starlight Blue
-      { id: 'twotone_orange', label: '🎨 Bulli: Turuncu',     upper: [0.82, 0.85, 0.89], lower: [0.80, 0.30, 0.08] }, // Reflex Silver + Energetic Orange
-      { id: 'reflex_silver',  label: '🎨 Refleks Gümüş',      upper: [0.79, 0.83, 0.88], lower: [0.78, 0.82, 0.87] }, // Classic Reflex Silver Metallic
-      { id: 'indium_grey',    label: '🎨 İndiyum Gri',        upper: [0.36, 0.40, 0.46], lower: [0.35, 0.39, 0.45] }  // Indium Grey Metallic
+      { id: 'starlight_blue', label: '🎨 Starlight Blue',     upper: [0.095, 0.220, 0.420], lower: [0.088, 0.205, 0.400] }, // Starlight Blue Metallic (LH5X)
+      { id: 'twotone_blue',   label: '🎨 Çift Renk: Mavi',    upper: [0.810, 0.840, 0.890], lower: [0.095, 0.220, 0.420] }, // Reflex Silver + Starlight Blue
+      { id: 'twotone_orange', label: '🎨 Bulli: Turuncu',     upper: [0.820, 0.850, 0.890], lower: [0.800, 0.300, 0.080] }, // Reflex Silver + Energetic Orange
+      { id: 'reflex_silver',  label: '🎨 Refleks Gümüş',      upper: [0.790, 0.830, 0.880], lower: [0.780, 0.820, 0.870] }, // Classic Reflex Silver Metallic
+      { id: 'indium_grey',    label: '🎨 İndiyum Gri',        upper: [0.360, 0.400, 0.460], lower: [0.350, 0.390, 0.450] }  // Indium Grey Metallic
     ];
     let paintIndex = 0;
     function cyclePaintPreset() {

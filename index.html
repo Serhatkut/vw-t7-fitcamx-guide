@@ -333,6 +333,8 @@
       justify-content: center;
     }
     .cam-fab:hover { background-color: #ffffff; border-color: #93c5fd; }
+    .cam-fab.clip-btn { border-color: #06b6d4; color: #0e7490; background-color: rgba(236, 254, 255, 0.95); }
+    .cam-fab.clip-btn.active { background-color: #0891b2; border-color: #0e7490; color: #ffffff; }
 
     /* Step Alerts & Action Cards (Light Mode High-Contrast) */
     .alert-box {
@@ -509,10 +511,10 @@
     <header style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem; padding-bottom:0.7rem; border-bottom:1px solid #dbe3ef;">
       <div style="min-width:0; flex:1 1 260px;">
         <h1 class="app-title">
-          VW Multivan T7 Short (Sol Direksiyon) — Fitcamx HD2-D1130 3D Montaj &amp; Söküm Rehberi
+          VW Multivan T7 Short (Cam Tavanlı / Sol Direksiyon) — Fitcamx HD2-D1130 3D Montaj &amp; Söküm Rehberi
         </h1>
         <p class="muted-text" style="margin:0.18rem 0 0; font-size:12.5px;">
-          Yolcu Tarafı (Sağ / RHS) Tavan Hattı • 5.5 m Kablo (~5.05 m kullanılan, ~45 cm yedek pay)
+          2 Bölmeli Panoramik Cam Tavan (ZV8) • Yolcu Tarafı (Sağ / RHS) Yan Tavan Kanalı • 5.5 m Kablo (~5.05 m kullanılan, ~45 cm yedek)
         </p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
@@ -550,21 +552,25 @@
         <section class="webgl-panel card-surface" style="overflow:hidden; display:flex; flex-direction:column;">
           <!-- Layer Chips & Color Key -->
           <div style="padding:0.55rem 0.8rem; border-bottom:1px solid #e2e8f0; background-color:#ffffff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.45rem; font-size:12px; color:#1e293b;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; font-weight:600;">
-              <span style="display:inline-flex; align-items:center; gap:0.32rem;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem; font-weight:600;">
+              <span style="display:inline-flex; align-items:center; gap:0.30rem;">
                 <span style="width:12px; height:4px; border-radius:2px; background:#16a34a; display:inline-block;"></span>
                 <span>5.5 m Kablo</span>
               </span>
-              <span style="display:inline-flex; align-items:center; gap:0.32rem;">
+              <span style="display:inline-flex; align-items:center; gap:0.30rem;">
                 <span style="width:10px; height:10px; border-radius:2px; background:#ef4444; display:inline-block;"></span>
                 <span>Perde Airbag</span>
               </span>
-              <span style="display:inline-flex; align-items:center; gap:0.32rem;">
+              <span style="display:inline-flex; align-items:center; gap:0.30rem;">
                 <span style="width:10px; height:10px; border-radius:2px; background:#0891b2; display:inline-block;"></span>
                 <span>Sökülen Trim</span>
               </span>
+              <span style="display:inline-flex; align-items:center; gap:0.30rem;">
+                <span style="width:10px; height:10px; border-radius:9999px; background:#f59e0b; border:2px solid #2563eb; display:inline-block;"></span>
+                <span>Klips &amp; Levye</span>
+              </span>
             </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.32rem;">
               <label class="toggle-chip">
                 <input id="chk-xray" type="checkbox" checked onchange="onToggleLayer()" style="accent-color:#1d4ed8;" />
                 <span>X-Ray</span>
@@ -572,6 +578,10 @@
               <label class="toggle-chip">
                 <input id="chk-pry" type="checkbox" checked onchange="togglePryAnim()" style="accent-color:#0891b2;" />
                 <span>Trimi Aç</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="chk-clips" type="checkbox" checked onchange="onToggleLayer()" style="accent-color:#d97706;" />
+                <span>Klips &amp; Levye</span>
               </label>
               <label class="toggle-chip">
                 <input id="chk-airbag" type="checkbox" checked onchange="onToggleLayer()" style="accent-color:#ef4444;" />
@@ -598,24 +608,25 @@
               </span>
             </div>
 
-            <!-- Adaptive Mouse / Touch Hint + Zoom / Reset FABs -->
-            <div style="position:absolute; bottom:0.55rem; left:0.55rem; right:0.55rem; display:flex; align-items:center; justify-content:space-between; gap:0.4rem; pointer-events:none;">
+            <!-- Adaptive Mouse / Touch Hint + Macro Clip Zoom / Reset FABs -->
+            <div style="position:absolute; bottom:0.55rem; left:0.55rem; right:0.55rem; display:flex; align-items:center; justify-content:space-between; gap:0.4rem; pointer-events:none; flex-wrap:wrap;">
               <span style="padding:0.25rem 0.65rem; border-radius:0.45rem; background-color:rgba(255,255,255,0.90); border:1px solid #cbd5e1; color:#334155; font-size:12px; font-weight:500;">
                 <span class="touch-hint">1 parmak çevir • 2 parmak yakınlaştır</span>
                 <span class="mouse-hint">Sol tık sürükle çevir • Tekerlek yakınlaştır</span>
               </span>
               <div style="display:flex; align-items:center; gap:0.35rem; pointer-events:auto;">
+                <button type="button" id="btn-clip-cam" onclick="toggleClipCam()" class="cam-fab clip-btn" title="Aktif adımın klips ve levye noktasına 3D makro yakınlaş" style="font-size:12px; font-weight:700;">🔩 Klipse Yaklaş</button>
                 <button type="button" onclick="resetStepCam()" class="cam-fab" title="3D Açıyı Sıfırla" style="font-size:12px; font-weight:600;">↺ Sıfırla</button>
-                <button type="button" onclick="zoomBy(0.82)" class="cam-fab" aria-label="Yakınlaştır">+</button>
-                <button type="button" onclick="zoomBy(1.20)" class="cam-fab" aria-label="Uzaklaştır">−</button>
+                <button type="button" onclick="zoomBy(0.80)" class="cam-fab" aria-label="Yakınlaştır">+</button>
+                <button type="button" onclick="zoomBy(1.22)" class="cam-fab" aria-label="Uzaklaştır">−</button>
               </div>
             </div>
           </div>
 
           <!-- 5.5 m Cable Length Breakdown -->
           <div class="muted-text" style="padding:0.6rem 0.8rem; border-top:1px solid #e2e8f0; background-color:#f8fafc; font-size:12px; line-height:1.45;">
-            <strong style="color:#0f172a;">5.5 m Kablo Metrajı (Yolcu / RHS):</strong>
-            Orta HD2-D1130 → Sağ Üst Ön Cam (<span style="color:#0f172a; font-weight:600;">0.85 m</span>) → Üst A-Sütunu Airbag Üstü → Yolcu Tavan Hattı (<span style="color:#0f172a; font-weight:600;">3.15 m</span>) → Arka Tavan Şeridi (<span style="color:#0f172a; font-weight:600;">0.90 m</span>) + Esneme Payı (<span style="color:#0f172a; font-weight:600;">0.15 m</span>) = <strong style="color:#0f172a;">5.05 m</strong> (<span style="color:#15803d; font-weight:700;">~45 cm yedek pay</span>)
+            <strong style="color:#0f172a;">5.5 m Kablo Metrajı (Cam Tavanlı T7 • Yolcu / RHS Yan Kanalı):</strong>
+            Orta HD2-D1130 → Sağ Üst Ön Cam (<span style="color:#0f172a; font-weight:600;">0.85 m</span>) → Üst A-Sütunu 2-Kademe Klips &amp; Airbag Üstü → Cam Tavan Dışı Sağ Yan Kanal (<span style="color:#0f172a; font-weight:600;">3.15 m</span>) → Arka Tavan V-Klips Şeridi (<span style="color:#0f172a; font-weight:600;">0.90 m</span>) + U-Pay (<span style="color:#0f172a; font-weight:600;">0.15 m</span>) = <strong style="color:#0f172a;">5.05 m</strong> (<span style="color:#15803d; font-weight:700;">~45 cm yedek pay</span>)
           </div>
         </section>
 
@@ -836,22 +847,22 @@
     const STEPS = {
       1: {
         tab: '1. Hazırlık',
-        title: 'Yolcu Tarafı (RHS) Tavan Rotası Özeti, Levye Aletleri & Ön Test',
-        viewBadge: 'Bakış: Sağ-Ön Dış (Yolcu Tarafı / RHS Size Dönük)',
-        pryBadge: 'Mavi Trim: Tavandaki 4 Söküm Noktası Vurgulandı',
-        routeCaption: 'Adım 1 Genel Bakış: Sol direksiyon T7 Short — %100 Yolcu Tarafı (Sağ) Tavan Rotası (~5.05 m / ~45 cm yedek)',
+        title: 'Cam Tavanlı T7 — Yolcu Tarafı (RHS) Yan Tavan Rotası, 3D Klipsler & Ön Test',
+        viewBadge: 'Bakış: Sağ-Ön Dış (2 Bölmeli Cam Tavan & Yolcu Tarafı / RHS)',
+        pryBadge: 'Mavi Trim & Sarı Halkalar: 4 Söküm Bölgesi + 3D Klips Noktaları',
+        routeCaption: 'Adım 1 Genel Bakış: Sol direksiyon Cam Tavanlı T7 Short — %100 Yolcu Tarafı (Sağ) Yan Tavan Kanalı (~5.05 m / ~45 cm yedek)',
         pryCaption: 'Adım 1 Levye Tekniği: Mavi plastik levye uçları, Tesa tüylü bez bant ve 15°–20° yatay tavan açısı (✓ Doğru vs ✕ Yanlış)',
         cam: { az: -0.92, el: 0.38, dist: 6.8, tx: 0.05, ty: 0.96, tz: -0.05 },
         beacon: [-1.22, 1.70, 0.0],
         alertType: 'success',
-        alert: 'Tek ve Tutarlı Rota: 6 adımın tamamı YOLCU TARAFI (SAĞ / RHS) tavan hizasından ilerler (5.5 m kablonun ~5.05 m kısmı kullanılır, ~45 cm pay kalır). Hiçbir sütundan aşağı veya sigorta kutusuna kablo inmez.',
+        alert: 'Cam Tavanlı (ZV8) T7 Avantajı: 2 bölmeli panoramik cam tavanın sağ dış kenarındaki dar tavan döşemesi kanalı (cantrail) kapı fitiline çok yakındır. 6 adımın tamamı bu SAĞ (RHS) yan tavan kanalından ilerler (~5.05 m kullanılır, ~45 cm pay kalır).',
         pryDetail: {
-          clipType: '4 Noktalı Minimal Söküm: (1) Ayna sensör kapağı, (2) Yolcu A-sütunu sadece üst 1. kademe klipsi, (3) Kapı üst kauçuk fitilleri + B-sütunu üst dudağı, (4) Arka tavan uç şeridi.',
-          toolAngle: 'Kutudan çıkan çift uçlu mavi naylon (POM) levye: İnce/yassı küt uç kablo itmek için (15°–20° sığ açı); kıvrık kaldıraç ucu klips gövdesi yanından dik esnetmek için.',
+          clipType: '4 Noktalı Minimal Söküm: (1) U-yaka + 4 yan tırnaklı / 2 ön kızaklı HD2-D1130 kapak, (2) Yolcu A-sütunu üst 2-kademeli metal airbag klipsi, (3) Kapı üstü sac flanş EPDM fitilleri + B-sütunu üst dudağı, (4) 4× yaylı çelik V-klipsli arka tavan şeridi.',
+          toolAngle: 'Kutudan çıkan çift uçlu mavi naylon (POM) levye: İnce/yassı küt uç kablo itmek için (15°–20° sığ açı); kıvrık çatal kaldıraç ucu klips kulesi yanından dik esnetmek için (3D sahnede "🔩 Klipse Yaklaş" ile inceleyin).',
           prySteps: [
-            'Başlamadan önce ellerinizi silin: Açık gri VW T7 tavan döşemesine (headliner) kapı fitili içindeki siyah yapışkan mastik bulaşmaması için mikrofiber bez bulundurun.',
-            'Tavan döşemesine kablo iterken mavi levyenin GENİŞ YASSI KÜT UCUNU cama paralel 15°–20° sığ açıyla kullanın; döşeme kenarını asla 1.5–2 cm’den fazla aşağı bükmeyin.',
-            'Klips açarken levyeyi plastik trimin ortasına değil, el feneriyle yerini gördüğünüz klips ayağının tam yanına yerleştirip kontrollü ve kısa darbeyle esnetin.',
+            'Başlamadan önce ellerinizi silin: Açık gri VW T7 cam tavan çevre döşemesine (headliner) kapı fitili içindeki siyah yapışkan mastik bulaşmaması için mikrofiber bez bulundurun.',
+            'Tavan döşemesine kablo iterken mavi levyenin GENİŞ YASSI KÜT UCUNU cama paralel 15°–20° sığ açıyla kullanın; yan döşeme kenarını asla 1.5–2 cm’den fazla aşağı bükmeyin.',
+            'Klips açarken levyeyi plastik trimin ortasına değil, 3D modelde sarı halkayla işaretlenen klips kulesinin tam yanına yerleştirip kontrollü ve kısa darbeyle esnetin.',
             'Tıkırtıyı (rattle) sıfırlamak için tavan içinde kalan Y-kablo soketini ve arkadaki ~45 cm yedek kablo sargısını mutlaka Tesa tüylü bez bantla (fleece tape) sarın.'
           ],
           dontDo: '⚠️ Kırmama Kuralı: Kesinlikle metal düz tornavida, bıçak veya 90° dik açıyla sert kanırtma yapmayın — metal uç ABS tırnakları kırar, tavan köpüğünü kalıcı olarak ezer ve perde airbag kılıfını zedeleyebilir.',
@@ -869,7 +880,7 @@
         tab: '2. Ön Cam',
         title: 'OEM Geniş HD2-D1130 Ayna Kapağını Kırmadan Sökme & Y-Kablo Montajı',
         viewBadge: 'Bakış: Kabin İçinden Ön Cama Bakış (Yolcu Tarafı = Sağ)',
-        pryBadge: 'Mavi Trim: OEM Geniş HD2-D1130 Sensör Kapağı (56° Cama Paralel Aşağı Kayar)',
+        pryBadge: 'Mavi Trim: U-Yaka + 4 Yan Tırnak + 56° Ön Kızak Kancalı HD2-D1130 Kapak',
         routeCaption: 'Adım 2 İç Kabin Ön Cam: OEM HD2-D1130 kapak sökümü, sağdaki 3-pin yağmur sensörü Y-kablosu ve sağa üst tavan geçişi',
         pryCaption: 'Adım 2 İç Kabin Söküm Detayı: Ayna yakasını çıkarma, 56° iç cama paralel aşağı kaydırma ve 3-pin mandallı soket',
         cam: { az: 0.12, el: -0.14, dist: 1.35, tx: -1.24, ty: 1.63, tz: -0.14 },
@@ -900,7 +911,7 @@
         tab: '3. A-Sütunu',
         title: 'Üst Ön Cam (Sol → Sağ) & Yolcu Kelebek Camlı Bölünmüş A-Sütunu Üst Klipsi',
         viewBadge: 'Bakış: Kabin İçinden Sağ-Ön Üst A-Sütunu Köşesine Bakış',
-        pryBadge: 'Mavi Trim: Yolcu Arka A-Sütunu SADECE Üst 3–5 cm (1. Kademe Klips)',
+        pryBadge: 'Mavi Trim: A-Sütunu SADECE Üst 2-Kademe Çelik Tutuculu Klips (~2.4 cm)',
         routeCaption: 'Adım 3 İç Kabin Üst A-Sütunu: Üst ön camdan sağa geliş ve beyaz perde airbag dirseğinin ÜSTÜNDEN/ARKASINDAN tavan rayına geçiş',
         pryCaption: 'Adım 3 İç Kabin Klips & Airbag Detayı: Kapı fitilini 4 cm indirme, 2 kademeli metal tutuculu VW klipsini ~2 cm aralama ve airbag üstünden geçiş',
         cam: { az: 0.62, el: -0.12, dist: 1.45, tx: -1.06, ty: 1.71, tz: -0.62 },
@@ -908,15 +919,15 @@
         alertType: 'error',
         alert: 'KRİTİK PERDE AİRBAG ADIMI: Kablonuz ön camın en üstünden SOLDAN SAĞA gelir. Yolcu arka A-sütununun SADECE en üst klipsini ~2 cm aralayın ve kabloyu beyaz airbag tüpünün ÜSTÜNDEN / ARKASINDAN geçirin — ASLA airbag önünden veya sütundan aşağı inmeyin!',
         pryDetail: {
-          clipType: 'Üst Ön Cam Boşluğu (Klips Yok, 4–5 mm Esnek Boşluk) + Yolcu Arka A-Sütunu Üstünde VW 2-Kademeli Metal Airbag Tutuculu (Tether) Çelik Klips.',
+          clipType: 'Üst Ön Cam Boşluğu (Klips Yok, 4–5 mm Esnek Boşluk) + Yolcu Arka A-Sütunu Üstünde VW 2-Kademeli Metal Airbag Tutuculu (Tether) Çelik Klips (Orta Klips ve Alt Tırnaklar Sökülmez!).',
           toolAngle: 'Ön cam üstünde mavi yassı uçla nazikçe itme; A-sütunu üst köşesinde önce kapı kauçuk fitilini elle 4 cm çekip DIŞ KENARDAN kıvrık uçla sadece ~2 cm esnetme.',
           prySteps: [
             '1. Üst Ön Cam Hattı (~0.85 m): Tavan döşemesi ile cam arasında klips yoktur. Parmağınızla veya mavi yassı uçla kabloyu 5 mm içeri iterek üçgen kelebek camın üstündeki sağ köşeye getirin.',
             '2. Önce Kapı Kauçuk Fitili: Levyeyi asla görünür iç kumaş yüzeye sokmayın! Sağ ön kapıyı açıp üst köşedeki siyah kauçuk kapı fitilini elinizle 4–5 cm aşağı çekerek A-sütunu triminin gizli dış kenarını açığa çıkarın.',
-            '3. Sadece 1. Kademe Klips Açma (~2 cm): Mavi levyeyi bu dış kenardan A-sütununun en üst 3 cm noktasına sokup hafifçe kabine doğru çekin. VW’nin 2 kademeli airbag klipsi "tık" edip 2. kademe metal tutucu üzerinde ~2 cm güvenli aralık bırakacaktır — metal kancayı sökmeyin!',
+            '3. Sadece 1. Kademe Klips Açma (~2 cm): Mavi levyeyi bu dış kenardan A-sütununun en üst 3 cm noktasına sokup hafifçe kabine doğru çekin. VW’nin 2 kademeli airbag klipsi "tık" edip 2. kademe metal tutucu üzerinde ~2 cm güvenli aralık bırakacaktır — metal kancayı ve orta klipsi sökmeyin!',
             '4. Airbag Üstünden Geçiş: El feneriyle içerideki beyaz silindirik perde airbag tüpünü görün. Kabloyu beyaz airbag dirseğinin TAM ÜSTÜNDEN ve ARKASINDAN (metal tavan sacına yaslayarak) Yolcu üst tavan rayına aktarın.'
           ],
-          dontDo: '⚠️ Kırmama & Airbag Kuralı: A-sütununu tamamen sökmeye çalışmayın (alt tırnaklar ve hoparlör kapağı zorlanır). Kabloyu ASLA beyaz airbag rulosunun önünden/altından çapraz geçirmeyin; kaza anında airbagin açılmasını engeller veya kabloyu koparıp fırlatır!',
+          dontDo: '⚠️ Kırmama & Airbag Kuralı: A-sütununu tamamen sökmeye çalışmayın (orta klips, alt torpido dilleri ve hoparlör kapağı zorlanır). Kabloyu ASLA beyaz airbag rulosunun önünden/altından çapraz geçirmeyin!',
           videoLabel: '▶ A-Sütunu Klips & Airbag Videosu ↗',
           videoUrl: 'https://www.youtube.com/watch?v=gMm-R-cxjdw'
         },
@@ -929,23 +940,23 @@
       },
       4: {
         tab: '4. Tavan Hattı',
-        title: 'Yolcu Üst Tavan Hattı — İçeriden Bakış (Ön Kapı=Sol → Sürgülü Kapı=Sağ)',
-        viewBadge: 'Bakış: Kabin İçinden Sağdaki Yolcu Tavan Hattına Bakış (Ön=Sol, Arka=Sağ)',
-        pryBadge: 'Mavi Trim: Üst Kapı Kauçuk Fitilleri (Elle) & B-Sütunu Üst Dudağı (4 mm)',
+        title: 'Cam Tavan Dışı Yolcu Yan Kanalı — İçeriden Bakış (Ön Kapı=Sol → Sürgülü Kapı=Sağ)',
+        viewBadge: 'Bakış: Kabin İçinden Cam Tavan Sağ Yan Kanalına Bakış (Ön=Sol, Arka=Sağ)',
+        pryBadge: 'Mavi Trim: Sac Flanş EPDM Fitilleri (Elle) & B-Sütunu Üst Dudağı (4 mm)',
         routeCaption: 'Adım 4 İç Kabin Yolcu Tarafı: Ön kapı (Sol) → Dikey B-Sütunu (Orta) → Sağ Sürgülü Kapı (Sağ) boyunca airbag üstünden yatay geçiş',
         pryCaption: 'Adım 4 İç Kabin Söküm Detayı: İçeriden kapı fitilini elle çekme, B-sütunu üst dudağını 4 mm esnetme ve airbag üstünden yatay geçiş',
         cam: { az: 1.54, el: -0.06, dist: 1.85, tx: 0.28, ty: 1.70, tz: -0.76 },
         beacon: [0.28, 1.81, -0.77],
         alertType: 'error',
-        alert: 'Kabin İçi Yön Kontrolü: Sürücü tarafından sağdaki Yolcu (RHS) duvarına baktığınızda Sağ Ön Kapı SOLDADIR, dikey B-Sütunu ORTADADIR, Sağ Sürgülü Kapı ise SAĞDADIR. Kablo tavanda %100 yatay ilerler.',
+        alert: 'Cam Tavan Yan Kanalı & Yön Kontrolü: Panoramik cam tavan ile kapı sac flanşı arasındaki dar yan döşeme kanalına baktığınızda Sağ Ön Kapı SOLDADIR, dikey B-Sütunu ORTADADIR, Sağ Sürgülü Kapı SAĞDADIR. Kablo bu yan kanalda %100 yatay ilerler.',
         pryDetail: {
-          clipType: 'Sac Flanşa Geçmeli EPDM Kauçuk Üst Kapı Fitilleri (Klips Yok, U-Kanal) + Dikey B-Sütunu Üst Plastik Kaplama Dudağı (Tavan Döşemesi Üzerine Binmeli).',
-          toolAngle: 'Kauçuk fitillerde SADECE EL / PARMAK (levye kullanmayın!); B-sütunu üst geçişinde mavi levyenin yassı ucuyla üst plastik dudağı sadece 3–4 mm esnetme.',
+          clipType: 'Boyalı Sac Flanşa (Pinch-Weld) Geçmeli EPDM Kauçuk Üst Kapı Fitilleri (U-Kanal) + Dikey B-Sütunu Üst Plastik Kaplama Esnek Dudağı (Alt Klipsler Sökülmez!).',
+          toolAngle: 'Kauçuk fitillerde SADECE EL / PARMAK (levye kullanmayın!); B-sütunu üst geçişinde mavi levyenin yassı ucuyla üst plastik dudağı 15°–20° açıyla sadece 3–4 mm esnetme.',
           prySteps: [
-            '1. Kauçuk Fitilleri Elle İndirme: Sağ ön kapıyı ve sağ elektrikli/manuel sürgülü kapıyı açın. Üst tavan kenarındaki siyah EPDM kauçuk fitili iki elinizle tutup sac flanştan düzce aşağı çekin (levye kauçuğu yırtabilir, elle çok kolay çıkar).',
-            '2. Mastik ve Tavan Kırışıklığı Koruması: Kauçuk fitilin sac kanalının içinde fabrika çıkışlı yapışkan siyah mastik bulunur; parmaklarınız mastiğe değdiyse açık gri tavan kumaşına dokunmadan silin ve tavan kenarını en fazla 1.5–2 cm aralayın.',
-            '3. Airbag Üstü Fabrika Kanalı (~3.15 m): Tavan arasından baktığınızda sac raya cıvatalı beyaz perde airbagi ve onun hemen üstündeki siyah fabrika kablo demetini göreceksiniz. Yeşil kabloyu SOLDAN SAĞA tam bu siyah fabrika kablosunun yanından (airbag ve metal ayaklarının ÜSTÜNDEN) yatırın.',
-            '4. Dikey B-Sütunu Üst Dudağı: Ortadaki B-sütununu sökmeyin! Mavi levyenin yassı küt ucuyla B-sütununun en üst esnek plastik dudağını 3–4 mm kendinize doğru esnetip 3.5 mm’lik kabloyu arkasından kaydırarak sürgülü kapı üstüne geçirin, ardından fitilleri yumruk/avuç içiyle vurarak yerine oturtun.'
+            '1. Kauçuk Fitilleri Elle İndirme: Sağ ön kapıyı ve sağ elektrikli/manuel sürgülü kapıyı açın. Üst tavan kenarındaki siyah EPDM kauçuk fitili iki elinizle tutup boyalı sac flanştan düzce aşağı çekin (levye kauçuğu yırtabilir, elle çok kolay çıkar).',
+            '2. Mastik ve Cam Tavan Yan Döşeme Koruması: Kauçuk fitilin U-kanalının içinde fabrika çıkışlı siyah mastik bulunur; parmaklarınız değdiyse açık gri cam tavan yan döşemesine dokunmadan silin ve döşeme dış kenarını en fazla 1.5–2 cm aralayın.',
+            '3. Airbag Üstü Fabrika Kanalı (~3.15 m): Cam tavan kasası ile dış sac arasındaki bu dar tünelde beyaz perde airbagi, 5 adet metal bağlantı ayağını ve üstteki siyah fabrika kablo demetini göreceksiniz. Yeşil kabloyu SOLDAN SAĞA tam bu siyah fabrika kablosunun yanından (airbag ve ayaklarının ÜSTÜNDEN) yatırın.',
+            '4. Dikey B-Sütunu Üst Dudağı: Ortadaki B-sütununu klipslerinden sökmeyin! Mavi levyenin yassı küt ucuyla B-sütununun en üst esnek plastik dudağını 3–4 mm kendinize doğru esnetip 3.5 mm’lik kabloyu arkasından kaydırarak sürgülü kapı üstüne geçirin, ardından fitilleri avuç içiyle yerine oturtun.'
           ],
           dontDo: '⚠️ Kırmama & Sürgülü Kapı Kuralı: Tavan döşemesini 2 cm’den fazla aşağı çekmeyin (fiber taban kalıcı kırışıklık çizgisi yapar). Fitili geri takarken dış kauçuk dudağın tavan kumaşının ÜSTÜNÜ tam örttüğünü ve sürgülü kapı üst makarasının raya hiçbir yerde temas etmediğini kontrol edin.',
           videoLabel: '▶ Kapı Fitili & B-Sütunu Geçiş Videosu ↗',
@@ -1027,59 +1038,63 @@
     let completed = new Set();
     let tailgateOpen = 0, targetTailgateOpen = 0;
     let pryOpen = 1, targetPryOpen = 1;
+    let clipZoomActive = false;
 
     // Camera state: spherical orbit around (tx, ty, tz)
-    // eye = target + dist * [cos(el)*cos(az), sin(el), cos(el)*sin(az)]
-    // Wait: let's verify az=0 -> eye at (+X) looking toward (-X) Forward!
-    // Let's check! If eye = target + dist * [cos(el)*cos(az), sin(el), cos(el)*sin(az)]:
-    //   - az = 0:    eye is behind target (+X), looking FORWARD (-X)! Right on screen = -Z (Passenger)!
-    //   - az = -0.92: eye is at (+X*0.6, -Z*0.8) -> wait: for Front-Right (-X, -Z), az = -2.22!
-    // Let's verify exact azimuth angles right below in camEye()!
-    let cam = { az: -2.22, el: 0.38, dist: 6.6, tx: 0.05, ty: 0.96, tz: -0.05 };
+    // eye = [tx + dist*cos(el)*cos(az), ty + dist*sin(el), tz + dist*cos(el)*sin(az)]
+    let cam = { az: -2.22, el: 0.38, dist: 6.5, tx: 0.05, ty: 0.96, tz: -0.05 };
     let targetCam = { ...cam };
 
-    // Fix exact verified azimuths so every preset matches its 3D illustration 1:1:
-    // eye = [tx + dist*cos(el)*cos(az), ty + dist*sin(el), tz + dist*cos(el)*sin(az)]
-    // 1. Overview (Front-Right Passenger exterior: eye at X < 0, Z < 0 -> az = -2.22 rad):
-    STEPS[1].cam = { az: -2.22, el: 0.38, dist: 6.5, tx:  0.05, ty: 0.96, tz: -0.05 };
-    // 2. Windshield (Inside cabin at X > -1.24 looking Forward -X -> eye at X = -0.1, Z = +0.08 -> az = +0.10 rad):
-    STEPS[2].cam = { az:  0.10, el: -0.14, dist: 1.25, tx: -1.24, ty: 1.63, tz: -0.10 };
-    // 3. Top Passenger A-Pillar (Inside cabin looking Forward-Right (-X, -Z) -> eye at (+dX, +dZ) -> az = +0.62 rad):
-    STEPS[3].cam = { az:  0.62, el: -0.10, dist: 1.38, tx: -1.06, ty: 1.70, tz: -0.60 };
-    // 4. Passenger Roof Rail (Inside cabin on Driver +Z side looking Right toward -Z -> eye at +dZ -> az = +1.55 rad):
-    STEPS[4].cam = { az:  1.55, el: -0.06, dist: 1.85, tx:  0.28, ty: 1.68, tz: -0.76 };
-    // 5. Rear Roof Corner (Inside cabin looking Backward-Right (+X, -Z) -> eye at (-dX, +dZ) -> az = +2.48 rad):
-    STEPS[5].cam = { az:  2.48, el: -0.08, dist: 1.62, tx:  2.02, ty: 1.72, tz: -0.36 };
-    // 6. Tailgate (Inside cabin looking Straight Back (+X) -> eye at (-dX, 0) -> az = +3.1416 rad):
-    STEPS[6].cam = { az:  3.14, el: -0.04, dist: 1.65, tx:  2.22, ty: 1.58, tz:  0.00 };
+    // Standard Step Cameras (matching step diagrams 1:1)
+    STEPS[1].cam = { az: -2.22, el: 0.38, dist: 6.4, tx:  0.05, ty: 0.96, tz: -0.05 };
+    STEPS[2].cam = { az:  0.10, el: -0.14, dist: 1.22, tx: -1.24, ty: 1.63, tz: -0.10 };
+    STEPS[3].cam = { az:  0.62, el: -0.10, dist: 1.32, tx: -1.06, ty: 1.70, tz: -0.60 };
+    STEPS[4].cam = { az:  1.55, el: -0.06, dist: 1.82, tx:  0.28, ty: 1.68, tz: -0.76 };
+    STEPS[5].cam = { az:  2.48, el: -0.08, dist: 1.58, tx:  2.02, ty: 1.72, tz: -0.36 };
+    STEPS[6].cam = { az:  3.14, el: -0.04, dist: 1.60, tx:  2.22, ty: 1.58, tz:  0.00 };
+
+    // Dedicated 3D Macro Clip & Pry-Tool Inspection Cameras ("🔩 Klipse Yaklaş")
+    STEPS[1].clipCam = { az: -1.96, el: 0.62, dist: 3.55, tx:  0.32, ty: 1.66, tz: -0.28 };
+    STEPS[2].clipCam = { az:  0.42, el: -0.10, dist: 0.62, tx: -1.25, ty: 1.64, tz: -0.07 };
+    STEPS[3].clipCam = { az:  0.76, el: -0.08, dist: 0.56, tx: -1.03, ty: 1.72, tz: -0.77 };
+    STEPS[4].clipCam = { az:  1.28, el: -0.11, dist: 0.66, tx: -0.08, ty: 1.74, tz: -0.78 };
+    STEPS[5].clipCam = { az:  2.56, el: -0.08, dist: 0.68, tx:  2.12, ty: 1.79, tz: -0.36 };
+    STEPS[6].clipCam = { az:  2.98, el: -0.06, dist: 0.56, tx:  2.26, ty: 1.68, tz: -0.02 };
 
     cam = { ...STEPS[1].cam };
     targetCam = { ...STEPS[1].cam };
 
     // =========================================================================
-    // 2. REALISTIC AUTOMOTIVE SHOWROOM WEBGL 3D ENGINE (Smooth Lofted Bodywork,
-    //    Clearcoat + Studio Sky Reflections, Wheel Arches, Detailed T7 Interior)
+    // 2. CAD-GRADE AUTOMOTIVE WEBGL 3D ENGINE (v6)
+    //    - 2-Part Panoramic Glass Roof (ZV8) + Molded Cantrail Headliner Tunnel
+    //    - Multi-Panel Stamped Bodywork + Beveled Shut-Lines + Split-Normal Crease
+    //    - Volumetric 3D Pillars + Stamped Steel Pinch-Weld Flanges
+    //    - Thick-Walled Pry Trims + Exact 3D Clips + Animated 3D Blue POM Pry Lever
     // =========================================================================
     const glCanvas = document.getElementById('gl-canvas');
     const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false });
 
-    // Interleaved 11 floats/vertex: [x,y,z, nx,ny,nz, r,g,b,a, mat]
-    // mat: 0=Matte/Interior/Tire, 1=Metallic Clearcoat Paint, 2=Automotive Glass, 3=Chrome/Alloy, 4=Emissive/AO Shadow
+    // Interleaved 12 floats/vertex (48 bytes): [x,y,z, nx,ny,nz, r,g,b,a, mat, ao]
+    // mat: 0=Textured ABS/Fabric/EPDM, 1=Metallic Clearcoat Paint, 2=Low-E/Laminated Glass,
+    //      3=Spring-Steel/Chrome/Alloy, 4=Emissive/LED/Cable, 5=Blue Nylon POM Pry Tool
     const VS_SRC = `
       attribute vec3 aPos;
       attribute vec3 aNorm;
       attribute vec4 aCol;
       attribute float aMat;
+      attribute float aAO;
       uniform mat4 uMVP;
       varying vec3 vNorm;
       varying vec3 vPos;
       varying vec4 vCol;
       varying float vMat;
+      varying float vAO;
       void main() {
         vPos = aPos;
         vNorm = aNorm;
         vCol = aCol;
         vMat = aMat;
+        vAO = aAO;
         gl_Position = uMVP * vec4(aPos, 1.0);
       }
     `;
@@ -1089,32 +1104,34 @@
       varying vec3 vPos;
       varying vec4 vCol;
       varying float vMat;
+      varying float vAO;
       uniform vec3 uEye;
 
-      // Procedural Automotive Studio Environment Map (Overhead Softboxes + Horizon)
+      // High-Contrast Automotive Design Studio Environment Map (Softboxes + Horizon Belt)
       vec3 studioEnv(vec3 R) {
         float y = clamp(R.y, -1.0, 1.0);
-        vec3 skyTop = vec3(0.84, 0.90, 0.98);
+        vec3 skyTop = vec3(0.80, 0.88, 0.98);
         vec3 skyHor = vec3(0.98, 0.99, 1.00);
-        vec3 ground = vec3(0.70, 0.75, 0.82);
+        vec3 darkHorizon = vec3(0.42, 0.48, 0.57);
+        vec3 ground = vec3(0.72, 0.77, 0.84);
         vec3 base = y >= 0.0
-          ? mix(skyHor, skyTop, pow(y, 0.55))
-          : mix(skyHor * 0.92, ground, pow(-y, 0.45));
-        // Twin overhead studio LED softbox strips
-        float sb1 = smoothstep(0.52, 0.72, y) * (1.0 - smoothstep(0.22, 0.55, abs(R.z - 0.32))) * (1.0 - smoothstep(0.75, 0.95, abs(R.x)));
-        float sb2 = smoothstep(0.45, 0.68, y) * (1.0 - smoothstep(0.20, 0.50, abs(R.z + 0.38))) * (1.0 - smoothstep(0.75, 0.95, abs(R.x)));
-        float rimBand = exp(-pow((y - 0.08) * 9.0, 2.0)) * 0.22;
-        return base + vec3(0.42) * (sb1 + sb2) + vec3(rimBand);
+          ? mix(skyHor, skyTop, pow(y, 0.52))
+          : mix(darkHorizon, ground, smoothstep(0.0, 0.38, -y));
+        // Twin overhead studio LED softbox strips + lateral highlight tube
+        float sb1 = smoothstep(0.50, 0.70, y) * (1.0 - smoothstep(0.20, 0.52, abs(R.z - 0.34))) * (1.0 - smoothstep(0.76, 0.96, abs(R.x)));
+        float sb2 = smoothstep(0.44, 0.66, y) * (1.0 - smoothstep(0.18, 0.48, abs(R.z + 0.38))) * (1.0 - smoothstep(0.76, 0.96, abs(R.x)));
+        float sideTube = exp(-pow((y - 0.14) * 11.0, 2.0)) * 0.28;
+        return base + vec3(0.46) * (sb1 + sb2) + vec3(sideTube);
       }
 
       void main() {
-        // Emissive / Unlit Studio Shadows & Glowing LEDs (mat >= 3.5)
-        if (vMat > 3.5) {
+        // 4: Emissive / LEDs / Neon Cable / CAD Callout Rings & Studio Floor Shadow
+        if (vMat > 3.5 && vMat < 4.5) {
           vec3 N0 = normalize(vNorm);
           vec3 V0 = normalize(uEye - vPos);
           if (dot(N0, V0) < 0.0) N0 = -N0;
-          float tubeShade = 0.78 + 0.22 * max(dot(N0, V0), 0.0);
-          gl_FragColor = vec4(min(vCol.rgb * tubeShade, vec3(1.0)), vCol.a);
+          float tubeShade = 0.76 + 0.24 * max(dot(N0, V0), 0.0);
+          gl_FragColor = vec4(min(vCol.rgb * tubeShade * vAO, vec3(1.0)), vCol.a);
           return;
         }
 
@@ -1122,15 +1139,16 @@
         vec3 V = normalize(uEye - vPos);
         if (dot(N, V) < 0.0) N = -N;
 
-        vec3 L1 = normalize(vec3(-0.48, 0.84, -0.52));
-        vec3 L2 = normalize(vec3( 0.62, 0.58,  0.54));
-        vec3 L3 = normalize(vec3(-0.10, 0.30, -0.95));
+        vec3 L1 = normalize(vec3(-0.46, 0.85, -0.52));
+        vec3 L2 = normalize(vec3( 0.60, 0.56,  0.56));
+        vec3 L3 = normalize(vec3(-0.08, 0.28, -0.95));
 
         float d1 = max(dot(N, L1), 0.0);
         float d2 = max(dot(N, L2), 0.0);
         float d3 = max(dot(N, L3), 0.0);
         float hemi = 0.5 + 0.5 * N.y;
-        float ao = 0.72 + 0.28 * smoothstep(0.05, 0.85, vPos.y);
+        float heightAO = 0.76 + 0.24 * smoothstep(0.05, 0.85, vPos.y);
+        float ao = heightAO * clamp(vAO, 0.08, 1.0);
 
         vec3 R = reflect(-V, N);
         float ndv = max(dot(N, V), 0.0);
@@ -1142,29 +1160,37 @@
         float alpha = vCol.a;
 
         if (vMat < 0.5) {
-          // 0: Soft-Touch Interior Trim, Contoured Fabric Seats, Tire Rubber
-          float spec = pow(max(dot(N, H1), 0.0), 22.0) * 0.08 + pow(max(dot(N, H2), 0.0), 18.0) * 0.04;
-          color = vCol.rgb * (0.36 + 0.46 * d1 + 0.22 * d2 + 0.10 * d3 + 0.12 * hemi) * ao + vec3(spec);
+          // 0: Textured ABS Interior Trim, Molded Headliner Fabric, EPDM Seal & Tire
+          float grain = 0.978 + 0.022 * sin(vPos.x * 540.0 + vPos.z * 370.0) * cos(vPos.y * 510.0 - vPos.x * 290.0);
+          float spec = pow(max(dot(N, H1), 0.0), 26.0) * 0.09 + pow(max(dot(N, H2), 0.0), 20.0) * 0.045;
+          color = vCol.rgb * grain * (0.35 + 0.47 * d1 + 0.23 * d2 + 0.11 * d3 + 0.12 * hemi) * ao + vec3(spec * vAO);
         } else if (vMat < 1.5) {
-          // 1: Metallic Automotive Paint + Gloss Clearcoat
-          float flakeSpec = pow(max(dot(N, H1), 0.0), 18.0) * 0.22 + pow(max(dot(N, H2), 0.0), 16.0) * 0.12;
-          float coatSpec  = pow(max(dot(N, H1), 0.0), 110.0) * 0.55 + pow(max(dot(N, H2), 0.0), 90.0) * 0.28;
-          vec3 baseLit = vCol.rgb * (0.30 + 0.50 * d1 + 0.24 * d2 + 0.10 * d3 + 0.14 * hemi) * ao + vCol.rgb * flakeSpec;
+          // 1: Metallic Automotive Basecoat + High-Gloss Clearcoat + Shut-Line Cavity AO
+          float sparkle = 0.988 + 0.012 * sin(vPos.x * 920.0) * sin(vPos.y * 920.0 + vPos.z * 920.0);
+          float flakeSpec = pow(max(dot(N, H1), 0.0), 20.0) * 0.25 + pow(max(dot(N, H2), 0.0), 16.0) * 0.13;
+          float coatSpec  = pow(max(dot(N, H1), 0.0), 135.0) * 0.62 + pow(max(dot(N, H2), 0.0), 95.0) * 0.30;
+          vec3 baseLit = vCol.rgb * sparkle * (0.29 + 0.51 * d1 + 0.24 * d2 + 0.10 * d3 + 0.14 * hemi) * ao + vCol.rgb * flakeSpec * ao;
           vec3 env = studioEnv(R);
-          float reflMix = clamp(0.08 + 0.46 * fresnel, 0.0, 0.62);
-          color = mix(baseLit, env, reflMix) + vec3(coatSpec * alpha);
+          float reflMix = clamp((0.10 + 0.48 * fresnel) * clamp(vAO * 1.15, 0.15, 1.0), 0.0, 0.66);
+          color = mix(baseLit, env, reflMix) + vec3(coatSpec * alpha * clamp(vAO, 0.2, 1.0));
         } else if (vMat < 2.5) {
-          // 2: Laminated Tinted Automotive Glass
+          // 2: Laminated Tinted Glass & UV/Low-E Panoramic Skylight
           vec3 env = studioEnv(R);
-          float gSpec = pow(max(dot(N, H1), 0.0), 140.0) * 0.70 + pow(max(dot(N, H2), 0.0), 100.0) * 0.35;
-          color = mix(vCol.rgb * (0.55 + 0.45 * hemi), env, clamp(0.28 + 0.65 * fresnel, 0.0, 0.92)) + vec3(gSpec);
-          alpha = clamp(vCol.a + fresnel * 0.34, 0.08, 0.86);
+          vec3 lowETint = mix(vec3(1.0), vec3(0.86, 0.92, 1.06), fresnel);
+          float gSpec = pow(max(dot(N, H1), 0.0), 150.0) * 0.74 + pow(max(dot(N, H2), 0.0), 105.0) * 0.36;
+          color = mix(vCol.rgb * (0.52 + 0.48 * hemi) * vAO, env * lowETint, clamp(0.26 + 0.66 * fresnel, 0.0, 0.92)) + vec3(gSpec);
+          alpha = clamp(vCol.a + fresnel * 0.32, 0.08, 0.90);
+        } else if (vMat < 3.5) {
+          // 3: Spring-Steel V-Clips, Stamped Body Steel, Brushed Chrome & Cast Aluminum
+          vec3 env = studioEnv(R);
+          float cSpec = pow(max(dot(N, H1), 0.0), 92.0) * 0.72 + pow(max(dot(N, H2), 0.0), 68.0) * 0.38;
+          vec3 metalBase = vCol.rgb * (0.32 + 0.48 * d1 + 0.26 * d2) * ao;
+          color = mix(metalBase, env * (vCol.rgb * 0.58 + 0.46) * clamp(vAO, 0.25, 1.0), 0.64) + vec3(cSpec * clamp(vAO, 0.25, 1.0));
         } else {
-          // 3: Chrome, Brushed Aluminum & Machined Alloy
-          vec3 env = studioEnv(R);
-          float cSpec = pow(max(dot(N, H1), 0.0), 80.0) * 0.65 + pow(max(dot(N, H2), 0.0), 64.0) * 0.35;
-          vec3 metalBase = vCol.rgb * (0.35 + 0.45 * d1 + 0.25 * d2);
-          color = mix(metalBase, env * (vCol.rgb * 0.55 + 0.50), 0.65) + vec3(cSpec);
+          // 5: Satin-Blue Nylon (POM) Trim Pry Lever
+          float pSpec = pow(max(dot(N, H1), 0.0), 46.0) * 0.34 + pow(max(dot(N, H2), 0.0), 34.0) * 0.18;
+          float rim = pow(1.0 - ndv, 2.6) * 0.18;
+          color = vCol.rgb * (0.40 + 0.46 * d1 + 0.24 * d2 + 0.12 * d3) * ao + vec3(pSpec + rim);
         }
 
         gl_FragColor = vec4(min(color, vec3(1.0)), alpha);
@@ -1187,14 +1213,17 @@
     const aNormLoc = gl.getAttribLocation(prog, 'aNorm');
     const aColLoc  = gl.getAttribLocation(prog, 'aCol');
     const aMatLoc  = gl.getAttribLocation(prog, 'aMat');
+    const aAOLoc   = gl.getAttribLocation(prog, 'aAO');
     const uMVPLoc  = gl.getUniformLocation(prog, 'uMVP');
     const uEyeLoc  = gl.getUniformLocation(prog, 'uEye');
 
-    const vboOpaque = gl.createBuffer();
-    const vboTrans  = gl.createBuffer();
+    const vboOpaque     = gl.createBuffer();
+    const vboTransGlass = gl.createBuffer();
+    const vboTransPry   = gl.createBuffer();
     let meshDirty = true;
-    let cachedOpaqueVerts = 0;
-    let cachedTransVerts  = 0;
+    let cachedOpaqueVerts     = 0;
+    let cachedTransGlassVerts = 0;
+    let cachedTransPryVerts   = 0;
 
     // Matrix & Vector Helpers
     function mat4Mul(a, b) {
@@ -1222,6 +1251,7 @@
     }
     function add3(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
     function sub3(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+    function scale3(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
     function cross3(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
     function norm3(v) { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
     function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
@@ -1239,32 +1269,58 @@
       ]);
     }
 
-    // Vertex Pushers (11 floats/vert)
-    function pushVert(arr, p, n, col, mat) {
-      arr.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], col[3], mat);
+    // Vertex Pushers (12 floats/vert: pos3, norm3, col4, mat1, ao1)
+    function pushVert(arr, p, n, col, mat, ao = 1.0) {
+      arr.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], col[3], mat, ao);
     }
-    function pushTri(arr, p0, p1, p2, col, mat = 0, nOverride = null) {
+    function pushTri(arr, p0, p1, p2, col, mat = 0, nOverride = null, ao = 1.0) {
       const n = nOverride || norm3(cross3(sub3(p1, p0), sub3(p2, p0)));
-      pushVert(arr, p0, n, col, mat);
-      pushVert(arr, p1, n, col, mat);
-      pushVert(arr, p2, n, col, mat);
+      pushVert(arr, p0, n, col, mat, ao);
+      pushVert(arr, p1, n, col, mat, ao);
+      pushVert(arr, p2, n, col, mat, ao);
     }
-    function pushQuad(arr, p0, p1, p2, p3, col, mat = 0) {
+    function pushQuad(arr, p0, p1, p2, p3, col, mat = 0, ao = 1.0) {
       const n = norm3(cross3(sub3(p1, p0), sub3(p2, p0)));
-      pushTri(arr, p0, p1, p2, col, mat, n);
-      pushTri(arr, p0, p2, p3, col, mat, n);
+      pushTri(arr, p0, p1, p2, col, mat, n, ao);
+      pushTri(arr, p0, p2, p3, col, mat, n, ao);
     }
-    function pushBox(arr, x0, y0, z0, x1, y1, z1, col, mat = 0) {
-      pushQuad(arr, [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], col, mat);
-      pushQuad(arr, [x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0], col, mat);
-      pushQuad(arr, [x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0], col, mat);
-      pushQuad(arr, [x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], col, mat);
-      pushQuad(arr, [x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1], col, mat);
-      pushQuad(arr, [x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], col, mat);
+    function pushQuadAO(arr, p0, p1, p2, p3, col, mat, ao0, ao1, ao2, ao3) {
+      const n = norm3(cross3(sub3(p1, p0), sub3(p2, p0)));
+      pushVert(arr, p0, n, col, mat, ao0);
+      pushVert(arr, p1, n, col, mat, ao1);
+      pushVert(arr, p2, n, col, mat, ao2);
+      pushVert(arr, p0, n, col, mat, ao0);
+      pushVert(arr, p2, n, col, mat, ao2);
+      pushVert(arr, p3, n, col, mat, ao3);
+    }
+    function pushBox(arr, x0, y0, z0, x1, y1, z1, col, mat = 0, ao = 1.0) {
+      pushQuad(arr, [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], col, mat, ao);
+      pushQuad(arr, [x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0], col, mat, ao);
+      pushQuad(arr, [x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0], col, mat, ao);
+      pushQuad(arr, [x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], col, mat, ao);
+      pushQuad(arr, [x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1], col, mat, ao);
+      pushQuad(arr, [x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], col, mat, ao);
     }
 
-    // Smooth-Normal Lofted Surface Grid: grid[i][j] = [x,y,z]
-    function pushSmoothGrid(arr, grid, col, mat = 1, flip = false) {
+    // Oriented 3D Box in arbitrary local frame (axX, axY, axZ unit vectors)
+    function pushOrientedBox(arr, center, axX, axY, axZ, hx, hy, hz, col, mat = 0, ao = 1.0) {
+      const pt = (sx, sy, sz) => [
+        center[0] + axX[0]*sx*hx + axY[0]*sy*hy + axZ[0]*sz*hz,
+        center[1] + axX[1]*sx*hx + axY[1]*sy*hy + axZ[1]*sz*hz,
+        center[2] + axX[2]*sx*hx + axY[2]*sy*hy + axZ[2]*sz*hz
+      ];
+      const p000=pt(-1,-1,-1), p100=pt(1,-1,-1), p110=pt(1,1,-1), p010=pt(-1,1,-1);
+      const p001=pt(-1,-1, 1), p101=pt(1,-1, 1), p111=pt(1,1, 1), p011=pt(-1,1, 1);
+      pushQuad(arr, p001, p101, p111, p011, col, mat, ao);
+      pushQuad(arr, p100, p000, p010, p110, col, mat, ao);
+      pushQuad(arr, p011, p111, p110, p010, col, mat, ao);
+      pushQuad(arr, p000, p100, p101, p001, col, mat, ao);
+      pushQuad(arr, p101, p100, p110, p111, col, mat, ao);
+      pushQuad(arr, p000, p001, p011, p010, col, mat, ao);
+    }
+
+    // Compute smooth grid normals
+    function computeGridNormals(grid, flip = false) {
       const nu = grid.length, nv = grid[0].length;
       const norms = Array.from({ length: nu }, () => new Array(nv));
       for (let i = 0; i < nu; i++) {
@@ -1273,53 +1329,93 @@
           const j0 = Math.max(0, j - 1), j1 = Math.min(nv - 1, j + 1);
           const du = sub3(grid[i1][j], grid[i0][j]);
           const dv = sub3(grid[i][j1], grid[i][j0]);
-          const n = norm3(flip ? cross3(dv, du) : cross3(du, dv));
-          norms[i][j] = n;
+          norms[i][j] = norm3(flip ? cross3(dv, du) : cross3(du, dv));
         }
       }
+      return norms;
+    }
+
+    // Smooth-Normal Lofted Surface Grid: grid[i][j] = [x,y,z]
+    function pushSmoothGrid(arr, grid, col, mat = 1, flip = false, aoGrid = null) {
+      const nu = grid.length, nv = grid[0].length;
+      const norms = computeGridNormals(grid, flip);
       for (let i = 0; i < nu - 1; i++) {
         for (let j = 0; j < nv - 1; j++) {
           const p00 = grid[i][j],   p10 = grid[i+1][j],   p11 = grid[i+1][j+1],   p01 = grid[i][j+1];
           const n00 = norms[i][j],  n10 = norms[i+1][j],  n11 = norms[i+1][j+1],  n01 = norms[i][j+1];
+          const a00 = aoGrid ? aoGrid[i][j]     : 1.0;
+          const a10 = aoGrid ? aoGrid[i+1][j]   : 1.0;
+          const a11 = aoGrid ? aoGrid[i+1][j+1] : 1.0;
+          const a01 = aoGrid ? aoGrid[i][j+1]   : 1.0;
           if (!flip) {
-            pushVert(arr, p00, n00, col, mat); pushVert(arr, p10, n10, col, mat); pushVert(arr, p11, n11, col, mat);
-            pushVert(arr, p00, n00, col, mat); pushVert(arr, p11, n11, col, mat); pushVert(arr, p01, n01, col, mat);
+            pushVert(arr, p00, n00, col, mat, a00); pushVert(arr, p10, n10, col, mat, a10); pushVert(arr, p11, n11, col, mat, a11);
+            pushVert(arr, p00, n00, col, mat, a00); pushVert(arr, p11, n11, col, mat, a11); pushVert(arr, p01, n01, col, mat, a01);
           } else {
-            pushVert(arr, p00, n00, col, mat); pushVert(arr, p11, n11, col, mat); pushVert(arr, p10, n10, col, mat);
-            pushVert(arr, p00, n00, col, mat); pushVert(arr, p01, n01, col, mat); pushVert(arr, p11, n11, col, mat);
+            pushVert(arr, p00, n00, col, mat, a00); pushVert(arr, p11, n11, col, mat, a11); pushVert(arr, p10, n10, col, mat, a10);
+            pushVert(arr, p00, n00, col, mat, a00); pushVert(arr, p01, n01, col, mat, a01); pushVert(arr, p11, n11, col, mat, a11);
           }
         }
       }
     }
 
-    // Smooth Contoured Cushion / Rounded Box (for realistic seats, mirrors, consoles)
-    function pushRoundedBox(arr, cx, cy, cz, hx, hy, hz, r, col, mat = 0, tiltYZ = 0) {
+    // Solid Thick-Walled Molded Shell (Translucent inner & outer walls when in X-Ray pry highlight mode!)
+    function pushThickShellGrid(arr, grid, thickness, colOuter, colInner, matOuter = 0, matInner = 0, flip = false) {
+      const nu = grid.length, nv = grid[0].length;
+      const norms = computeGridNormals(grid, flip);
+      const backGrid = Array.from({ length: nu }, (_, i) =>
+        Array.from({ length: nv }, (__, j) => add3(grid[i][j], scale3(norms[i][j], -thickness)))
+      );
+      const isTrans = colOuter[3] < 0.99;
+      const effInnerCol = isTrans
+        ? [colOuter[0]*0.65, colOuter[1]*0.75, colOuter[2]*0.85, colOuter[3]*0.28]
+        : colInner;
+      const effEdgeCol = isTrans
+        ? [colOuter[0]*0.82, colOuter[1]*0.88, colOuter[2]*0.95, Math.min(0.85, colOuter[3]*1.35)]
+        : colInner;
+      const effInnerMat = isTrans ? 2 : matInner;
+      pushSmoothGrid(arr, grid, colOuter, matOuter, flip);
+      pushSmoothGrid(arr, backGrid, effInnerCol, effInnerMat, !flip);
+      // Stitch 4 perimeter walls so molded plastic/trim has crisp 3D wall thickness
+      for (let i = 0; i < nu - 1; i++) {
+        pushQuad(arr, grid[i][0], grid[i+1][0], backGrid[i+1][0], backGrid[i][0], effEdgeCol, effInnerMat, 0.82);
+        pushQuad(arr, grid[i+1][nv-1], grid[i][nv-1], backGrid[i][nv-1], backGrid[i+1][nv-1], effEdgeCol, effInnerMat, 0.82);
+      }
+      for (let j = 0; j < nv - 1; j++) {
+        pushQuad(arr, grid[0][j+1], grid[0][j], backGrid[0][j], backGrid[0][j+1], effEdgeCol, effInnerMat, 0.82);
+        pushQuad(arr, grid[nu-1][j], grid[nu-1][j+1], backGrid[nu-1][j+1], backGrid[nu-1][j], effEdgeCol, effInnerMat, 0.82);
+      }
+    }
+
+    // Smooth Contoured Cushion / Rounded Box
+    function pushRoundedBox(arr, cx, cy, cz, hx, hy, hz, r, col, mat = 0, tiltYZ = 0, ao = 1.0) {
       const uSeg = 8, vSeg = 5;
       const rx = Math.max(0.001, hx - r), ry = Math.max(0.001, hy - r), rz = Math.max(0.001, hz - r);
       const ct = Math.cos(tiltYZ), st = Math.sin(tiltYZ);
       const grid = [];
+      const aoGrid = ao !== 1.0 ? [] : null;
       for (let iv = 0; iv <= vSeg; iv++) {
         const phi = -Math.PI * 0.48 + (iv / vSeg) * Math.PI * 0.96;
         const cp = Math.cos(phi), sp = Math.sin(phi);
-        const row = [];
+        const row = [], aoRow = [];
         for (let iu = 0; iu <= uSeg; iu++) {
           const th = (iu / uSeg) * Math.PI * 2;
           const nx = cp * Math.cos(th), ny = sp, nz = cp * Math.sin(th);
-          let lx = Math.sign(nx)*rx + nx*r;
-          let ly = Math.sign(ny)*ry + ny*r;
-          let lz = Math.sign(nz)*rz + nz*r;
-          // Optional backrest recline tilt in X-Y plane
+          const lx = Math.sign(nx)*rx + nx*r;
+          const ly = Math.sign(ny)*ry + ny*r;
+          const lz = Math.sign(nz)*rz + nz*r;
           const tx = lx * ct + ly * st;
           const ty = -lx * st + ly * ct;
           row.push([cx + tx, cy + ty, cz + lz]);
+          if (aoGrid) aoRow.push(ao);
         }
         grid.push(row);
+        if (aoGrid) aoGrid.push(aoRow);
       }
-      pushSmoothGrid(arr, grid, col, mat, false);
+      pushSmoothGrid(arr, grid, col, mat, false, aoGrid);
     }
 
     // Smooth 3D Tube Extruder along a 3D Polyline
-    function pushTube(arr, pts, radius, col, sides = 10, mat = 0) {
+    function pushTube(arr, pts, radius, col, sides = 10, mat = 0, ao = 1.0) {
       if (pts.length < 2) return;
       const rings = [];
       for (let i = 0; i < pts.length; i++) {
@@ -1348,13 +1444,13 @@
         for (let s = 0; s < sides; s++) {
           const ns = (s + 1) % sides;
           for (const v of [rA[s], rB[s], rB[ns], rA[s], rB[ns], rA[ns]]) {
-            pushVert(arr, v.p, v.n, col, mat);
+            pushVert(arr, v.p, v.n, col, mat, ao);
           }
         }
       }
     }
 
-    // Catmull-Rom Spline Subdivider for natural smooth cable curves
+    // Catmull-Rom Spline Subdivider
     function smoothCurve(pts, sub = 4) {
       if (pts.length < 3) return pts;
       const out = [];
@@ -1363,9 +1459,8 @@
         const p1 = pts[i];
         const p2 = pts[i + 1];
         const p3 = pts[Math.min(pts.length - 1, i + 2)];
-        const steps = (i === pts.length - 2) ? sub : sub;
-        for (let s = 0; s < steps; s++) {
-          const t = s / steps, t2 = t * t, t3 = t2 * t;
+        for (let s = 0; s < sub; s++) {
+          const t = s / sub, t2 = t * t, t3 = t2 * t;
           const c = [0, 0, 0];
           for (let k = 0; k < 3; k++) {
             c[k] = 0.5 * (
@@ -1382,51 +1477,197 @@
       return out;
     }
 
-    // Build Realistic VW Multivan T7 Short (4.973 m) + Detailed Cabin + Pry Parts
+    // =========================================================================
+    // 3D MECHANICAL CLIP, VOLUMETRIC PILLAR & BLUE NYLON PRY-TOOL PRIMITIVES
+    // =========================================================================
+
+    // Volumetric 3D Automotive Pillar (Outer skin + front/rear jamb return walls + inner steel + window seal)
+    function pushVolumetricPillar(upperArr, opaqueArr, pB0, pB1, pT1, pT0, depthVec, colOuter, colJamb, colInnerSteel, matOuter = 1) {
+      const iB0 = add3(pB0, depthVec), iB1 = add3(pB1, depthVec);
+      const iT1 = add3(pT1, depthVec), iT0 = add3(pT0, depthVec);
+      pushQuad(upperArr, pB0, pB1, pT1, pT0, colOuter, matOuter, 1.0);
+      pushQuadAO(upperArr, pB0, pT0, iT0, iB0, colJamb, 0, 0.92, 0.92, 0.35, 0.35);
+      pushQuadAO(upperArr, pB1, iB1, iT1, pT1, colJamb, 0, 0.92, 0.35, 0.35, 0.92);
+      pushQuad(upperArr, iB1, iB0, iT0, iT1, colInnerSteel, 3, 0.65);
+    }
+
+    // 3D CAD Clip Callout Ring + Central Locator Pin
+    function pushClipCalloutRing(opaqueArr, center, normalAxis, radius, colRing, activePin = true) {
+      const ref = Math.abs(normalAxis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+      const u = norm3(cross3(normalAxis, ref));
+      const v = norm3(cross3(normalAxis, u));
+      const ringPts = [];
+      const segs = 18;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a) * radius, sa = Math.sin(a) * radius;
+        ringPts.push([
+          center[0] + u[0]*ca + v[0]*sa,
+          center[1] + u[1]*ca + v[1]*sa,
+          center[2] + u[2]*ca + v[2]*sa
+        ]);
+      }
+      pushTube(opaqueArr, ringPts, activePin ? 0.0028 : 0.0020, colRing, 6, 4);
+      if (activePin) {
+        pushRoundedBox(opaqueArr, center[0], center[1], center[2], 0.0042, 0.0042, 0.0042, 0.0035, colRing, 4);
+      }
+    }
+
+    // Authentic VW Spring-Steel V-Clip + Molded ABS Clip Tower + Stamped Steel Slot
+    function pushVWMetalVClip(opaqueArr, slotPos, bossPos, axInsert, axWidth) {
+      const uIns = norm3(axInsert); // points from trim boss -> into steel slot
+      const uWid = norm3(axWidth);
+      const uDep = norm3(cross3(uIns, uWid));
+
+      // 1. Stamped Rectangular Steel Slot + Dark Cavity on Body Sheet Metal
+      pushOrientedBox(opaqueArr, slotPos, uWid, uDep, uIns, 0.018, 0.010, 0.0022, [0.68, 0.73, 0.80, 1.0], 3, 0.82);
+      pushOrientedBox(opaqueArr, add3(slotPos, scale3(uIns, 0.0018)), uWid, uDep, uIns, 0.012, 0.0055, 0.0028, [0.04, 0.05, 0.07, 1.0], 0, 0.10);
+
+      // 2. Molded ABS Doghouse Clip Tower + Side Gusset Ribs on Trim Inner Face
+      const towerCtr = add3(bossPos, scale3(uIns, 0.010));
+      pushOrientedBox(opaqueArr, towerCtr, uWid, uDep, uIns, 0.013, 0.008, 0.010, [0.22, 0.25, 0.30, 1.0], 0, 0.90);
+      pushOrientedBox(opaqueArr, add3(bossPos, scale3(uIns, 0.005)), uWid, uDep, uIns, 0.021, 0.0026, 0.005, [0.30, 0.34, 0.40, 1.0], 0, 0.86);
+
+      // 3. Gleaming Wide-Blade Zinc/Chrome Spring-Steel V-Clip with Flared Locking Wings
+      const base  = add3(bossPos, scale3(uIns, 0.017));
+      const tip   = add3(bossPos, scale3(uIns, 0.042));
+      const barbL = add3(add3(bossPos, scale3(uIns, 0.028)), scale3(uWid, -0.0115));
+      const barbR = add3(add3(bossPos, scale3(uIns, 0.028)), scale3(uWid,  0.0115));
+      const footL = add3(base, scale3(uWid, -0.0065));
+      const footR = add3(base, scale3(uWid,  0.0065));
+      for (const zOff of [-0.0032, 0.0032]) {
+        const dOff = scale3(uDep, zOff);
+        pushTube(opaqueArr, [add3(footL,dOff), add3(barbL,dOff), add3(tip,dOff), add3(barbR,dOff), add3(footR,dOff)], 0.0026, [0.95, 0.97, 1.00, 1.0], 6, 3);
+      }
+      pushOrientedBox(opaqueArr, tip, uWid, uDep, uIns, 0.0035, 0.0055, 0.0025, [0.95, 0.97, 1.00, 1.0], 3);
+    }
+
+    // Authentic VW 2-Stage Curtain-Airbag Metal Tether Clip (Step 3 Passenger Upper A-Pillar)
+    function pushVWTetherClip2Stage(opaqueArr, slotPos, bossPos, axInsert, axUp) {
+      const uIns = norm3(axInsert);
+      const uUp  = norm3(axUp);
+      const uFwd = norm3(cross3(uIns, uUp));
+
+      // 1. Stamped Steel A-Pillar Rectangular Clip Aperture
+      pushOrientedBox(opaqueArr, slotPos, uFwd, uUp, uIns, 0.018, 0.020, 0.0025, [0.68, 0.73, 0.80, 1.0], 3, 0.85);
+      pushOrientedBox(opaqueArr, add3(slotPos, scale3(uIns, 0.002)), uFwd, uUp, uIns, 0.012, 0.014, 0.003, [0.04, 0.05, 0.08, 1.0], 0, 0.10);
+
+      // 2. VW Ivory/Yellow Polyamide Doghouse Clip Retainer on Back of A-Pillar Trim
+      const dogCtr = add3(bossPos, scale3(uIns, 0.008));
+      pushOrientedBox(opaqueArr, dogCtr, uFwd, uUp, uIns, 0.014, 0.016, 0.008, [0.95, 0.85, 0.36, 1.0], 0, 0.95);
+
+      // 3. Twin-Bar Captive Z-Bent Spring-Steel Tether Strap Spanning the ~2.5 cm Stage-1 Gap!
+      const pTrim = add3(bossPos, scale3(uIns, 0.014));
+      const pMid1 = add3(lerp3(pTrim, slotPos, 0.36), scale3(uUp,  0.0075));
+      const pMid2 = add3(lerp3(pTrim, slotPos, 0.68), scale3(uUp, -0.0065));
+      const pSlot = add3(slotPos, scale3(uIns, 0.002));
+      for (const fOff of [-0.0035, 0.0035]) {
+        const df = scale3(uFwd, fOff);
+        pushTube(opaqueArr, [add3(pTrim,df), add3(pMid1,df), add3(pMid2,df), add3(pSlot,df)], 0.0028, [0.95, 0.97, 1.00, 1.0], 6, 3);
+      }
+      pushOrientedBox(opaqueArr, pSlot, uFwd, uUp, uIns, 0.009, 0.012, 0.0035, [0.92, 0.95, 0.99, 1.0], 3, 0.90);
+    }
+
+    // Fitcamx Dual-Ended Blue Nylon (POM) Trim Pry Lever (~16.5 cm Realistic Scale!)
+    function pushBluePryTool3D(opaqueArr, tipPos, handleDir, widthDir, mode = 'wedge') {
+      const uH = norm3(handleDir); // from active tip -> out along handle
+      const uW = norm3(widthDir);
+      const uT = norm3(cross3(uH, uW));
+      const cPryTool  = [0.09, 0.48, 0.93, 1.0];
+      const cPryGrip  = [0.06, 0.36, 0.76, 1.0];
+
+      if (mode === 'wedge') {
+        // Thin beveled flat wedge tip (0 -> 4.5 cm)
+        const pT0L = add3(tipPos, scale3(uW, -0.0085)), pT0R = add3(tipPos, scale3(uW, 0.0085));
+        const bMid = add3(tipPos, scale3(uH, 0.042));
+        const pM1L = add3(add3(bMid, scale3(uW, -0.0105)), scale3(uT,  0.0028));
+        const pM1R = add3(add3(bMid, scale3(uW,  0.0105)), scale3(uT,  0.0028));
+        const pM2L = add3(add3(bMid, scale3(uW, -0.0105)), scale3(uT, -0.0028));
+        const pM2R = add3(add3(bMid, scale3(uW,  0.0105)), scale3(uT, -0.0028));
+        pushQuad(opaqueArr, pT0L, pT0R, pM1R, pM1L, cPryTool, 5);
+        pushQuad(opaqueArr, pT0R, pT0L, pM2L, pM2R, cPryTool, 5);
+        pushTri(opaqueArr, pT0L, pM1L, pM2L, cPryTool, 5);
+        pushTri(opaqueArr, pT0R, pM2R, pM1R, cPryTool, 5);
+      } else {
+        // Curved V-fork clip lifter tip (0 -> 4.2 cm with 22-deg fulcrum bend)
+        const forkL0 = add3(tipPos, scale3(uW, -0.0075)), forkL1 = add3(tipPos, scale3(uW, -0.0022));
+        const forkR0 = add3(tipPos, scale3(uW,  0.0022)), forkR1 = add3(tipPos, scale3(uW,  0.0075));
+        const heel = add3(add3(tipPos, scale3(uH, 0.024)), scale3(uT, -0.0055));
+        pushOrientedBox(opaqueArr, lerp3(forkL0, heel, 0.5), uH, uW, uT, 0.013, 0.0028, 0.0020, cPryTool, 5);
+        pushOrientedBox(opaqueArr, lerp3(forkR1, heel, 0.5), uH, uW, uT, 0.013, 0.0028, 0.0020, cPryTool, 5);
+        const neck = add3(tipPos, scale3(uH, 0.044));
+        pushTube(opaqueArr, [heel, neck], 0.0046, cPryTool, 8, 5);
+      }
+
+      // Main Ergonomic Shaft + Anti-Slip Grip Ribs (4.2 cm -> 16.2 cm)
+      const shaftStart = add3(tipPos, scale3(uH, 0.042));
+      const shaftEnd   = add3(tipPos, scale3(uH, 0.148));
+      const tailEnd    = add3(add3(tipPos, scale3(uH, 0.166)), scale3(uT, 0.005));
+      pushOrientedBox(opaqueArr, lerp3(shaftStart, shaftEnd, 0.5), uH, uW, uT, 0.054, 0.0085, 0.0036, cPryTool, 5);
+      for (let g = 0; g < 4; g++) {
+        const gp = lerp3(shaftStart, shaftEnd, 0.28 + g * 0.15);
+        pushOrientedBox(opaqueArr, gp, uH, uW, uT, 0.0032, 0.0092, 0.0044, cPryGrip, 5);
+      }
+      pushOrientedBox(opaqueArr, lerp3(shaftEnd, tailEnd, 0.5), uH, uW, uT, 0.011, 0.0095, 0.0024, cPryTool, 5);
+    }
+
+    // =========================================================================
+    // BUILD COMPLETE VW MULTIVAN T7 SHORT (PANORAMIC GLASS ROOF + 3D CLIPS)
+    // =========================================================================
     function buildSceneMeshes() {
-      const opaque = [];
-      const trans  = [];
+      const opaque     = [];
+      const transGlass = [];
+      const transPry   = [];
 
-      const xray = document.getElementById('chk-xray').checked;
+      const xray       = document.getElementById('chk-xray').checked;
       const showAirbag = document.getElementById('chk-airbag').checked;
+      const showClips  = document.getElementById('chk-clips') ? document.getElementById('chk-clips').checked : true;
 
-      // Showroom Materials & Palette
-      const cPaint       = [0.79, 0.83, 0.88, 1.0]; // VW Reflex Silver Metallic
-      const cRoofXray    = [0.80, 0.84, 0.89, xray ? 0.17 : 1.0];
-      const cPillarXray  = [0.76, 0.80, 0.86, xray ? 0.25 : 1.0];
-      const cGlossBlack  = [0.09, 0.11, 0.14, 1.0];
-      const cSatinBlack  = [0.15, 0.17, 0.21, 1.0];
-      const cHeadliner   = [0.84, 0.85, 0.87, xray ? 0.30 : 0.96];
-      const cDashUpper   = [0.18, 0.20, 0.24, 1.0];
-      const cDashMid     = [0.28, 0.31, 0.36, 1.0];
-      const cSeatBolster = [0.24, 0.27, 0.32, 1.0];
-      const cSeatCenter  = [0.56, 0.58, 0.62, 1.0]; // Two-tone VW Raven/Sandwick seat inserts
-      const cFloorWood   = [0.27, 0.26, 0.25, 1.0];
-      const cChrome      = [0.90, 0.93, 0.97, 1.0];
-      const cBrakeDisc   = [0.64, 0.67, 0.72, 1.0];
-      const cCaliper     = [0.22, 0.42, 0.78, 1.0];
-      const cTire        = [0.12, 0.13, 0.15, 1.0];
-      const cGlass       = [0.36, 0.56, 0.72, xray ? 0.13 : 0.34];
-      const cPanoGlass   = [0.14, 0.20, 0.28, xray ? 0.10 : 0.58];
-      const cHeadlight   = [0.96, 0.99, 1.00, 1.0];
-      const cTaillight   = [0.92, 0.11, 0.16, 1.0];
-      const cD1130       = [0.14, 0.16, 0.20, 1.0];
-      const cPryActive   = [0.02, 0.74, 0.90, 0.86];
-      const cPryIdle     = [0.04, 0.66, 0.82, 0.40];
-      const cCable       = [0.10, 0.86, 0.34, 1.0];
-      const cAirbagCloth = [0.96, 0.96, 0.98, 1.0];
-      const cAirbagRed   = [0.92, 0.20, 0.22, 1.0];
+      // Automotive Showroom Materials & Palette
+      const cPaint        = [0.79, 0.83, 0.88, 1.0]; // VW Reflex Silver Metallic
+      const cShutLine     = [0.06, 0.08, 0.11, 1.0]; // Deep body-in-white shut-line shadow
+      const cBodySteel    = [0.64, 0.68, 0.74, 1.0]; // Stamped structural pinch-weld steel
+      const cRoofXray     = [0.79, 0.83, 0.88, xray ? 0.19 : 1.0];
+      const cPillarXray   = [0.76, 0.80, 0.86, xray ? 0.26 : 1.0];
+      const cBlackPillar  = [0.08, 0.10, 0.13, xray ? 0.28 : 1.0];
+      const cGlossBlack   = [0.08, 0.10, 0.13, 1.0];
+      const cSatinBlack   = [0.14, 0.16, 0.20, 1.0];
+      const cEPDM         = [0.11, 0.13, 0.16, 1.0];
+      const cHeadliner    = [0.85, 0.86, 0.88, 1.0]; // VW Light Pearl-Grey Headliner
+      const cHeadlinerRHS = [0.84, 0.86, 0.89, xray ? 0.26 : 1.0];
+      const cTrimInner    = [0.24, 0.27, 0.32, 1.0]; // Molded ABS inner rib surface
+      const cDashUpper    = [0.17, 0.19, 0.23, 1.0];
+      const cDashMid      = [0.27, 0.30, 0.35, 1.0];
+      const cSeatBolster  = [0.23, 0.26, 0.31, 1.0];
+      const cSeatCenter   = [0.56, 0.58, 0.62, 1.0];
+      const cFloorWood    = [0.27, 0.26, 0.25, 1.0];
+      const cChrome       = [0.91, 0.94, 0.98, 1.0];
+      const cBrakeDisc    = [0.64, 0.67, 0.72, 1.0];
+      const cCaliper      = [0.20, 0.42, 0.78, 1.0];
+      const cTire         = [0.11, 0.12, 0.14, 1.0];
+      const cGlass        = [0.34, 0.54, 0.70, xray ? 0.12 : 0.33];
+      const cPanoGlass    = [0.08, 0.15, 0.24, xray ? 0.18 : 0.60]; // UV Low-E Tinted Panoramic Glass
+      const cPanoFrit     = [0.06, 0.08, 0.11, xray ? 0.36 : 0.94]; // Black Ceramic Frit Perimeter
+      const cHeadlight    = [0.96, 0.99, 1.00, 1.0];
+      const cAmbientLED   = [0.92, 0.96, 1.00, 1.0];
+      const cTaillight    = [0.92, 0.11, 0.16, 1.0];
+      const cD1130        = [0.14, 0.16, 0.20, 1.0];
+      const cPryActive    = [0.04, 0.75, 0.93, xray ? 0.34 : 0.86];
+      const cPryIdle      = [0.05, 0.66, 0.83, xray ? 0.26 : 0.80];
+      const cClipActive   = [1.00, 0.66, 0.06, 1.0]; // Amber-Gold CAD Active Clip Ring
+      const cClipLocked   = [0.92, 0.24, 0.26, 1.0]; // Red "Do Not Pry / Stay Seated" Clip Ring
+      const cCable        = [0.10, 0.86, 0.34, 1.0];
+      const cAirbagCloth  = [0.96, 0.96, 0.98, 1.0];
+      const cAirbagRed    = [0.92, 0.20, 0.22, 1.0];
 
-      // 0. SHOWROOM STUDIO TURNTABLE & SOFT AMBIENT-OCCLUSION CONTACT SHADOWS
+      // 0. SHOWROOM STUDIO TURNTABLE & SOFT MULTI-RING CONTACT SHADOWS
       const padSegs = 48;
       for (let i = 0; i < padSegs; i++) {
         const a0 = (i / padSegs) * Math.PI * 2, a1 = ((i + 1) / padSegs) * Math.PI * 2;
         const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-        // Subtle studio turntable disc
         pushTri(opaque, [0, -0.004, 0], [c0*3.4, -0.004, s0*2.1], [c1*3.4, -0.004, s1*2.1], [0.91, 0.94, 0.97, 1.0], 4, [0,1,0]);
         pushQuad(opaque, [c0*3.38, -0.003, s0*2.08], [c1*3.38, -0.003, s1*2.08], [c1*3.42, -0.003, s1*2.11], [c0*3.42, -0.003, s0*2.11], [0.80, 0.85, 0.91, 1.0], 4);
       }
-      // Multi-layer soft chassis contact shadow (blended onto floor)
       for (let ring = 0; ring < 10; ring++) {
         const t0 = ring / 10, t1 = (ring + 1) / 10;
         const rx0 = 2.15 + t0 * 0.55, rz0 = 0.78 + t0 * 0.36;
@@ -1435,48 +1676,45 @@
         if (ring === 0) {
           for (let i = 0; i < 32; i++) {
             const a0 = (i / 32) * Math.PI * 2, a1 = ((i + 1) / 32) * Math.PI * 2;
-            pushTri(trans, [0, 0.002, 0], [Math.cos(a0)*rx0, 0.002, Math.sin(a0)*rz0], [Math.cos(a1)*rx0, 0.002, Math.sin(a1)*rz0], [0.08, 0.12, 0.18, 0.28], 4, [0,1,0]);
+            pushTri(transGlass, [0, 0.002, 0], [Math.cos(a0)*rx0, 0.002, Math.sin(a0)*rz0], [Math.cos(a1)*rx0, 0.002, Math.sin(a1)*rz0], [0.08, 0.12, 0.18, 0.28], 4, [0,1,0]);
           }
         }
         for (let i = 0; i < 32; i++) {
           const a0 = (i / 32) * Math.PI * 2, a1 = ((i + 1) / 32) * Math.PI * 2;
-          pushQuad(trans,
+          pushQuad(transGlass,
             [Math.cos(a0)*rx0, 0.002, Math.sin(a0)*rz0], [Math.cos(a1)*rx0, 0.002, Math.sin(a1)*rz0],
             [Math.cos(a1)*rx1, 0.002, Math.sin(a1)*rz1], [Math.cos(a0)*rx1, 0.002, Math.sin(a0)*rz1],
             [0.08, 0.12, 0.18, alpha], 4);
         }
       }
 
-      // 1. DETAILED CABIN INTERIOR: FLAT WALKTHROUGH FLOOR, 4 RAILS, INNOVISION COCKPIT & 7 ROUNDED SEATS
-      pushBox(opaque, -2.18, 0.27, -0.87, 2.30, 0.325, 0.87, cFloorWood, 0);
-      // 4 Brushed-Aluminum Multivan Sliding Seat Rails with dark center channel
+      // 1. DETAILED CABIN INTERIOR: WALKTHROUGH FLOOR, 4 RAILS, INNOVISION COCKPIT & 7 SEATS
+      pushBox(opaque, -2.18, 0.27, -0.87, 2.30, 0.325, 0.87, cFloorWood, 0, 0.90);
       for (const rz of [-0.58, -0.20, 0.20, 0.58]) {
         pushBox(opaque, -0.52, 0.326, rz - 0.024, 2.16, 0.334, rz + 0.024, cChrome, 3);
-        pushBox(opaque, -0.50, 0.335, rz - 0.007, 2.14, 0.337, rz + 0.007, cGlossBlack, 0);
+        pushBox(opaque, -0.50, 0.335, rz - 0.007, 2.14, 0.337, rz + 0.007, cGlossBlack, 0, 0.40);
       }
 
-      // Sculpted LHD VW T7 Dashboard (Driver = Left Z > 0, Passenger = Right Z < 0)
+      // Sculpted LHD VW T7 Dashboard
       const dashGrid = [];
-      for (let iz = 0; iz <= 12; iz++) {
-        const z = -0.85 + (iz / 12) * 1.70;
-        const curve = 0.05 * (1.0 - (z / 0.85) * (z / 0.85));
+      for (let iz = 0; iz <= 14; iz++) {
+        const z = -0.86 + (iz / 14) * 1.72;
+        const curve = 0.052 * (1.0 - (z / 0.86) * (z / 0.86));
         dashGrid.push([
-          [-1.70, 1.12, z],
-          [-1.44 + curve, 1.07, z],
-          [-1.25 + curve, 0.98, z],
+          [-1.70, 1.13, z],
+          [-1.44 + curve, 1.075, z],
+          [-1.25 + curve, 0.985, z],
           [-1.23 + curve, 0.84, z],
           [-1.32 + curve, 0.62, z]
         ]);
       }
       pushSmoothGrid(opaque, dashGrid, cDashUpper, 0, true);
-      // Decorative silver dashboard trim spear + Passenger glovebox seam
-      pushBox(opaque, -1.25, 0.89, -0.83, -1.20, 0.92, 0.83, cChrome, 3);
-      pushBox(opaque, -1.27, 0.65, -0.80, -1.22, 0.86, -0.18, cDashMid, 0);
-      // Free-standing Curved Innovision Digital Cockpit + 10" Central Infotainment Screen
+      pushBox(opaque, -1.25, 0.89, -0.84, -1.20, 0.92, 0.84, cChrome, 3);
+      pushBox(opaque, -1.27, 0.65, -0.81, -1.22, 0.86, -0.18, cDashMid, 0, 0.92);
+      // Curved Innovision Digital Cockpit + 10" Central Screen + Shift-by-wire pod
       pushRoundedBox(opaque, -1.24, 1.06, 0.22, 0.025, 0.105, 0.42, 0.015, cGlossBlack, 1, -0.15);
       pushQuad(opaque, [-1.21, 0.98, -0.16], [-1.21, 0.98, 0.20], [-1.23, 1.14, 0.20], [-1.23, 1.14, -0.16], [0.14, 0.42, 0.82, 1.0], 4);
       pushQuad(opaque, [-1.21, 0.99,  0.27], [-1.21, 0.99, 0.59], [-1.23, 1.13, 0.59], [-1.23, 1.13, 0.27], [0.10, 0.28, 0.58, 1.0], 4);
-      // DSG Shift-by-wire toggle pod
       pushRoundedBox(opaque, -1.19, 0.92, 0.16, 0.045, 0.035, 0.05, 0.012, cSatinBlack, 0, 0);
 
       // 3-Spoke Flat-Bottom VW Leather Steering Wheel on Driver Side (Z = +0.45)
@@ -1488,13 +1726,13 @@
       }
       pushTube(opaque, swRing, 0.017, cSatinBlack, 10, 0);
       pushRoundedBox(opaque, -1.10, 0.985, 0.45, 0.028, 0.052, 0.055, 0.018, cSatinBlack, 0, -0.32);
-      // 3 steering spokes + column
       pushTube(opaque, [[-1.09, 0.99, 0.45], [-1.09, 0.98, 0.60]], 0.012, cSatinBlack, 6, 0);
       pushTube(opaque, [[-1.09, 0.99, 0.45], [-1.09, 0.98, 0.30]], 0.012, cSatinBlack, 6, 0);
       pushTube(opaque, [[-1.09, 0.99, 0.45], [-1.13, 0.85, 0.45]], 0.013, cSatinBlack, 6, 0);
-      pushTube(opaque, [[-1.27, 0.91, 0.45], [-1.10, 0.99, 0.45]], 0.036, cDashUpper, 0, 10);
+      pushTube(opaque, [[-1.27, 0.91, 0.45], [-1.10, 0.99, 0.45]], 0.036, cDashUpper, 0);
 
-      // 7 Realistic Contoured VW Multivan Seats (2 Front Captain + 2 Mid + 3 Rear)
+      // 7 Contoured VW Multivan Individual Seats + Center Multifunction Table Console
+      pushRoundedBox(opaque, 0.25, 0.49, 0.0, 0.32, 0.15, 0.115, 0.028, cDashUpper, 0, 0, 0.88);
       const seatLayout = [
         { rx: -0.74, zs: [-0.46, 0.46], armrests: true },
         { rx:  0.34, zs: [-0.46, 0.46], armrests: true },
@@ -1503,19 +1741,14 @@
       for (const row of seatLayout) {
         const wHalf = row.zs.length === 3 ? 0.205 : 0.225;
         for (const sz of row.zs) {
-          // Swivel/rail pedestal base
-          pushRoundedBox(opaque, row.rx - 0.04, 0.405, sz, 0.16, 0.075, wHalf * 0.72, 0.02, cSatinBlack, 0, 0);
-          // Seat cushion + side bolsters + two-tone center insert
+          pushRoundedBox(opaque, row.rx - 0.04, 0.405, sz, 0.16, 0.075, wHalf * 0.72, 0.02, cSatinBlack, 0, 0, 0.80);
           pushRoundedBox(opaque, row.rx - 0.03, 0.525, sz, 0.22, 0.058, wHalf, 0.032, cSeatBolster, 0, 0.06);
           pushRoundedBox(opaque, row.rx - 0.04, 0.555, sz, 0.17, 0.035, wHalf * 0.68, 0.018, cSeatCenter, 0, 0.06);
-          // Reclined sculpted backrest + upper shoulder bolsters + center insert
           pushRoundedBox(opaque, row.rx + 0.14, 0.88, sz, 0.068, 0.31, wHalf * 0.95, 0.035, cSeatBolster, 0, 0.20);
           pushRoundedBox(opaque, row.rx + 0.125, 0.87, sz, 0.055, 0.24, wHalf * 0.64, 0.020, cSeatCenter, 0, 0.20);
-          // Twin chrome headrest posts + contoured headrest
           pushTube(opaque, [[row.rx + 0.19, 1.15, sz - 0.06], [row.rx + 0.21, 1.25, sz - 0.06]], 0.007, cChrome, 6, 3);
           pushTube(opaque, [[row.rx + 0.19, 1.15, sz + 0.06], [row.rx + 0.21, 1.25, sz + 0.06]], 0.007, cChrome, 6, 3);
           pushRoundedBox(opaque, row.rx + 0.20, 1.29, sz, 0.052, 0.085, 0.115, 0.028, cSeatBolster, 0, 0.14);
-          // Foldable inner captain-chair armrests
           if (row.armrests) {
             const armZ = sz < 0 ? sz + wHalf + 0.028 : sz - wHalf - 0.028;
             pushRoundedBox(opaque, row.rx + 0.02, 0.76, armZ, 0.15, 0.028, 0.026, 0.014, cSeatBolster, 0, 0.04);
@@ -1523,30 +1756,71 @@
         }
       }
 
-      // Interior Lower Door Cards + Interior B/C/D Pillar Trims + Sun Visors
+      // Sculpted Interior Door Cards (Front Doors + Sliding Doors + Rear Quarter Trim + Armrests)
       for (const side of [-1, 1]) {
         const zIn = side * 0.865;
-        pushBox(opaque, -1.12, 0.34, zIn, 2.22, 1.13, zIn + side * 0.025, cDashMid, 0);
-        // Sun visors on ceiling headliner
-        if ( Math.abs(side) === 1 ) {
-          pushRoundedBox(opaque, -1.03, 1.785, side * 0.42, 0.09, 0.012, 0.19, 0.008, cHeadliner, 0, 0.12);
+        pushBox(opaque, -1.12, 0.34, zIn, -0.14, 1.13, zIn + side * 0.026, cDashMid, 0, 0.88);
+        pushBox(opaque, -0.06, 0.34, zIn,  1.15, 1.13, zIn + side * 0.026, cDashMid, 0, 0.88);
+        pushBox(opaque,  1.22, 0.34, zIn,  2.22, 1.13, zIn + side * 0.026, cDashUpper, 0, 0.86);
+        // Sculpted interior door armrests & ambient silver trim strips
+        pushRoundedBox(opaque, -0.58, 0.79, side * 0.838, 0.28, 0.032, 0.032, 0.014, cDashUpper, 0, 0);
+        pushBox(opaque, -1.04, 0.93, side * 0.858, -0.18, 0.946, side * 0.864, cChrome, 3);
+        // Sun visors mounted on front headliner header
+        pushRoundedBox(opaque, -0.99, 1.778, side * 0.43, 0.085, 0.012, 0.185, 0.008, cHeadliner, 0, 0.10);
+      }
+      // Driver-Side A-Pillar Interior Trim + Driver/Passenger C & D-Pillar Interior Trims
+      const drvAGrid = [
+        [[-1.165, 1.175, 0.902], [-1.075, 1.175, 0.902]],
+        [[-1.115, 1.480, 0.838], [-1.030, 1.480, 0.838]],
+        [[-1.060, 1.768, 0.768], [-0.980, 1.775, 0.768]]
+      ];
+      pushThickShellGrid(opaque, drvAGrid, 0.006, cHeadliner, cTrimInner, 0, 0, true);
+      for (const side of [-1, 1]) {
+        // Interior C-pillar & D-pillar upper trims (Passenger D-pillar upper lip leaves clean airbag/cable clearance)
+        const cPilIn = [
+          [[1.145, 1.14, side*0.862], [1.245, 1.14, side*0.862]],
+          [[1.145, 1.48, side*0.822], [1.245, 1.48, side*0.822]],
+          [[1.145, 1.765, side*0.778], [1.245, 1.765, side*0.778]]
+        ];
+        pushThickShellGrid(opaque, cPilIn, 0.006, cHeadliner, cTrimInner, 0, 0, side > 0);
+        const dPilIn = [
+          [[2.23, 1.14, side*0.862], [2.36, 1.14, side*0.862]],
+          [[2.18, 1.48, side*0.825], [2.30, 1.48, side*0.825]],
+          [[2.13, 1.755, side*0.782], [2.24, 1.755, side*0.782]]
+        ];
+        pushThickShellGrid(opaque, dPilIn, 0.006, cHeadliner, cTrimInner, 0, 0, side > 0);
+      }
+
+      // Overhead SOS / Reading Console + Rearview Mirror + Exact T7 Windshield Sensor Hardware
+      pushRoundedBox(opaque, -0.91, 1.774, 0.0, 0.125, 0.022, 0.145, 0.012, cSatinBlack, 0, 0);
+      pushQuad(opaque, [-0.95, 1.751, -0.09], [-0.85, 1.751, -0.09], [-0.85, 1.751, -0.03], [-0.95, 1.751, -0.03], cAmbientLED, 4);
+      pushQuad(opaque, [-0.95, 1.751,  0.03], [-0.85, 1.751,  0.03], [-0.85, 1.751,  0.09], [-0.95, 1.751,  0.09], cAmbientLED, 4);
+      // Cast-metal mirror foot & stalk + frameless VW auto-dimming mirror
+      pushTube(opaque, [[-1.19, 1.705, 0.0], [-1.19, 1.51, 0.0]], 0.017, cSatinBlack, 10, 0);
+      pushRoundedBox(opaque, -1.18, 1.485, 0.0, 0.024, 0.042, 0.135, 0.015, cSatinBlack, 0, 0);
+      pushQuad(opaque, [-1.154, 1.452, -0.122], [-1.154, 1.452, 0.122], [-1.154, 1.518, 0.122], [-1.154, 1.518, -0.122], cChrome, 3);
+
+      // Fixed Black Ceramic Windshield Sensor Base Frame (with 4 female snap-slots & 2 front hook rails!)
+      for (const side of [-1, 1]) {
+        // Side rail bonded to windshield ceramic frit
+        pushOrientedBox(opaque, [-1.262, 1.678, side * 0.168], [0.68, -0.73, 0], [0, 0, 1], [0.73, 0.68, 0], 0.115, 0.009, 0.008, cGlossBlack, 0, 0.65);
+        // 2 female snap-tab catch slots per side
+        for (const [sx, sy] of [[-1.210, 1.732], [-1.308, 1.628]]) {
+          pushOrientedBox(opaque, [sx, sy, side * 0.168], [0.68, -0.73, 0], [0, 0, 1], [0.73, 0.68, 0], 0.014, 0.011, 0.009, cShutLine, 0, 0.12);
         }
+        // Forward 56-deg slide-hook catch pocket at nose of windshield bracket
+        pushOrientedBox(opaque, [-1.368, 1.565, side * 0.088], [0.68, -0.73, 0], [0, 0, 1], [0.73, 0.68, 0], 0.016, 0.013, 0.009, cGlossBlack, 0, 0.45);
       }
-      // Overhead SOS / Reading Lamp Console + Satin-Black Rearview Mirror + Exact T7 Sensor Hardware
-      pushRoundedBox(opaque, -0.92, 1.775, 0.0, 0.14, 0.022, 0.14, 0.012, cSatinBlack, 0, 0);
-      pushTube(opaque, [[-1.19, 1.71, 0.0], [-1.19, 1.51, 0.0]], 0.018, cSatinBlack, 8, 0);
-      pushRoundedBox(opaque, -1.18, 1.485, 0.0, 0.026, 0.042, 0.135, 0.016, cSatinBlack, 0, 0);
-      // Mirror glass face (facing backward +X into cabin)
-      pushQuad(opaque, [-1.152, 1.452, -0.12], [-1.152, 1.452, 0.12], [-1.152, 1.518, 0.12], [-1.152, 1.518, -0.12], cChrome, 3);
-      // Finned Cast-Aluminum VW Lane-Assist Module (center-left of mirror bracket)
-      pushBox(opaque, -1.29, 1.62, 0.005, -1.16, 1.70, 0.095, [0.64, 0.68, 0.73, 1.0], 3);
-      for (let f = 0; f < 5; f++) {
-        const fz = 0.015 + f * 0.017;
-        pushBox(opaque, -1.28, 1.612, fz - 0.003, -1.17, 1.622, fz + 0.003, cChrome, 3);
+      // Finned Cast-Aluminum VW Lane-Assist Camera Module (center-left of mirror stalk)
+      pushBox(opaque, -1.29, 1.622, 0.006, -1.16, 1.702, 0.096, [0.66, 0.70, 0.76, 1.0], 3);
+      for (let f = 0; f < 6; f++) {
+        const fz = 0.014 + f * 0.015;
+        pushBox(opaque, -1.282, 1.612, fz - 0.0025, -1.168, 1.623, fz + 0.0025, cChrome, 3);
       }
-      // Factory 3-Pin Rain Sensor Socket + Plugged-in Fitcamx Y-Cable on RIGHT (Passenger Z < 0)
-      pushBox(opaque, -1.255, 1.655, -0.092, -1.195, 1.705, -0.032, [0.95, 0.48, 0.10, 1.0], 0);
-      pushTube(opaque, [[-1.22, 1.67, -0.06], [-1.20, 1.63, -0.09], [-1.25, 1.59, -0.06]], 0.007, cSatinBlack, 6, 0);
+      // Factory 3-Pin Rain/Light Sensor Socket + Latched Fitcamx Y-Cable + Foam Sleeve (RIGHT / Passenger Z < 0)
+      pushBox(opaque, -1.258, 1.656, -0.095, -1.196, 1.706, -0.032, [0.95, 0.48, 0.10, 1.0], 0);
+      pushBox(opaque, -1.228, 1.652, -0.105, -1.202, 1.676, -0.088, [0.85, 0.18, 0.20, 1.0], 0); // Red locking tab
+      pushTube(opaque, [[-1.22, 1.67, -0.064], [-1.19, 1.64, -0.105], [-1.23, 1.60, -0.075], [-1.27, 1.57, -0.065]], 0.0075, cSatinBlack, 8, 0);
 
       // 2. REALISTIC 18" TWO-TONE "DUNDROD" ALLOY WHEELS, TIRES, BRAKE ROTORS & CALIPERS
       for (const wx of [-1.562, 1.562]) {
@@ -1554,8 +1828,6 @@
           const zOut = side * 0.935, zIn = side * 0.705;
           const rTire = 0.348, rRim = 0.232, rDisc = 0.168;
           const segs = 28;
-
-          // Toroidal rounded tire profile (5 cross-section rings from inner bead -> tread -> outer rim bead)
           const tireProf = [
             [rRim, zIn],
             [rTire - 0.018, zIn + side * 0.02],
@@ -1571,22 +1843,19 @@
           }
           pushSmoothGrid(opaque, tireGrid, cTire, 0, side > 0);
 
-          // Recessed dark inner wheel barrel + Ventilated Steel Brake Rotor + Blue/Silver Caliper
           for (let i = 0; i < segs; i++) {
             const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
             const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-            pushTri(opaque, [wx, rTire, zOut - side*0.055], [wx + c0*rRim, rTire + s0*rRim, zOut - side*0.055], [wx + c1*rRim, rTire + s1*rRim, zOut - side*0.055], cGlossBlack, 0, [0, 0, side]);
+            pushTri(opaque, [wx, rTire, zOut - side*0.055], [wx + c0*rRim, rTire + s0*rRim, zOut - side*0.055], [wx + c1*rRim, rTire + s1*rRim, zOut - side*0.055], cGlossBlack, 0, [0, 0, side], 0.30);
             pushQuad(opaque,
               [wx + c0*0.075, rTire + s0*0.075, zOut - side*0.038],
               [wx + c1*0.075, rTire + s1*0.075, zOut - side*0.038],
               [wx + c1*rDisc, rTire + s1*rDisc, zOut - side*0.038],
-              [wx + c0*rDisc, rTire + s0*rDisc, zOut - side*0.038], cBrakeDisc, 3);
+              [wx + c0*rDisc, rTire + s0*rDisc, zOut - side*0.038], cBrakeDisc, 3, 0.85);
           }
-          // Brake Caliper at 10 o'clock / 2 o'clock
           const calX = wx < 0 ? wx + 0.11 : wx - 0.11;
           pushRoundedBox(opaque, calX, rTire + 0.07, zOut - side*0.028, 0.042, 0.068, 0.018, 0.012, cCaliper, 1, 0);
 
-          // Machined Outer Rim Lip + 5 Split-Y Dundrod Two-Tone Alloy Spokes + Center VW Cap
           for (let i = 0; i < segs; i++) {
             const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
             pushQuad(opaque,
@@ -1614,7 +1883,7 @@
         }
       }
 
-      // 3. SMOOTH CURVED VW MULTIVAN T7 BODYWORK WITH REAL WHEEL ARCH CUTOUTS & FLARED FENDERS
+      // 3. MULTI-PANEL STAMPED VW MULTIVAN T7 BODYWORK (Beveled Shut-Lines + Split-Normal Bulli Crease)
       const archCutY = x => {
         let yMin = 0.255;
         for (const wx of [-1.562, 1.562]) {
@@ -1627,46 +1896,96 @@
         return yMin;
       };
 
-      for (const side of [-1, 1]) {
-        // Smoothly lofted side flank (44 X-stations x 6 Y-stations) with authentic Bulli tumblehome!
-        const nx = 44;
-        const sideGrid = [];
-        for (let ix = 0; ix <= nx; ix++) {
-          const x = -2.38 + (ix / nx) * 4.78; // -2.38 -> +2.40
-          const yb = archCutY(x);
-          // Taper nose & tail inward smoothly at bumper corners
-          const endTaper = x < -2.05 ? Math.pow((-2.05 - x) / 0.35, 2) * 0.08
-                         : (x > 2.15 ? Math.pow((x - 2.15) / 0.28, 2) * 0.05 : 0.0);
-          // Subtle muscular blister flare around front & rear wheel arches
-          let flare = 0;
-          for (const wx of [-1.562, 1.562]) {
-            const d = Math.abs(x - wx);
-            if (d < 0.48) flare = Math.max(flare, Math.cos((d / 0.48) * Math.PI * 0.5) * 0.018);
-          }
-          // Hood-to-beltline upper contour ahead of windshield base (X < -1.73)
-          const yTop = x < -1.73
-            ? 0.96 + ((x - (-2.38)) / 0.65) * 0.20
-            : 1.165;
-          const yMid1 = yb + (yTop - yb) * 0.28;
-          const yMid2 = yb + (yTop - yb) * 0.62;
-          const yCrease = Math.min(yTop - 0.03, 0.925 + (x + 2.4) * 0.005);
-
-          sideGrid.push([
-            [x, yb,      side * (0.918 - endTaper + flare * 0.8)],
-            [x, yMid1,   side * (0.958 - endTaper + flare)],
-            [x, yMid2,   side * (0.964 - endTaper + flare * 0.7)],
-            [x, yCrease, side * (0.954 - endTaper + flare * 0.3)],
-            [x, yTop,    side * (0.932 - endTaper)]
-          ]);
-        }
-        pushSmoothGrid(opaque, sideGrid, cPaint, 1, side < 0);
-
-        // Dark Lower Rocker Sill Cladding (between front & rear wheel arches)
-        pushQuad(opaque, [-1.14, 0.235, side*0.905], [1.14, 0.235, side*0.905], [1.14, 0.275, side*0.922], [-1.14, 0.275, side*0.922], cSatinBlack, 0);
-
-        // Sculpted 3D Wheel-Arch Lips & Dark Inner Wheel-House Liners
+      const evalFlankStation = (x, side, insetZ = 0) => {
+        const yb = archCutY(x);
+        const endTaper = x < -2.05 ? Math.pow((-2.05 - x) / 0.35, 2) * 0.082
+                       : (x > 2.15 ? Math.pow((x - 2.15) / 0.28, 2) * 0.052 : 0.0);
+        let flare = 0;
         for (const wx of [-1.562, 1.562]) {
-          const aSegs = 22;
+          const d = Math.abs(x - wx);
+          if (d < 0.49) flare = Math.max(flare, Math.cos((d / 0.49) * Math.PI * 0.5) * 0.020);
+        }
+        const yTop = x < -1.73 ? 0.962 + ((x + 2.38) / 0.65) * 0.203 : 1.165;
+        const yCrease = Math.min(yTop - 0.026, 0.922 + (x + 2.4) * 0.0052);
+        const yUndercut = Math.max(yb + 0.02, Math.min(yCrease - 0.16, 0.415));
+        const yMidLow = yb + (yUndercut - yb) * 0.55;
+        const yBelly  = yUndercut + (yCrease - yUndercut) * 0.54;
+        const yShelf  = yCrease + (yTop - yCrease) * 0.32;
+
+        return {
+          lower: [
+            [x, yb,        side * (0.918 - endTaper + flare * 0.85 - insetZ)],
+            [x, yMidLow,   side * (0.934 - endTaper + flare * 0.90 - insetZ)],
+            [x, yUndercut, side * (0.946 - endTaper + flare * 0.95 - insetZ)],
+            [x, yBelly,    side * (0.966 - endTaper + flare * 0.72 - insetZ)],
+            [x, yCrease,   side * (0.961 - endTaper + flare * 0.30 - insetZ)]
+          ],
+          upper: [
+            [x, yCrease,   side * (0.961 - endTaper + flare * 0.30 - insetZ)],
+            [x, yShelf,    side * (0.947 - endTaper + flare * 0.12 - insetZ)],
+            [x, yTop,      side * (0.932 - endTaper - insetZ)]
+          ]
+        };
+      };
+
+      // Build individual stamped side panels with 3D inward-rolled beveled shut-lines & split-normal shoulder crease
+      const sidePanels = [
+        { x0: -2.380, x1: -1.096, nx: 15, bevStart: false, bevEnd: true  }, // 1. Front Fender
+        { x0: -1.085, x1: -0.117, nx: 12, bevStart: true,  bevEnd: true  }, // 2. Front Door
+        { x0: -0.106, x1:  1.174, nx: 15, bevStart: true,  bevEnd: true  }, // 3. Sliding Door
+        { x0:  1.185, x1:  2.400, nx: 15, bevStart: true,  bevEnd: false }  // 4. Rear Quarter Panel
+      ];
+
+      for (const side of [-1, 1]) {
+        for (const pnl of sidePanels) {
+          const xs = [];
+          const aoCols = [];
+          if (pnl.bevStart) { xs.push({ x: pnl.x0, ins: 0.0065, ao: 0.22 }); xs.push({ x: pnl.x0 + 0.005, ins: 0.001, ao: 0.90 }); }
+          for (let i = 0; i <= pnl.nx; i++) {
+            const t = i / pnl.nx;
+            const x = (pnl.bevStart ? pnl.x0 + 0.014 : pnl.x0) + t * ((pnl.bevEnd ? pnl.x1 - 0.014 : pnl.x1) - (pnl.bevStart ? pnl.x0 + 0.014 : pnl.x0));
+            xs.push({ x, ins: 0.0, ao: 1.0 });
+          }
+          if (pnl.bevEnd) { xs.push({ x: pnl.x1 - 0.005, ins: 0.001, ao: 0.90 }); xs.push({ x: pnl.x1, ins: 0.0065, ao: 0.22 }); }
+
+          const lowGrid = [], upGrid = [], lowAO = [], upAO = [];
+          for (const st of xs) {
+            const prof = evalFlankStation(st.x, side, st.ins);
+            lowGrid.push(prof.lower);
+            upGrid.push(prof.upper);
+            lowAO.push(prof.lower.map((_, idx) => idx === 0 ? st.ao * 0.88 : st.ao));
+            upAO.push(prof.upper.map((_, idx) => idx === 0 ? st.ao * 0.96 : st.ao));
+          }
+          // Split-normal rendering: lower convex body & upper tumblehome shoulder shelf meet at a razor-sharp Bulli crease!
+          pushSmoothGrid(opaque, lowGrid, cPaint, 1, side < 0, lowAO);
+          pushSmoothGrid(opaque, upGrid,  cPaint, 1, side < 0, upAO);
+        }
+
+        // Deep Body-in-White Recessed Backing Strips Behind All 3 Vertical Door Shut-Lines
+        for (const gx of [-1.0905, -0.1115, 1.1795]) {
+          const yb = archCutY(gx);
+          pushQuad(opaque, [gx - 0.009, yb, side * 0.935], [gx + 0.009, yb, side * 0.935], [gx + 0.009, 1.163, side * 0.922], [gx - 0.009, 1.163, side * 0.922], cShutLine, 0, 0.12);
+        }
+
+        // Diagonal Bumper-to-Fender Split Seams (Front & Rear) + Fuel / eHybrid Port Flap Seam
+        pushTube(opaque, [[-2.04, 0.56, side*0.934], [-2.22, 0.72, side*0.920], [-2.37, 0.845, side*0.892]], 0.0024, cShutLine, 5, 0, 0.18);
+        pushTube(opaque, [[ 1.96, 0.56, side*0.946], [ 2.22, 0.74, side*0.934], [ 2.42, 0.955, side*0.898]], 0.0024, cShutLine, 5, 0, 0.18);
+        if (side > 0) {
+          // Driver-side fuel filler flap beveled outline behind B-pillar/sliding door area
+          const fx0 = 1.24, fx1 = 1.41, fy0 = 0.79, fy1 = 0.91, fz = side * 0.960;
+          pushTube(opaque, [[fx0,fy0,fz],[fx1,fy0,fz],[fx1,fy1,fz],[fx0,fy1,fz],[fx0,fy0,fz]], 0.0020, cShutLine, 5, 0, 0.22);
+        } else {
+          // Passenger front fender eHybrid / service flap outline ahead of front door
+          const fx0 = -1.30, fx1 = -1.14, fy0 = 0.77, fy1 = 0.89, fz = side * 0.962;
+          pushTube(opaque, [[fx0,fy0,fz],[fx1,fy0,fz],[fx1,fy1,fz],[fx0,fy1,fz],[fx0,fy0,fz]], 0.0020, cShutLine, 5, 0, 0.22);
+        }
+
+        // Sculpted Lower Rocker Sill Cladding + Recessed Pinch Seam
+        pushQuadAO(opaque, [-1.14, 0.235, side*0.902], [1.14, 0.235, side*0.902], [1.14, 0.282, side*0.924], [-1.14, 0.282, side*0.924], cSatinBlack, 0, 0.55, 0.55, 0.90, 0.90);
+
+        // Sculpted 3D Wheel-Arch Lips & Deep Dark Inner Fender Liners
+        for (const wx of [-1.562, 1.562]) {
+          const aSegs = 24;
           for (let i = 0; i < aSegs; i++) {
             const a0 = -0.15 + (i / aSegs) * (Math.PI + 0.30);
             const a1 = -0.15 + ((i + 1) / aSegs) * (Math.PI + 0.30);
@@ -1674,167 +1993,274 @@
             const x1 = wx + Math.cos(a1)*0.405, y1 = Math.max(0.24, 0.348 + Math.sin(a1)*0.405);
             const x0i = wx + Math.cos(a0)*0.378, y0i = Math.max(0.24, 0.348 + Math.sin(a0)*0.378);
             const x1i = wx + Math.cos(a1)*0.378, y1i = Math.max(0.24, 0.348 + Math.sin(a1)*0.378);
-            // Flared wheel-arch return lip
-            pushQuad(opaque, [x0, y0, side*0.945], [x1, y1, side*0.945], [x1i, y1i, side*0.925], [x0i, y0i, side*0.925], cPaint, 1);
-            // Deep dark inner fender wheelhouse drum
-            pushQuad(opaque, [x0i, y0i, side*0.925], [x1i, y1i, side*0.925], [x1i, y1i, side*0.68], [x0i, y0i, side*0.68], cGlossBlack, 0);
+            pushQuadAO(opaque, [x0, y0, side*0.948], [x1, y1, side*0.948], [x1i, y1i, side*0.922], [x0i, y0i, side*0.922], cPaint, 1, 0.98, 0.98, 0.45, 0.45);
+            pushQuad(opaque, [x0i, y0i, side*0.922], [x1i, y1i, side*0.922], [x1i, y1i, side*0.68], [x0i, y0i, side*0.68], cGlossBlack, 0, 0.22);
           }
         }
 
-        // Signature Full-Length Chrome VW T7 Bulli Beltline Strip + Door Seams + Handles + Mirrors
-        pushQuad(opaque, [-2.36, 0.915, side*0.959], [2.39, 0.940, side*0.958], [2.39, 0.960, side*0.956], [-2.36, 0.935, side*0.958], cChrome, 3);
-        // Concealed sliding door track
-        pushQuad(opaque, [0.02, 1.135, side*0.936], [2.12, 1.142, side*0.936], [2.12, 1.156, side*0.935], [0.02, 1.149, side*0.935], cGlossBlack, 0);
-        // Subtle vertical door shut-lines (front door X=-1.09, B-pillar X=-0.11, sliding door rear X=1.18)
-        for (const sx of [-1.09, -0.11, 1.18]) {
-          if (Math.abs(sx - (-1.562)) > 0.42 && Math.abs(sx - 1.562) > 0.42) {
-            pushQuad(opaque, [sx, 0.28, side*0.963], [sx+0.008, 0.28, side*0.963], [sx+0.008, 1.16, side*0.936], [sx, 1.16, side*0.936], cSatinBlack, 0);
-          }
-        }
-        // Pull-style sculpted body-color door handles
-        pushRoundedBox(opaque, -0.30, 0.965, side*0.968, 0.095, 0.020, 0.018, 0.009, cPaint, 1, 0);
-        pushRoundedBox(opaque,  0.14, 0.968, side*0.968, 0.095, 0.020, 0.018, 0.009, cPaint, 1, 0);
+        // Signature Full-Length Chrome Bulli Beltline Strip + Recessed Sliding-Door Track + Handle Scallops
+        pushQuad(opaque, [-2.36, 0.922, side*0.963], [2.39, 0.947, side*0.960], [2.39, 0.964, side*0.958], [-2.36, 0.939, side*0.961], cChrome, 3);
+        pushQuadAO(opaque, [1.18, 1.132, side*0.935], [2.15, 1.140, side*0.935], [2.15, 1.158, side*0.933], [1.18, 1.150, side*0.933], cGlossBlack, 0, 0.25, 0.25, 0.45, 0.45);
 
-        // Aerodynamic Door-Mounted Wing Mirror + LED Turn Strip + Reflective Mirror Glass
-        pushTube(opaque, [[-1.08, 1.07, side*0.93], [-1.11, 1.13, side*1.02]], 0.020, cGlossBlack, 8, 1);
-        pushRoundedBox(opaque, -1.13, 1.16, side*1.08, 0.075, 0.058, 0.092, 0.028, cPaint, 1, 0);
-        pushBox(opaque, -1.206, 1.152, side*1.02, -1.195, 1.166, side*1.16, cHeadlight, 4); // Mirror LED blinker
-        pushQuad(opaque, [-1.053, 1.115, side*1.01], [-1.053, 1.115, side*1.15], [-1.053, 1.205, side*1.15], [-1.053, 1.205, side*1.01], cChrome, 3);
+        // Recessed Door Handle Finger Pockets (ao=0.35) + Sculpted Body-Color Pull Handles
+        for (const hx of [-0.30, 0.14]) {
+          pushRoundedBox(opaque, hx, 0.966, side*0.955, 0.068, 0.022, 0.008, 0.006, cPaint, 1, 0, 0.34);
+          pushRoundedBox(opaque, hx, 0.966, side*0.971, 0.096, 0.018, 0.015, 0.008, cPaint, 1, 0, 1.0);
+        }
+
+        // Aerodynamic Door-Mounted Wing Mirror + LED Turn Strip + Dark Bezel & Reflective Glass
+        pushTube(opaque, [[-1.06, 1.065, side*0.932], [-1.11, 1.135, side*1.030]], 0.018, cGlossBlack, 8, 1);
+        pushRoundedBox(opaque, -1.128, 1.162, side*1.088, 0.068, 0.048, 0.086, 0.026, cPaint, 1, -0.16);
+        pushRoundedBox(opaque, -1.072, 1.158, side*1.088, 0.018, 0.044, 0.080, 0.010, cGlossBlack, 0, 0);
+        pushBox(opaque, -1.196, 1.152, side*1.025, -1.184, 1.164, side*1.160, cHeadlight, 4);
+        pushQuad(opaque, [-1.052, 1.122, side*1.02], [-1.052, 1.122, side*1.15], [-1.052, 1.196, side*1.15], [-1.052, 1.196, side*1.02], cChrome, 3);
       }
 
-      // Smooth Curved Short T7 Front Bumper, Diamond Fascia, IQ.Light Visor & Hood
-      const nzFront = 18;
-      const noseGrid = [], hoodGrid = [];
+      // Separate Sculpted Front Bumper Fascia + Clamshell Short Hood (Seamless Wrap to Front Fender!)
+      const nzFront = 20;
+      const noseGrid = [], hoodGrid = [], hoodAO = [];
       for (let iz = 0; iz <= nzFront; iz++) {
-        const u = (iz / nzFront) * 2 - 1; // -1 .. +1
-        const z = u * 0.90;
-        const sweep = 0.13 * u * u; // Smooth rounded front planform!
+        const u = (iz / nzFront) * 2 - 1;
+        const z = u * 0.885;
+        const sweep = 0.115 * u * u;
         const crown = 0.028 * (1 - u * u);
+        const aeroRidge = 0.006 * Math.exp(-Math.pow((Math.abs(u) - 0.56) * 7.5, 2));
+        const edgeBevel = Math.abs(u) > 0.92 ? 0.005 : 0.0;
+        const edgeAO    = Math.abs(u) > 0.92 ? 0.32 : 1.0;
+
         noseGrid.push([
-          [-2.43 + sweep, 0.24, z * 0.95],
-          [-2.485 + sweep, 0.36, z * 0.98],
-          [-2.495 + sweep, 0.56, z * 0.99],
-          [-2.475 + sweep, 0.84, z * 0.99],
-          [-2.415 + sweep*0.85, 0.965 + crown*0.4, z * 0.98]
+          [-2.43 + sweep*0.45, 0.245, z * 0.95],
+          [-2.485 + sweep*0.92, 0.36, z * 0.985],
+          [-2.495 + sweep*0.98, 0.56, z * 1.00],
+          [-2.475 + sweep*0.85, 0.84, z * 0.99],
+          [-2.410 + sweep*0.30, 0.962 + crown*0.4, z * 0.965]
         ]);
         hoodGrid.push([
-          [-2.415 + sweep*0.85, 0.965 + crown*0.4, z * 0.98],
-          [-2.18 + sweep*0.55,  1.055 + crown,     z * 1.00],
-          [-1.95 + sweep*0.28,  1.120 + crown,     z * 1.02],
-          [-1.73,               1.168 + crown*0.6, z * 1.035]
+          [-2.408 + sweep*0.30, 0.966 + crown*0.4 - edgeBevel, z * 0.965],
+          [-2.18 + sweep*0.24,  1.056 + crown + aeroRidge - edgeBevel, z * 0.995],
+          [-1.95 + sweep*0.14,  1.122 + crown + aeroRidge - edgeBevel, z * 1.020],
+          [-1.732,              1.168 + crown*0.6 - edgeBevel, z * 1.045]
         ]);
+        hoodAO.push([0.45 * edgeAO, edgeAO, edgeAO, 0.65 * edgeAO]);
       }
       pushSmoothGrid(opaque, noseGrid, cPaint, 1, false);
-      pushSmoothGrid(opaque, hoodGrid, cPaint, 1, false);
+      pushSmoothGrid(opaque, hoodGrid, cPaint, 1, false, hoodAO);
+      for (const side of [-1, 1]) {
+        pushTube(opaque, [[-2.382, 0.962, side*0.854], [-2.06, 1.09, side*0.888], [-1.732, 1.166, side*0.924]], 0.0028, cShutLine, 5, 0, 0.16);
+      }
 
-      // Front Lower Splitter, Radar Sensor & Authentic T7 Painted Diamond Intake Slots
-      pushBox(opaque, -2.49, 0.24, -0.78, -2.44, 0.33, 0.78, cGlossBlack, 1);
+      // Front Lower Splitter, Radar Sensor & Painted Diamond Intake Slots
+      pushBox(opaque, -2.49, 0.24, -0.78, -2.44, 0.33, 0.78, cGlossBlack, 1, 0.65);
       for (let row = 0; row < 3; row++) {
         const py = 0.42 + row * 0.075;
         for (let colIdx = -5; colIdx <= 5; colIdx++) {
           const pz = colIdx * 0.115 + (row % 2 ? 0.055 : 0);
           if (Math.abs(pz) < 0.68) {
-            const px = -2.497 + 0.13 * Math.pow(pz / 0.90, 2);
-            pushQuad(opaque, [px, py, pz-0.036], [px, py-0.024, pz], [px, py, pz+0.036], [px, py+0.024, pz], cGlossBlack, 0);
+            const px = -2.497 + 0.115 * Math.pow(pz / 0.885, 2);
+            pushQuad(opaque, [px, py, pz-0.036], [px, py-0.024, pz], [px, py, pz+0.036], [px, py+0.024, pz], cGlossBlack, 0, 0.22);
           }
         }
       }
-      // Front EU License Plate
       pushBox(opaque, -2.502, 0.33, -0.26, -2.488, 0.44, 0.26, [0.96, 0.97, 0.99, 1.0], 0);
       pushBox(opaque, -2.504, 0.33,  0.21, -2.489, 0.44, 0.26, [0.08, 0.28, 0.72, 1.0], 0);
 
       // IQ.LIGHT Matrix LED Headlamps + Full-Width Illuminated LED Crossbar + 3D Chrome VW Badge
       for (let iz = 0; iz < nzFront; iz++) {
         const u0 = (iz / nzFront) * 2 - 1, u1 = ((iz + 1) / nzFront) * 2 - 1;
-        const z0 = u0 * 0.88, z1 = u1 * 0.88;
-        const x0 = -2.478 + 0.125*u0*u0, x1 = -2.478 + 0.125*u1*u1;
-        pushQuad(opaque, [x0, 0.845, z0], [x1, 0.845, z1], [x1+0.045, 0.960, z1], [x0+0.045, 0.960, z0], cGlossBlack, 1);
-        // Full-width glowing white LED lightbar (outside central VW roundel)
+        const z0 = u0 * 0.865, z1 = u1 * 0.865;
+        const x0 = -2.476 + 0.096*u0*u0, x1 = -2.476 + 0.096*u1*u1;
+        pushQuad(opaque, [x0, 0.842, z0], [x1, 0.842, z1], [x1+0.058, 0.962, z1], [x0+0.058, 0.962, z0], cGlossBlack, 1);
         if (Math.abs((z0 + z1) * 0.5) > 0.085 && Math.abs((z0 + z1) * 0.5) < 0.54) {
-          pushQuad(opaque, [x0-0.004, 0.896, z0], [x1-0.004, 0.896, z1], [x1+0.008, 0.916, z1], [x0+0.008, 0.916, z0], cHeadlight, 4);
+          pushQuad(opaque, [x0-0.004, 0.896, z0], [x1-0.004, 0.896, z1], [x1+0.010, 0.916, z1], [x0+0.010, 0.916, z0], cHeadlight, 4);
         }
       }
-      // Left & Right Dual Matrix LED Projectors
       for (const side of [-1, 1]) {
-        for (const pz of [0.60, 0.75]) {
-          const u = pz / 0.88;
-          const px = -2.475 + 0.125 * u * u;
-          pushRoundedBox(opaque, px + 0.015, 0.905, side * pz, 0.018, 0.032, 0.052, 0.010, cHeadlight, 4, 0);
+        for (const pz of [0.59, 0.73]) {
+          const u = pz / 0.865;
+          const px = -2.474 + 0.096 * u * u;
+          pushRoundedBox(opaque, px + 0.016, 0.905, side * pz, 0.018, 0.032, 0.050, 0.010, cHeadlight, 4, 0);
         }
       }
-      // 3D Front Chrome VW Emblem Ring
       const vwFrontRing = [];
       for (let i = 0; i <= 20; i++) {
         const a = (i / 20) * Math.PI * 2;
         vwFrontRing.push([-2.465, 0.905 + Math.sin(a)*0.068, Math.cos(a)*0.068]);
       }
       pushTube(opaque, vwFrontRing, 0.009, cChrome, 8, 3);
-      // Front Windshield Cowl + Twin Aero Wiper Blades
-      pushBox(opaque, -1.75, 1.155, -0.88, -1.67, 1.18, 0.88, cSatinBlack, 0);
+      pushBox(opaque, -1.75, 1.152, -0.88, -1.67, 1.18, 0.88, cSatinBlack, 0, 0.50);
       pushTube(opaque, [[-1.70, 1.185, 0.55], [-1.67, 1.205, -0.05]], 0.008, cGlossBlack, 6, 0);
       pushTube(opaque, [[-1.70, 1.185, -0.08], [-1.67, 1.205, -0.68]], 0.008, cGlossBlack, 6, 0);
 
-      // Fixed Sculpted Lower Rear Bumper + Reflectors
+      // Lower Rear Bumper + Diffuser Trim + Reflectors
       for (let iz = 0; iz < 16; iz++) {
         const u0 = (iz / 16) * 2 - 1, u1 = ((iz + 1) / 16) * 2 - 1;
         const z0 = u0 * 0.91, z1 = u1 * 0.91;
         const x0 = 2.465 - 0.055*u0*u0, x1 = 2.465 - 0.055*u1*u1;
-        pushQuad(opaque, [x0-0.02, 0.25, z0], [x0, 0.48, z0], [x1, 0.48, z1], [x1-0.02, 0.25, z1], cSatinBlack, 0);
+        pushQuad(opaque, [x0-0.02, 0.25, z0], [x0, 0.48, z0], [x1, 0.48, z1], [x1-0.02, 0.25, z1], cPaint, 1, 0.92);
+        pushQuad(opaque, [x0-0.022, 0.245, z0], [x0-0.008, 0.335, z0], [x1-0.008, 0.335, z1], [x1-0.022, 0.245, z1], cSatinBlack, 0, 0.70);
       }
-      pushBox(opaque, 2.455, 0.31, -0.82, 2.472, 0.34, -0.52, cTaillight, 4);
-      pushBox(opaque, 2.455, 0.31,  0.52, 2.472, 0.34,  0.82, cTaillight, 4);
+      pushBox(opaque, 2.458, 0.30, -0.82, 2.474, 0.328, -0.52, cTaillight, 4);
+      pushBox(opaque, 2.458, 0.30,  0.52, 2.474, 0.328,  0.82, cTaillight, 4);
 
-      // 4. UPPER GREENHOUSE PILLARS, CROWNED ROOF, PANORAMIC GLASS & HINGED TAILGATE
-      const upperArr = xray ? trans : opaque;
+      // =======================================================================
+      // 4. VOLUMETRIC 3D PILLARS, DOOR PINCH-WELDS & AUTHENTIC 2-PART PANORAMIC
+      //    GLASS ROOF (VW MULTIVAN T7 ZV8) + MOLDED CANTRAIL HEADLINER
+      // =======================================================================
+      const upperArr = xray ? transGlass : opaque;
       const zBelt = 0.932, zRoof = 0.785;
+      const zPano = 0.515;
+
+      const roofCrownY = (x, z) => {
+        const uX = Math.max(0, Math.min(1, (x + 1.13) / 3.38));
+        const baseY = 1.848 + uX * 0.040 + Math.sin(uX * Math.PI) * 0.014;
+        const uZ = Math.min(1.0, Math.abs(z) / zRoof);
+        // Smoothly curves down at outer cantrail (|z| -> zRoof) to seal flush with side windows & pillars!
+        const edgeRoll = uZ > 0.84 ? Math.pow((uZ - 0.84) / 0.16, 2) * 0.036 : 0.0;
+        return baseY + 0.028 * (1 - uZ * uZ) - edgeRoll;
+      };
 
       for (const side of [-1, 1]) {
         const zB = side * zBelt, zR = side * zRoof;
-        // Gloss-Black Slim Front Split A-Pillar (ahead of T7 triangular quarter window)
-        pushQuad(upperArr, [-1.73,1.168,zB],[-1.64,1.168,zB],[-1.07,1.805,zR],[-1.14,1.802,zR], cGlossBlack, 1);
-        // Body-Color Rear Split A-Pillar (between quarter window & front door)
-        pushQuad(upperArr, [-1.18,1.165,zB],[-1.08,1.165,zB],[-0.98,1.815,zR],[-1.06,1.810,zR], cPillarXray, 1);
-        // Gloss-Black Flush B-Pillar & C-Pillar + Body-Color D-Pillar
-        pushQuad(upperArr, [-0.16,1.165,zB],[-0.05,1.165,zB],[-0.05,1.835,zR],[-0.16,1.830,zR], cGlossBlack, 1);
-        pushQuad(upperArr, [ 1.14,1.165,zB],[ 1.25,1.165,zB],[ 1.25,1.845,zR],[ 1.14,1.843,zR], cGlossBlack, 1);
-        pushQuad(upperArr, [ 2.14,1.845,zR],[ 2.29,1.835,zR],[ 2.41,1.165,zB],[ 2.24,1.165,zB], cPillarXray, 1);
-        // Sculpted Roof Cantrail Arch Beam
-        pushQuad(upperArr, [-1.13,1.805,zR],[2.25,1.845,zR],[2.25,1.882,zR*0.94],[-1.13,1.840,zR*0.94], cRoofXray, 1);
+        const dVec = [0.0, -0.012, -side * 0.030];
 
-        // Side Windows (Triangular Split A-Pillar Quarter Glass + Front Door + Sliding Door + Rear Quarter)
-        pushTri(trans, [-1.64,1.172,zB], [-1.18,1.170,zB], [-1.065,1.795,zR], cGlass, 2);
-        pushQuad(trans, [-1.08,1.170,zB],[-0.16,1.170,zB],[-0.16,1.822,zR],[-0.98,1.810,zR], cGlass, 2);
-        pushQuad(trans, [-0.05,1.170,zB],[ 1.14,1.170,zB],[ 1.14,1.838,zR],[-0.05,1.830,zR], cGlass, 2);
-        pushQuad(trans, [ 1.25,1.170,zB],[ 2.24,1.170,zB],[ 2.14,1.838,zR],[ 1.25,1.838,zR], cGlass, 2);
-      }
+        pushVolumetricPillar(upperArr, opaque, [-1.73,1.168,zB], [-1.64,1.168,zB], [-1.07,1.812,zR], [-1.14,1.808,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [-1.18,1.165,zB], [-1.08,1.165,zB], [-0.98,1.818,zR], [-1.06,1.814,zR], dVec, cPillarXray,  cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [-0.16,1.165,zB], [-0.05,1.165,zB], [-0.05,1.838,zR], [-0.16,1.834,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [ 1.14,1.165,zB], [ 1.25,1.165,zB], [ 1.25,1.848,zR], [ 1.14,1.846,zR], dVec, cBlackPillar, cSatinBlack, cBodySteel, 1);
+        pushVolumetricPillar(upperArr, opaque, [ 2.24,1.165,zB], [ 2.41,1.165,zB], [ 2.29,1.842,zR], [ 2.14,1.852,zR], dVec, cPillarXray,  cSatinBlack, cBodySteel, 1);
 
-      // Smoothly Crowned Roof Sheet Metal + Panoramic Tinted Glass Roof + Shark-Fin GPS Antenna
-      const roofGrid = [];
-      for (let ix = 0; ix <= 14; ix++) {
-        const x = -1.13 + (ix / 14) * 3.38; // -1.13 -> +2.25
-        const yBase = 1.840 + (ix / 14) * 0.042 + Math.sin((ix / 14) * Math.PI) * 0.012;
-        const row = [];
-        for (let iz = 0; iz <= 10; iz++) {
-          const u = (iz / 10) * 2 - 1;
-          const z = u * (zRoof * 0.94);
-          const arch = 0.028 * (1 - u * u);
-          row.push([x, yBase + arch, z]);
+        // Outer Cantrail Arch Skirt (seals roof edge down to top of windows at zR!)
+        pushVolumetricPillar(upperArr, opaque, [-1.13,1.808,zR], [2.25,1.848,zR], [2.25, roofCrownY(2.25, zR)+0.012, zR], [-1.13, roofCrownY(-1.13, zR)+0.012, zR], [0, -0.032, -side*0.032], cRoofXray, cSatinBlack, cBodySteel, 1);
+        pushBox(upperArr, -1.08, 1.848, side*0.725, 2.20, 1.882, side*0.742, cBlackPillar, 0, 0.55);
+
+        // Continuous Stamped Steel Door-Aperture Pinch-Weld Flange
+        const pwPts = smoothCurve([
+          [-1.01, 1.752, side*0.802],
+          [-0.45, 1.766, side*0.802],
+          [ 0.35, 1.776, side*0.802],
+          [ 1.15, 1.782, side*0.802]
+        ], 4);
+        for (let i = 0; i < pwPts.length - 1; i++) {
+          const p0 = pwPts[i], p1 = pwPts[i+1];
+          pushQuadAO(opaque, [p0[0], p0[1]+0.022, p0[2]], [p1[0], p1[1]+0.022, p1[2]], [p1[0], p1[1]-0.008, p1[2]], [p0[0], p0[1]-0.008, p0[2]], cBodySteel, 3, 0.55, 0.55, 0.92, 0.92);
         }
-        roofGrid.push(row);
-      }
-      pushSmoothGrid(upperArr, roofGrid, cRoofXray, 1, true);
-      // Tinted Panoramic Roof Center Panel (gives authentic Multivan Energy look!)
-      if (!xray) {
-        pushQuad(trans, [-0.65, 1.882, -0.46], [1.65, 1.912, -0.46], [1.65, 1.912, 0.46], [-0.65, 1.882, 0.46], cPanoGlass, 2);
-      }
-      // Shark-fin GPS antenna at rear roof
-      pushTri(upperArr, [1.92, 1.895, 0.0], [2.08, 1.895, -0.022], [2.06, 1.955, 0.0], cGlossBlack, 1);
-      pushTri(upperArr, [1.92, 1.895, 0.0], [2.06, 1.955, 0.0], [2.08, 1.895,  0.022], cGlossBlack, 1);
 
-      // Smoothly Cambered Front Windshield Glass (56-deg Bulli T7 Rake) + Ceramic Frit Matrix
+        // Laminated Side Windows
+        pushTri(transGlass, [-1.64,1.172,zB], [-1.18,1.170,zB], [-1.065,1.802,zR], cGlass, 2);
+        pushQuad(transGlass, [-1.08,1.170,zB],[-0.16,1.170,zB],[-0.16,1.830,zR],[-0.98,1.815,zR], cGlass, 2);
+        pushQuad(transGlass, [-0.05,1.170,zB],[ 1.14,1.170,zB],[ 1.14,1.844,zR],[-0.05,1.835,zR], cGlass, 2);
+        pushQuad(transGlass, [ 1.25,1.170,zB],[ 2.24,1.170,zB],[ 2.14,1.848,zR],[ 1.25,1.844,zR], cGlass, 2);
+      }
+
+      const buildRoofPatch = (targetArr, x0, x1, nx, z0, z1, nz, col, mat, yOffset = 0, flip = true) => {
+        const g = [];
+        for (let ix = 0; ix <= nx; ix++) {
+          const x = x0 + (ix / nx) * (x1 - x0);
+          const row = [];
+          for (let iz = 0; iz <= nz; iz++) {
+            const z = z0 + (iz / nz) * (z1 - z0);
+            row.push([x, roofCrownY(x, z) + yOffset, z]);
+          }
+          g.push(row);
+        }
+        pushSmoothGrid(targetArr, g, col, mat, flip);
+      };
+
+      // Cutout Exterior Roof Sheet Metal Extending All the Way to Outer Cantrail (±zRoof = ±0.785)!
+      buildRoofPatch(upperArr, -1.14, -0.77, 4, -zRoof,  zRoof, 10, cRoofXray, 1, 0, true); // Front Header
+      buildRoofPatch(upperArr, -0.77,  1.80, 10, -zRoof, -zPano, 5, cRoofXray, 1, 0, true); // Passenger Cantrail Roof
+      buildRoofPatch(upperArr, -0.77,  1.80, 10,  zPano,  zRoof, 5, cRoofXray, 1, 0, true); // Driver Cantrail Roof
+      buildRoofPatch(upperArr,  1.80,  2.25, 4, -zRoof,  zRoof, 10, cRoofXray, 1, 0, true); // Rear Header
+      buildRoofPatch(upperArr, -0.05,  0.13, 3, -zPano,  zPano, 6, cBlackPillar, 1, 0.001, true);
+
+      // 2-PART LOW-E PANORAMIC GLASS ROOF PANELS (Panel 1: Cockpit -0.77..-0.05, Panel 2: Lounge +0.13..+1.80)
+      const panoPanels = [
+        { x0: -0.77, x1: -0.05, nx: 6 }, // Panel 1: Front Cockpit Skylight
+        { x0:  0.13, x1:  1.80, nx: 10 } // Panel 2: Large Rear Passenger Skylight
+      ];
+      for (const pp of panoPanels) {
+        const fritW = 0.044;
+        // Tinted Low-E Laminated Glass Skylight Surface
+        buildRoofPatch(transGlass, pp.x0 + fritW, pp.x1 - fritW, pp.nx, -zPano + fritW, zPano - fritW, 8, cPanoGlass, 2, -0.002, true);
+        // Black Ceramic Frit Perimeter Frame around each glass panel
+        buildRoofPatch(upperArr, pp.x0, pp.x0 + fritW, 1, -zPano, zPano, 6, cPanoFrit, 1, -0.001, true);
+        buildRoofPatch(upperArr, pp.x1 - fritW, pp.x1, 1, -zPano, zPano, 6, cPanoFrit, 1, -0.001, true);
+        buildRoofPatch(upperArr, pp.x0 + fritW, pp.x1 - fritW, 4, -zPano, -zPano + fritW, 1, cPanoFrit, 1, -0.001, true);
+        buildRoofPatch(upperArr, pp.x0 + fritW, pp.x1 - fritW, 4,  zPano - fritW,  zPano, 1, cPanoFrit, 1, -0.001, true);
+
+        // Anodized Black Inner Cassette Frame + Molded Light-Grey Headliner Coffer Step (Visible Inside Cabin!)
+        for (const side of [-1, 1]) {
+          const zEdge = side * zPano;
+          for (let ix = 0; ix < pp.nx; ix++) {
+            const xa = pp.x0 + (ix / pp.nx) * (pp.x1 - pp.x0);
+            const xb = pp.x0 + ((ix + 1) / pp.nx) * (pp.x1 - pp.x0);
+            const yaTop = roofCrownY(xa, zEdge) - 0.003, ybTop = roofCrownY(xb, zEdge) - 0.003;
+            const yaHL  = yaTop - 0.040,                 ybHL  = ybTop - 0.040;
+            // Upward-stepped molded headliner coffer bevel around panoramic glass
+            pushQuadAO(opaque, [xa, yaHL, zEdge + side*0.018], [xb, ybHL, zEdge + side*0.018], [xb, ybTop, zEdge], [xa, yaTop, zEdge], cHeadliner, 0, 0.94, 0.94, 0.62, 0.62);
+            // Subtle Multivan panoramic ambient LED light guide along coffer rim
+            pushTube(opaque, [[xa, yaHL + 0.012, zEdge + side*0.012], [xb, ybHL + 0.012, zEdge + side*0.012]], 0.0022, cAmbientLED, 4, 4);
+          }
+        }
+        // Front & Rear Transverse Coffer Walls of Each Panoramic Glass Panel
+        for (const xEnd of [pp.x0, pp.x1]) {
+          const isFront = (xEnd === pp.x0);
+          const xOuter = isFront ? xEnd - 0.018 : xEnd + 0.018;
+          for (let iz = 0; iz < 8; iz++) {
+            const za = -zPano + (iz / 8) * (2 * zPano), zb = -zPano + ((iz + 1) / 8) * (2 * zPano);
+            const yaTop = roofCrownY(xEnd, za) - 0.003, ybTop = roofCrownY(xEnd, zb) - 0.003;
+            const yaHL  = roofCrownY(xOuter, za) - 0.043, ybHL = roofCrownY(xOuter, zb) - 0.043;
+            pushQuadAO(opaque, [xOuter, yaHL, za], [xOuter, yaHL + (ybHL-yaHL), zb], [xEnd, ybTop, zb], [xEnd, yaTop, za], cHeadliner, 0, 0.94, 0.94, 0.62, 0.62);
+          }
+        }
+      }
+
+      // 3D MOLDED INTERIOR HEADLINER PERIMETER & NARROW CANTRAIL TUNNELS (4.3 cm below roof skin!)
+      // Front Headliner Header (stops at X = -1.110 leaving realistic 5 mm windshield tuck gap!)
+      buildRoofPatch(opaque, -1.110, -0.788, 3, -0.755, 0.755, 8, cHeadliner, 0, -0.043, false);
+      // Center B-Pillar Interior Headliner Cross-Bridge (between Panel 1 & Panel 2) + Spot Lamps
+      buildRoofPatch(opaque, -0.032,  0.112, 2, -zPano - 0.018, zPano + 0.018, 6, cHeadliner, 0, -0.043, false);
+      for (const side of [-1, 1]) {
+        pushRoundedBox(opaque, 0.04, roofCrownY(0.04, side*0.36) - 0.045, side*0.36, 0.032, 0.006, 0.048, 0.004, cSatinBlack, 0);
+        pushQuad(opaque, [0.02, roofCrownY(0.04, side*0.36) - 0.052, side*0.34], [0.06, roofCrownY(0.04, side*0.36) - 0.052, side*0.34], [0.06, roofCrownY(0.04, side*0.36) - 0.052, side*0.38], [0.02, roofCrownY(0.04, side*0.36) - 0.052, side*0.38], cAmbientLED, 4);
+      }
+      // Driver-Side (LHS, Z > 0) Narrow Cantrail Headliner Channel
+      buildRoofPatch(opaque, -0.788, 1.818, 10, zPano + 0.018, 0.792, 3, cHeadliner, 0, -0.043, false);
+      // Passenger-Side (RHS, Z < 0) Narrow Cantrail Headliner Channel (X-Ray see-through + outer lip flexes 1.8 cm in Step 4!)
+      const rhsHLGrid = [];
+      const rhsOuterFlex = (currentStep === 4 ? pryOpen * 0.019 : 0.0);
+      for (let ix = 0; ix <= 12; ix++) {
+        const x = -0.788 + (ix / 12) * (1.818 - (-0.788));
+        const doorBell = (x > -0.95 && x < 1.15) ? Math.sin(Math.max(0, Math.min(1, (x + 0.95) / 2.10)) * Math.PI) : 0.0;
+        const row = [];
+        for (let iz = 0; iz <= 3; iz++) {
+          const tZ = iz / 3; // 0 = outer pinch-weld edge (-0.795), 1 = inner panoramic coffer edge (-0.533)
+          const z = -0.795 + tZ * (-zPano - 0.018 - (-0.795));
+          const flexY = (1 - tZ) * rhsOuterFlex * (0.45 + 0.55 * doorBell);
+          row.push([x, roofCrownY(x, z) - 0.043 - flexY, z]);
+        }
+        rhsHLGrid.push(row);
+      }
+      pushSmoothGrid(xray ? transPry : opaque, rhsHLGrid, cHeadlinerRHS, 0, false);
+
+      // Rear Headliner Header (X: 1.818 -> 2.035, with dark fleece acoustic pocket at Z = -0.24 for the 45 cm coil!)
+      buildRoofPatch(xray ? transPry : opaque, 1.818, 2.035, 3, -0.755, 0.755, 8, cHeadlinerRHS, 0, -0.043, false);
+      pushRoundedBox(opaque, 2.125, 1.820, -0.24, 0.068, 0.008, 0.052, 0.006, [0.22, 0.24, 0.28, 1.0], 0, 0, 0.55);
+
+      // Shark-Fin GPS Antenna + Rear Trunk Upper Steel Pinch-Weld Flange (X = 2.218)
+      pushTri(upperArr, [1.92, 1.896, 0.0], [2.08, 1.896, -0.022], [2.06, 1.956, 0.0], cGlossBlack, 1);
+      pushTri(upperArr, [1.92, 1.896, 0.0], [2.06, 1.956, 0.0], [2.08, 1.896,  0.022], cGlossBlack, 1);
+      for (let iz = 0; iz < 10; iz++) {
+        const za = -0.72 + (iz / 10) * 1.44, zb = -0.72 + ((iz + 1) / 10) * 1.44;
+        const ya = 1.832 + 0.018 * (1 - (za/0.76)*(za/0.76));
+        const yb = 1.832 + 0.018 * (1 - (zb/0.76)*(zb/0.76));
+        pushQuadAO(opaque, [2.216, ya + 0.016, za], [2.216, yb + 0.016, zb], [2.216, yb - 0.010, zb], [2.216, ya - 0.010, za], cBodySteel, 3, 0.50, 0.50, 0.92, 0.92);
+      }
+
+      // Smoothly Cambered Front Windshield Glass (56-deg Rake) + Black Ceramic Frit Matrix
       const wsGrid = [];
       for (let iu = 0; iu <= 6; iu++) {
-        const v = iu / 6; // bottom -> top
+        const v = iu / 6;
         const row = [];
         for (let iz = 0; iz <= 12; iz++) {
           const u = (iz / 12) * 2 - 1;
@@ -1847,11 +2273,10 @@
         }
         wsGrid.push(row);
       }
-      pushSmoothGrid(trans, wsGrid, cGlass, 2, false);
-      // Black Ceramic Frit Sensor Patch at Upper-Center Windshield
-      pushQuad(opaque, [-1.375, 1.565, -0.23], [-1.375, 1.565, 0.23], [-1.145, 1.815, 0.27], [-1.145, 1.815, -0.27], cGlossBlack, 0);
+      pushSmoothGrid(transGlass, wsGrid, cGlass, 2, false);
+      pushQuad(opaque, [-1.380, 1.560, -0.225], [-1.380, 1.560, 0.225], [-1.142, 1.818, 0.265], [-1.142, 1.818, -0.265], cGlossBlack, 0, 0.70);
 
-      // Animated Hinged Curved Rear Tailgate (Pivots at Upper Roof Hinge X=2.22, Y=1.86)
+      // Animated Hinged Rear Tailgate + Molded Interior Tailgate Window Surround + Factory Rubber Wiring Boot
       const tgAngle = tailgateOpen * 1.22;
       const rotTG = (x, y, z) => {
         const hx = 2.22, hy = 1.86;
@@ -1875,14 +2300,41 @@
           rotTG(2.262 + camber*0.5, 1.825, u * (zRoof * 0.93))
         ]);
       }
-      pushSmoothGrid(opaque, tgLowerGrid, cPaint, 1, true);
-      pushSmoothGrid(trans,  tgGlassGrid, cGlass, 2, true);
+      pushSmoothGrid(opaque,     tgLowerGrid, cPaint, 1, true);
+      pushSmoothGrid(transGlass, tgGlassGrid, cGlass, 2, true);
 
-      // Integrated Upper Tailgate Roof Spoiler + Glowing Red High-Mount 3rd Brake Light
+      // Molded Interior Tailgate Upper & Side Plastic Window Frame (Step 6: "SÖKMEYİN!" tight-clip frame + waterproof boot)
+      const tgTopTrim = [];
+      for (let iz = 0; iz <= 10; iz++) {
+        const u = (iz / 10) * 2 - 1;
+        const c = 0.032 * (1 - u * u);
+        tgTopTrim.push([
+          rotTG(2.240 + c, 1.835, u * 0.73),
+          rotTG(2.268 + c, 1.785, u * 0.74),
+          rotTG(2.286 + c, 1.748, u * 0.74)
+        ]);
+      }
+      pushThickShellGrid(opaque, tgTopTrim, 0.008, cDashUpper, cTrimInner, 0, 0, false);
+      for (const side of [-1, 1]) {
+        const tgSideTrim = [
+          [rotTG(2.275, 1.76, side*0.74), rotTG(2.285, 1.76, side*0.80)],
+          [rotTG(2.340, 1.48, side*0.79), rotTG(2.352, 1.48, side*0.85)],
+          [rotTG(2.405, 1.17, side*0.84), rotTG(2.418, 1.17, side*0.90)]
+        ];
+        pushThickShellGrid(opaque, tgSideTrim, 0.008, cDashUpper, cTrimInner, 0, 0, side < 0);
+      }
+      // Factory Ribbed Black Rubber Tailgate Wiring Accordion Grommet (at Z = +0.52)
+      const bootPts = [ [2.21, 1.842, 0.52], rotTG(2.232, 1.832, 0.52), rotTG(2.250, 1.805, 0.52) ];
+      pushTube(opaque, bootPts, 0.014, cEPDM, 8, 0, 0.75);
+      if (showClips && currentStep === 6) {
+        for (const cz of [-0.46, -0.16, 0.16, 0.46]) {
+          pushClipCalloutRing(opaque, rotTG(2.262, 1.795, cz), [-1, 0, 0], 0.018, cClipLocked, false);
+        }
+      }
+
+      // Tailgate Spoiler + 3rd Brake Light + Ruby LED Taillights + Rear Wiper + 5 Defroster Lines
       pushQuad(upperArr, rotTG(2.24, 1.875, -0.74), rotTG(2.34, 1.855, -0.72), rotTG(2.34, 1.855, 0.72), rotTG(2.24, 1.875, 0.74), cPaint, 1);
       pushQuad(opaque, rotTG(2.338, 1.838, -0.26), rotTG(2.338, 1.838, 0.26), rotTG(2.344, 1.854, 0.26), rotTG(2.344, 1.854, -0.26), cTaillight, 4);
-
-      // Horizontal Two-Piece 3D Ruby LED Taillights + Rear VW Emblem + License Plate + Rear Wiper
       for (const side of [-1, 1]) {
         pushQuad(opaque, rotTG(2.455, 0.96, side*0.89), rotTG(2.472, 0.96, side*0.36), rotTG(2.462, 1.075, side*0.36), rotTG(2.445, 1.075, side*0.89), cTaillight, 4);
         pushQuad(opaque, rotTG(2.460, 0.995, side*0.82), rotTG(2.475, 0.995, side*0.42), rotTG(2.473, 1.022, side*0.42), rotTG(2.458, 1.022, side*0.82), cHeadlight, 4);
@@ -1894,161 +2346,288 @@
       }
       pushTube(opaque, vwRearRing, 0.007, cChrome, 6, 3);
       pushQuad(opaque, rotTG(2.492, 0.66, -0.26), rotTG(2.492, 0.66, 0.26), rotTG(2.495, 0.77, 0.26), rotTG(2.495, 0.77, -0.26), [0.96, 0.97, 0.99, 1.0], 0);
-      // Rear Wiper Arm & Blade + 5 Fine Defroster Heater Lines on Inside of Rear Glass!
       pushTube(opaque, [rotTG(2.44, 1.19, 0.02), rotTG(2.43, 1.22, 0.46)], 0.009, cGlossBlack, 6, 0);
+
       for (let dl = 0; dl < 5; dl++) {
-        const v = 0.22 + dl * 0.16;
-        const dy = (1 - v) * 1.17 + v * 1.82;
-        const dx = (1 - v) * 2.42 + v * 2.26 + 0.032;
+        const v = 0.20 + dl * 0.165;
+        const dy = (1 - v) * 1.17 + v * 1.83;
+        const dx = (1 - v) * 2.42 + v * 2.26 + 0.030;
         const dz = (1 - v) * 0.80 + v * 0.70;
-        pushTube(opaque, [rotTG(dx, dy, -dz), rotTG(dx + 0.008, dy, 0), rotTG(dx, dy, dz)], 0.0022, [0.82, 0.46, 0.18, 1.0], 4, 4);
+        pushTube(opaque, [rotTG(dx, dy, -dz), rotTG(dx + 0.008, dy, 0), rotTG(dx, dy, dz)], 0.0022, [0.85, 0.48, 0.16, 1.0], 4, 4);
       }
+      // Fitcamx Cylindrical Rear Camera + Grey 3M VHB Adhesive Pad Centered Cleanly Between Defroster Lines 3 & 4!
+      pushQuad(opaque, rotTG(2.322, 1.655, -0.038), rotTG(2.322, 1.655, 0.038), rotTG(2.314, 1.682, 0.038), rotTG(2.314, 1.682, -0.038), [0.56, 0.59, 0.63, 1.0], 0);
+      pushTube(opaque, [rotTG(2.308, 1.668, -0.028), rotTG(2.298, 1.648, -0.028)], 0.006, cD1130, 6, 0);
+      pushTube(opaque, [rotTG(2.308, 1.668,  0.028), rotTG(2.298, 1.648,  0.028)], 0.006, cD1130, 6, 0);
+      pushTube(opaque, [rotTG(2.298, 1.648, -0.055), rotTG(2.298, 1.648, 0.055)], 0.022, cD1130, 14, 1);
+      pushTube(opaque, [rotTG(2.314, 1.645, -0.012), rotTG(2.326, 1.643, -0.012)], 0.012, cChrome, 12, 3);
 
-      // Cylindrical Fitcamx Rear Camera + Optical Lens Mounted Horizontally at Top-Center of Rear Glass!
-      pushTube(opaque, [rotTG(2.295, 1.665, -0.055), rotTG(2.295, 1.665, 0.055)], 0.023, cD1130, 14, 1);
-      pushTube(opaque, [rotTG(2.312, 1.662, -0.012), rotTG(2.324, 1.660, -0.012)], 0.013, cChrome, 12, 3);
-
-      // 5. DETAILED SIDE CURTAIN AIRBAG + MOUNTING TABS + FACTORY HARNESS ON PASSENGER SIDE (Z < 0 = RHS!)
+      // 5. PASSENGER SIDE (RHS, Z < 0) CURTAIN AIRBAG + 5 STEEL CANTRAIL BRACKETS + OEM HARNESS
       if (showAirbag) {
         const airbagSpine = smoothCurve([
-          [-1.15, 1.38, -0.875],
-          [-1.03, 1.735,-0.790],
-          [-0.45, 1.758,-0.790],
-          [ 0.35, 1.768,-0.790],
-          [ 1.25, 1.778,-0.790],
-          [ 2.04, 1.778,-0.790]
+          [-1.10, 1.38, -0.858], // Tucked cleanly inside Rear Split A2 Pillar!
+          [-1.02, 1.735,-0.774],
+          [-0.45, 1.758,-0.774],
+          [ 0.35, 1.768,-0.774],
+          [ 1.25, 1.778,-0.774],
+          [ 2.04, 1.778,-0.774]
         ], 4);
-        // White woven-nylon rolled curtain airbag cylinder
-        pushTube(opaque, airbagSpine, 0.026, cAirbagCloth, 12, 0);
-        // 5 Stamped Steel Roof Mounting Tabs bolting airbag to cantrail
+        pushTube(opaque, airbagSpine, 0.023, cAirbagCloth, 12, 0);
         for (const bx of [-0.88, -0.28, 0.42, 1.12, 1.78]) {
-          pushBox(opaque, bx - 0.022, 1.76, -0.805, bx + 0.022, 1.802, -0.782, cChrome, 3);
+          pushBox(opaque, bx - 0.022, 1.760, -0.790, bx + 0.022, 1.804, -0.766, cChrome, 3);
         }
-        // Red Gas Inflator Canister & Red D-Pillar Rear Anchor
-        pushTube(opaque, [[1.42, 1.792, -0.785], [1.72, 1.794, -0.785]], 0.020, cAirbagRed, 10, 1);
-        pushRoundedBox(opaque, 2.03, 1.765, -0.79, 0.055, 0.035, 0.028, 0.010, cAirbagRed, 1, 0);
-        // Translucent Red Curtain Deployment Danger Zone (shows why cable must NEVER cross below!)
-        pushTube(trans, airbagSpine, 0.042, [0.95, 0.18, 0.20, 0.32], 10, 4);
+        pushTube(opaque, [[1.42, 1.792, -0.772], [1.72, 1.794, -0.772]], 0.018, cAirbagRed, 10, 1);
+        pushRoundedBox(opaque, 2.03, 1.765, -0.774, 0.050, 0.030, 0.024, 0.010, cAirbagRed, 1, 0);
+        pushTube(transPry, airbagSpine, 0.036, [0.95, 0.18, 0.20, 0.26], 10, 4);
       }
-      // Black Factory Taped Roof Wiring Harness (runs strictly ABOVE the airbag brackets!)
-      const oemHarness = smoothCurve([[-1.04, 1.812, -0.77], [0.35, 1.836, -0.77], [2.08, 1.842, -0.77]], 4);
-      pushTube(opaque, oemHarness, 0.010, cGlossBlack, 8, 0);
+      const oemHarness = smoothCurve([[-1.03, 1.810, -0.752], [0.35, 1.834, -0.752], [2.08, 1.840, -0.752]], 4);
+      pushTube(opaque, oemHarness, 0.009, cGlossBlack, 8, 0);
 
-      // 6. PHYSICAL 3D PRY-TRIM PARTS (Glowing Cyan Highlight + Smooth Unclip Animation)
+      // =======================================================================
+      // 6. THICK-WALLED PRY-TRIM ASSEMBLIES + EXACT 3D CLIPS + BLUE POM PRY TOOL
+      // =======================================================================
       const pOff = pryOpen;
 
-      // Part A (Step 2): Exact Wide Sloped Fitcamx HD2-D1130 OEM Shroud + Cooling Louvers + Offset 4K Lens Pod
-      const d1130Drop = (currentStep === 2 ? pOff * 0.048 : 0);
+      // --- ASSEMBLY A (Step 2): 2-Piece Fitcamx / OEM HD2-D1130 Mirror & Sensor Shroud ---
+      const s2Slide = (currentStep === 2 ? pOff : 0);
+      const dX2 = s2Slide * 0.048, dY2 = -s2Slide * 0.068;
       const s2Col = currentStep === 2 ? cPryActive : (pOff > 0.1 && currentStep === 1 ? cPryIdle : cD1130);
-      const s2Arr = s2Col[3] < 1 ? trans : opaque;
+      const s2Arr = s2Col[3] < 1 ? transPry : opaque;
       const s2Mat = s2Col[3] < 1 ? 2 : 0;
-      const d1130Grid = [
-        [[-1.375, 1.555 - d1130Drop, -0.155], [-1.388, 1.548 - d1130Drop, 0.0], [-1.375, 1.555 - d1130Drop, 0.155]],
-        [[-1.260, 1.665 - d1130Drop*0.7, -0.175], [-1.272, 1.652 - d1130Drop*0.7, 0.0], [-1.260, 1.665 - d1130Drop*0.7, 0.175]],
-        [[-1.140, 1.805 - d1130Drop*0.35, -0.192], [-1.148, 1.796 - d1130Drop*0.35, 0.0], [-1.140, 1.805 - d1130Drop*0.35, 0.192]]
-      ];
-      pushSmoothGrid(s2Arr, d1130Grid, s2Col, s2Mat, true);
-      // Offset 4K Camera Pod on Passenger Side of Mirror Stalk (Z = -0.065) + Optical Lens Ring
-      pushRoundedBox(s2Arr, -1.305, 1.535 - d1130Drop, -0.065, 0.052, 0.036, 0.045, 0.015, s2Col, s2Mat, 0.35);
-      pushTube(opaque, [[-1.345, 1.525 - d1130Drop, -0.065], [-1.368, 1.520 - d1130Drop, -0.065]], 0.018, cGlossBlack, 12, 3);
 
-      // Part B (Step 3): Molded Passenger Rear Split A-Pillar Trim (ONLY top 5 cm clip pops inward +Z!)
-      const s3Shift = (currentStep === 3 ? pOff * 0.038 : 0);
-      const s3Col = currentStep === 3 ? cPryActive : (pOff > 0.1 ? cPryIdle : cHeadliner);
-      const s3Arr = s3Col[3] < 1 ? trans : opaque;
-      const aPillarGrid = [
-        [[-1.165, 1.18, -0.905], [-1.075, 1.18, -0.905]],
-        [[-1.115, 1.48, -0.840 + s3Shift*0.35], [-1.030, 1.48, -0.840 + s3Shift*0.35]],
-        [[-1.060, 1.765 - s3Shift*0.3, -0.762 + s3Shift], [-0.980, 1.775 - s3Shift*0.3, -0.762 + s3Shift]]
+      // Piece A1: Small Detachable U-Shaped Mirror Stalk Collar (pops out first!)
+      const colDX = s2Slide * 0.062, colDY = -s2Slide * 0.042;
+      const uCollarGrid = [
+        [[-1.225 + colDX, 1.692 + colDY, -0.044], [-1.175 + colDX, 1.682 + colDY, -0.048], [-1.160 + colDX, 1.678 + colDY, 0.0], [-1.175 + colDX, 1.682 + colDY, 0.048], [-1.225 + colDX, 1.692 + colDY, 0.044]],
+        [[-1.205 + colDX, 1.735 + colDY, -0.052], [-1.162 + colDX, 1.725 + colDY, -0.056], [-1.148 + colDX, 1.720 + colDY, 0.0], [-1.162 + colDX, 1.725 + colDY, 0.056], [-1.205 + colDX, 1.735 + colDY, 0.052]]
       ];
-      pushSmoothGrid(s3Arr, aPillarGrid, s3Col, s3Col[3] < 1 ? 2 : 0, false);
-      // Visible top plastic clip boss when unclipped in Step 3
-      if (currentStep === 3 && pOff > 0.1) {
-        pushBox(opaque, -1.035, 1.745, -0.785, -1.005, 1.768, -0.762 + s3Shift*0.8, cChrome, 3);
+      pushThickShellGrid(s2Arr, uCollarGrid, 0.004, s2Col, cTrimInner, s2Mat, 0, true);
+      for (const side of [-1, 1]) {
+        pushOrientedBox(opaque, [-1.212 + colDX, 1.712 + colDY, side * 0.048], [1,0,0], [0,1,0], [0,0,1], 0.009, 0.007, 0.0045, cChrome, 3);
       }
 
-      // Part C (Step 4): Passenger Upper Door Aperture Rubber Weatherstrip Seal (flexes down 2.8 cm!)
-      const s4Drop = (currentStep === 4 ? pOff * 0.030 : 0);
-      const s4Col = currentStep === 4 ? cPryActive : (pOff > 0.1 ? cPryIdle : cSatinBlack);
-      const sealCurve = smoothCurve([
-        [-1.00, 1.732 - s4Drop*0.8, -0.80],
-        [-0.45, 1.748 - s4Drop*1.2, -0.80],
-        [ 0.35, 1.758 - s4Drop*1.2, -0.80],
-        [ 1.25, 1.764 - s4Drop*1.1, -0.80],
-        [ 2.02, 1.764 - s4Drop*0.4, -0.80]
-      ], 4);
-      pushTube(s4Col[3] < 1 ? trans : opaque, sealCurve, 0.015, s4Col, 8, s4Col[3] < 1 ? 2 : 0);
+      // Piece A2: Thick-Walled Molded Wide HD2-D1130 Main Housing + Side Louvers + 4K Lens Pod
+      const d1130Grid = [
+        [[-1.375 + dX2, 1.555 + dY2, -0.155], [-1.390 + dX2, 1.546 + dY2, -0.08], [-1.392 + dX2, 1.545 + dY2, 0.0], [-1.390 + dX2, 1.546 + dY2, 0.08], [-1.375 + dX2, 1.555 + dY2, 0.155]],
+        [[-1.260 + dX2, 1.665 + dY2, -0.174], [-1.274 + dX2, 1.646 + dY2, -0.09], [-1.276 + dX2, 1.644 + dY2, 0.0], [-1.274 + dX2, 1.646 + dY2, 0.09], [-1.260 + dX2, 1.665 + dY2, 0.174]],
+        [[-1.142 + dX2, 1.804 + dY2, -0.190], [-1.152 + dX2, 1.788 + dY2, -0.10], [-1.154 + dX2, 1.786 + dY2, 0.0], [-1.152 + dX2, 1.788 + dY2, 0.10], [-1.142 + dX2, 1.804 + dY2, 0.190]]
+      ];
+      pushThickShellGrid(s2Arr, d1130Grid, 0.0045, s2Col, cTrimInner, s2Mat, 0, true);
+      for (const side of [-1, 1]) {
+        for (let lv = 0; lv < 4; lv++) {
+          const lx = -1.325 + lv * 0.026 + dX2, ly = 1.595 + lv * 0.028 + dY2;
+          pushBox(opaque, lx - 0.008, ly - 0.002, side*0.145, lx + 0.008, ly + 0.003, side*0.162, cGlossBlack, 0, 0.25);
+        }
+      }
+      pushRoundedBox(s2Arr, -1.305 + dX2, 1.534 + dY2, -0.065, 0.052, 0.036, 0.045, 0.015, s2Col, s2Mat, 0.35);
+      pushTube(opaque, [[-1.345 + dX2, 1.524 + dY2, -0.065], [-1.370 + dX2, 1.518 + dY2, -0.065]], 0.018, cGlossBlack, 12, 3);
+      pushTube(opaque, [[-1.366 + dX2, 1.519 + dY2, -0.065], [-1.372 + dX2, 1.517 + dY2, -0.065]], 0.011, [0.16, 0.34, 0.62, 1.0], 3);
 
-      // Part D (Step 5): Molded Rear Transverse Headliner Trim Strip across top of trunk opening (pops down 3.5 cm!)
-      const s5Drop = (currentStep === 5 ? pOff * 0.038 : 0);
-      const s5Col = currentStep === 5 ? cPryActive : (pOff > 0.1 ? cPryIdle : cHeadliner);
+      // 4 Molded ABS Side Snap-Tabs + 2 Forward 56-Deg Parallel Slide-Hooks on HD2-D1130!
+      for (const side of [-1, 1]) {
+        for (const [cx, cy] of [[-1.210, 1.720], [-1.308, 1.616]]) {
+          const tabPos = [cx + dX2, cy + dY2, side * 0.166];
+          pushOrientedBox(opaque, tabPos, [0.68, -0.73, 0], [-0.73, -0.68, 0], [0, 0, side], 0.012, 0.016, 0.0045, [0.92, 0.95, 0.99, 1.0], 3);
+          if (showClips && (currentStep === 2 || currentStep === 1)) {
+            pushClipCalloutRing(opaque, tabPos, [0, 0, side], 0.018, cClipActive, currentStep === 2);
+          }
+        }
+        const hookPos = [-1.368 + dX2, 1.558 + dY2, side * 0.088];
+        pushOrientedBox(opaque, hookPos, [-0.56, -0.83, 0], [0.83, -0.56, 0], [0, 0, 1], 0.020, 0.006, 0.009, [0.95, 0.82, 0.30, 1.0], 3);
+        if (showClips && currentStep === 2) {
+          pushClipCalloutRing(opaque, hookPos, [0, -0.56, side*0.83], 0.019, cClipActive, true);
+        }
+      }
+      if (showClips && currentStep === 2) {
+        pushBluePryTool3D(opaque, [-1.215 + dX2*0.4, 1.722 + dY2*0.4, -0.170], [0.42, -0.35, -0.84], [0.68, 0.73, 0.0], 'wedge');
+      }
+
+      // --- ASSEMBLY B (Step 3): Molded C-Section Passenger Rear Split A-Pillar Trim & 2-Stage Tether Clip ---
+      const s3Shift = (currentStep === 3 ? pOff * 0.056 : 0);
+      const s3Col = currentStep === 3 ? cPryActive : (pOff > 0.1 && currentStep === 1 ? cPryIdle : cHeadliner);
+      const s3Arr = s3Col[3] < 1 ? transPry : opaque;
+      const s3Mat = s3Col[3] < 1 ? 2 : 0;
+
+      const aPillarGrid = [
+        [[-1.170, 1.180, -0.912], [-1.125, 1.180, -0.892], [-1.075, 1.180, -0.908]],
+        [[-1.120, 1.475, -0.852 + s3Shift*0.36], [-1.072, 1.475, -0.830 + s3Shift*0.36], [-1.028, 1.475, -0.848 + s3Shift*0.36]],
+        [[-1.064, 1.768 - s3Shift*0.20, -0.778 + s3Shift], [-1.018, 1.772 - s3Shift*0.20, -0.754 + s3Shift], [-0.978, 1.776 - s3Shift*0.20, -0.772 + s3Shift]]
+      ];
+      pushThickShellGrid(s3Arr, aPillarGrid, 0.005, s3Col, cTrimInner, s3Mat, 0, false);
+      pushOrientedBox(opaque, [-1.092, 1.33, -0.862 + s3Shift*0.20], [0.98, 0.18, 0], [-0.18, 0.98, 0], [0,0,1], 0.022, 0.032, 0.003, cSatinBlack, 0, 0.55);
+
+      // 1. TOP CLIP (Y = 1.735): Active VW 2-Stage Metal Curtain-Airbag Tether Clip!
+      const aTopSlot = [-1.022, 1.742, -0.806];
+      const aTopBoss = [-1.022, 1.736 - s3Shift*0.18, -0.756 + s3Shift];
+      pushVWTetherClip2Stage(opaque, aTopSlot, aTopBoss, [0, 0.08, -1], [-0.18, 0.98, 0]);
+      // 2. MIDDLE CLIP (Y = 1.475): Standard VW Spring-Steel V-Clip (Stays Seated — Do Not Unclip!)
+      pushVWMetalVClip(opaque, [-1.074, 1.475, -0.868], [-1.074, 1.475, -0.836 + s3Shift*0.36], [0, 0, -1], [1, 0, 0]);
+      // 3. BOTTOM DASHBOARD LOCKING TONGUES
+      pushOrientedBox(opaque, [-1.142, 1.168, -0.898], [1,0,0], [0,1,0], [0,0,1], 0.008, 0.022, 0.005, cSatinBlack, 0);
+      pushOrientedBox(opaque, [-1.098, 1.168, -0.898], [1,0,0], [0,1,0], [0,0,1], 0.008, 0.022, 0.005, cSatinBlack, 0);
+
+      if (showClips && (currentStep === 3 || currentStep === 1)) {
+        pushClipCalloutRing(opaque, lerp3(aTopSlot, aTopBoss, 0.5), [0.3, 0, 0.95], 0.023, cClipActive, true);
+        if (currentStep === 3) {
+          pushClipCalloutRing(opaque, [-1.074, 1.475, -0.848 + s3Shift*0.3], [0.3, 0, 0.95], 0.018, cClipLocked, false);
+          pushBluePryTool3D(opaque, [-0.990, 1.748, -0.785 + s3Shift*0.45], [0.68, -0.36, 0.64], [0.18, 0.96, 0.20], 'fork');
+        }
+      }
+
+      // --- ASSEMBLY C (Step 4): Extruded Pinch-Weld EPDM Door Weatherstrip + 3D Interior Upper B-Pillar Trim ---
+      const s4Drop = (currentStep === 4 ? pOff * 0.042 : (currentStep === 3 ? pOff * 0.030 : 0));
+      const s4Col  = (currentStep === 4 || currentStep === 3) ? cPryActive : (pOff > 0.1 && currentStep === 1 ? cPryIdle : cEPDM);
+      const s4Arr  = s4Col[3] < 1 ? transPry : opaque;
+      const s4Mat  = s4Col[3] < 1 ? 2 : 0;
+
+      const sealWaypoints = smoothCurve([
+        [-1.01, 1.744 - (currentStep === 3 ? s4Drop*1.1 : s4Drop*0.85), -0.802],
+        [-0.55, 1.758 - (currentStep === 4 ? s4Drop*1.15 : 0), -0.802],
+        [-0.11, 1.768 - (currentStep === 4 ? s4Drop*0.35 : 0), -0.802],
+        [ 0.45, 1.772 - (currentStep === 4 ? s4Drop*1.15 : 0), -0.802],
+        [ 1.15, 1.778 - (currentStep === 4 ? s4Drop*0.95 : 0), -0.802],
+        [ 2.00, 1.778, -0.802]
+      ], 4);
+      pushTube(s4Arr, sealWaypoints, 0.0120, s4Col, 8, s4Mat);
+      const sealLipPts = sealWaypoints.map(p => [p[0], p[1] + 0.008, p[2] + 0.012]);
+      pushTube(opaque, sealLipPts, 0.0048, cEPDM, 6, 0);
+
+      // 3D Interior Upper B-Pillar Trim (Driver & Passenger) + Passenger Upper Flexible Overlap Lip!
+      for (const side of [-1, 1]) {
+        const isRHS = (side < 0);
+        const bFlex = (isRHS && currentStep === 4) ? pOff * 0.022 : 0.0;
+        const bCol  = (isRHS && currentStep === 4) ? cPryActive : cHeadliner;
+        const bArr  = (bCol[3] < 1) ? transPry : opaque;
+        const bMat  = (bCol[3] < 1) ? 2 : 0;
+        const bGrid = [
+          [[-0.168, 1.135, side*0.862], [-0.105, 1.135, side*0.844], [-0.042, 1.135, side*0.862]],
+          [[-0.164, 1.520, side*0.832], [-0.105, 1.520, side*0.814], [-0.046, 1.520, side*0.832]],
+          [[-0.160, 1.730, side*0.798 - side*bFlex*0.35], [-0.105, 1.730, side*0.784 - side*bFlex*0.35], [-0.050, 1.730, side*0.798 - side*bFlex*0.35]],
+          [[-0.158, 1.774, side*0.786 - side*bFlex],      [-0.105, 1.776, side*0.772 - side*bFlex],      [-0.052, 1.774, side*0.786 - side*bFlex]]
+        ];
+        pushThickShellGrid(bArr, bGrid, 0.0055, bCol, cTrimInner, bMat, 0, side > 0);
+        pushRoundedBox(opaque, -0.105, 1.46, side*0.808, 0.026, 0.055, 0.008, 0.005, cSatinBlack, 0);
+        pushTube(opaque, [[-0.125, 1.44, side*0.802], [-0.085, 1.44, side*0.802]], 0.0045, cChrome, 6, 3);
+        pushQuad(opaque, [-0.122, 0.65, side*0.828], [-0.088, 0.65, side*0.828], [-0.088, 1.44, side*0.804], [-0.122, 1.44, side*0.804], [0.13, 0.14, 0.17, 1.0], 0);
+      }
+      pushVWMetalVClip(opaque, [-0.105, 1.615, -0.826], [-0.105, 1.615, -0.798], [0, 0, -1], [1, 0, 0]);
+      if (showClips && (currentStep === 4 || currentStep === 1)) {
+        pushClipCalloutRing(opaque, [-0.105, 1.770, -0.775 + (currentStep === 4 ? pOff*0.016 : 0)], [0, 0, 1], 0.022, cClipActive, true);
+        if (currentStep === 4) {
+          pushClipCalloutRing(opaque, [-0.105, 1.615, -0.808], [0, 0, 1], 0.019, cClipLocked, false);
+          pushBluePryTool3D(opaque, [-0.105, 1.770, -0.776 + pOff*0.016], [0.18, -0.32, 0.93], [1, 0, 0], 'wedge');
+        }
+      }
+
+      // --- ASSEMBLY D (Step 5): Molded Rear Transverse Headliner Strip + 4x Spring-Steel VW V-Clips ---
+      const s5Drop = (currentStep === 5 ? pOff * 0.064 : 0);
+      const s5Col  = currentStep === 5 ? cPryActive : (pOff > 0.1 && currentStep === 1 ? cPryIdle : cHeadliner);
+      const s5Arr  = s5Col[3] < 1 ? transPry : opaque;
+      const s5Mat  = s5Col[3] < 1 ? 2 : 0;
+
       const rearTrimGrid = [];
-      for (let iz = 0; iz <= 10; iz++) {
-        const u = (iz / 10) * 2 - 1;
+      for (let iz = 0; iz <= 12; iz++) {
+        const u = (iz / 12) * 2 - 1;
         const arch = 0.018 * (1 - u * u);
         rearTrimGrid.push([
-          [2.04, 1.812 + arch - s5Drop, u * 0.76],
-          [2.13, 1.824 + arch - s5Drop*0.5, u * 0.76],
-          [2.215, 1.834 + arch, u * 0.76]
+          [2.035, 1.808 + arch - s5Drop * 0.72, u * 0.755],
+          [2.125, 1.820 + arch - s5Drop * 1.00, u * 0.755],
+          [2.212, 1.830 + arch - s5Drop * 0.88, u * 0.755]
         ]);
       }
-      pushSmoothGrid(s5Col[3] < 1 ? trans : opaque, rearTrimGrid, s5Col, s5Col[3] < 1 ? 2 : 0, true);
+      pushThickShellGrid(s5Arr, rearTrimGrid, 0.0055, s5Col, cTrimInner, s5Mat, 0, true);
 
-      // 7. SMOOTH SPLINE 5.5 m NEON-GREEN ROOF-TOP CABLE (100% PASSENGER SIDE Z < 0!)
-      const rearCamPlug = rotTG(2.295, 1.665, -0.055);
+      const rearSealPts = [];
+      for (let iz = 0; iz <= 12; iz++) {
+        const u = (iz / 12) * 2 - 1;
+        const z = u * 0.73;
+        const arch = 0.018 * (1 - u * u);
+        const centerPeel = (currentStep === 5 ? pOff * 0.036 * Math.max(0, 1 - u * u * 1.4) : 0);
+        rearSealPts.push([2.218, 1.828 + arch - centerPeel, z]);
+      }
+      pushTube(opaque, rearSealPts, 0.0105, cEPDM, 8, 0);
+
+      // 4 Authentic VW Spring-Steel V-Clips on Molded Clip Towers + Stamped Roof Slots (Z = -0.56, -0.19, +0.19, +0.56)
+      for (const cz of [-0.56, -0.19, 0.19, 0.56]) {
+        const u = cz / 0.755;
+        const arch = 0.018 * (1 - u * u);
+        const slotP = [2.128, 1.856 + arch, cz];
+        const bossP = [2.128, 1.818 + arch - s5Drop, cz];
+        pushVWMetalVClip(opaque, slotP, bossP, [0, 1, 0], [0, 0, 1]);
+        if (showClips && (currentStep === 5 || currentStep === 1)) {
+          pushClipCalloutRing(opaque, lerp3(slotP, bossP, 0.52), [-1, 0, 0], 0.022, cClipActive, currentStep === 5);
+        }
+      }
+      if (showClips && currentStep === 5) {
+        const uTool = -0.520 / 0.755;
+        const yTool = 1.820 + 0.018 * (1 - uTool * uTool) - s5Drop * 0.65;
+        pushBluePryTool3D(opaque, [2.132, yTool + 0.014, -0.520], [-0.76, -0.58, 0.28], [0, 0, 1], 'fork');
+      }
+
+      // 7. SMOOTH SPLINE 5.5 m NEON-GREEN ROOF-TOP CABLE (100% PASSENGER SIDE CANTRAIL Z < 0!)
+      const rearCamPlug = rotTG(2.298, 1.648, -0.055);
       const slackA = [2.195 + tailgateOpen * 0.05, 1.755 - tailgateOpen * 0.02, -0.02];
-      const slackB = [2.240 + tailgateOpen * 0.11, 1.685 + tailgateOpen * 0.04, -0.045];
+      const slackB = [2.240 + tailgateOpen * 0.11, 1.675 + tailgateOpen * 0.04, -0.045];
 
       const cableWaypoints = smoothCurve([
-        [-1.16, 1.765, -0.055], // Exits top of Fitcamx HD2-D1130
-        [-1.13, 1.805, -0.15],  // Enters top windshield headliner seam
-        [-1.12, 1.808, -0.46],  // Runs LEFT -> RIGHT along top edge of windshield
-        [-1.09, 1.808, -0.735], // Reaches Passenger top windshield corner
-        [-1.01, 1.820, -0.765], // Passes OVER & BEHIND top bend of Passenger A-pillar curtain airbag!
-        [-0.45, 1.832, -0.765], // Runs along Passenger Top Roof Rail strictly ABOVE airbag & brackets
-        [ 0.35, 1.842, -0.765], // Past upper B-pillar along Passenger Top Roof Rail
-        [ 1.25, 1.850, -0.765], // Above Passenger sliding door & rear quarter glass
-        [ 2.06, 1.850, -0.750], // Passes horizontally ABOVE Passenger D-pillar airbag rear anchor
-        [ 2.13, 1.840, -0.52],  // Enters Rear Transverse Headliner Strip from Passenger corner
-        [ 2.15, 1.838, -0.16],  // Approaches top-center
-        [ 2.165, 1.832, 0.00],  // Exits top-center rear headliner seam
-        slackA,                 // 12–15 cm U-shaped slack loop
+        [-1.16, 1.765, -0.055],
+        [-1.12, 1.806, -0.15],
+        [-1.11, 1.808, -0.46],
+        [-1.08, 1.808, -0.720],
+        [-1.01, 1.816, -0.748],
+        [-0.45, 1.828, -0.748],
+        [ 0.35, 1.838, -0.748],
+        [ 1.25, 1.846, -0.748],
+        [ 2.06, 1.846, -0.738],
+        [ 2.13, 1.838, -0.52],
+        [ 2.15, 1.836, -0.16],
+        [ 2.165, 1.830, 0.00],
+        slackA,
         slackB,
-        rearCamPlug             // Plugs into horizontal Fitcamx rear camera at top-center
+        rearCamPlug
       ], 4);
-      pushTube(opaque, cableWaypoints, 0.0135, cCable, 10, 4);
+      pushTube(opaque, cableWaypoints, 0.0120, cCable, 10, 4);
 
-      // Neat 45 cm Cloth-Taped Spare Cable Coil tucked inside Rear Headliner Cavity (at Z = -0.24)
+      // Neat 45 cm Figure-8 Cloth-Taped Spare Cable Coil Seated on Rear Acoustic Fleece Pocket (Z = -0.24)
       const coilPts = [];
-      for (let i = 0; i <= 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
-        coilPts.push([2.13 + Math.cos(a)*0.048, 1.836, -0.24 + Math.sin(a)*0.032]);
+      for (let i = 0; i <= 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        coilPts.push([2.125 + Math.sin(a)*0.052, 1.832 + Math.cos(a*2)*0.003, -0.24 + Math.sin(a*2)*0.026]);
       }
-      pushTube(opaque, coilPts, 0.0105, cCable, 8, 4);
-      // Black anti-rattle cloth tape bands on spare coil
-      pushBox(opaque, 2.075, 1.823, -0.252, 2.092, 1.849, -0.228, cGlossBlack, 0);
-      pushBox(opaque, 2.168, 1.823, -0.252, 2.185, 1.849, -0.228, cGlossBlack, 0);
+      pushTube(opaque, coilPts, 0.0095, cCable, 8, 4);
+      // Tesa anti-rattle fleece tape wraps around figure-8 waist & ends
+      pushBox(opaque, 2.114, 1.820, -0.256, 2.136, 1.845, -0.224, cGlossBlack, 0);
+      pushBox(opaque, 2.072, 1.822, -0.254, 2.088, 1.844, -0.226, cGlossBlack, 0);
+      pushBox(opaque, 2.164, 1.822, -0.254, 2.180, 1.844, -0.226, cGlossBlack, 0);
 
-      // Subtle 3D Target Beacon Sphere at Active Step Focus Point
-      const bPt = currentStep === 6 ? rearCamPlug : STEPS[currentStep].beacon;
-      pushRoundedBox(opaque, bPt[0], bPt[1], bPt[2], 0.024, 0.024, 0.024, 0.022, [0.11, 0.45, 0.96, 1.0], 4, 0);
+      // Subtle 3D Target Beacon Sphere at Active Step Focus Point (hidden in close macro clip mode so view is unobstructed)
+      if (!clipZoomActive) {
+        const bPt = currentStep === 6 ? rearCamPlug : STEPS[currentStep].beacon;
+        pushRoundedBox(opaque, bPt[0], bPt[1], bPt[2], 0.020, 0.020, 0.020, 0.018, [0.11, 0.45, 0.96, 1.0], 4, 0);
+      }
 
       return {
-        opaqueData: new Float32Array(opaque),
-        transData:  new Float32Array(trans)
+        opaqueData:     new Float32Array(opaque),
+        transGlassData: new Float32Array(transGlass),
+        transPryData:   new Float32Array(transPry)
       };
     }
 
     function uploadMeshesIfNeeded() {
       if (!meshDirty || !gl) return;
-      const { opaqueData, transData } = buildSceneMeshes();
+      const { opaqueData, transGlassData, transPryData } = buildSceneMeshes();
       gl.bindBuffer(gl.ARRAY_BUFFER, vboOpaque);
       gl.bufferData(gl.ARRAY_BUFFER, opaqueData, gl.STATIC_DRAW);
-      cachedOpaqueVerts = opaqueData.length / 11;
+      cachedOpaqueVerts = opaqueData.length / 12;
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, vboTrans);
-      gl.bufferData(gl.ARRAY_BUFFER, transData, gl.STATIC_DRAW);
-      cachedTransVerts = transData.length / 11;
+      gl.bindBuffer(gl.ARRAY_BUFFER, vboTransGlass);
+      gl.bufferData(gl.ARRAY_BUFFER, transGlassData, gl.STATIC_DRAW);
+      cachedTransGlassVerts = transGlassData.length / 12;
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, vboTransPry);
+      gl.bufferData(gl.ARRAY_BUFFER, transPryData, gl.STATIC_DRAW);
+      cachedTransPryVerts = transPryData.length / 12;
+
       meshDirty = false;
     }
 
@@ -2065,7 +2644,6 @@
       }
       gl.viewport(0, 0, W, H);
 
-      // Bright Showroom Light Mode Studio Background (#eef3fa)
       gl.clearColor(0.933, 0.953, 0.980, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -2077,14 +2655,14 @@
         cam.ty + cam.dist * Math.sin(cam.el),
         cam.tz + cam.dist * Math.cos(cam.el) * Math.sin(cam.az)
       ];
-      const proj = mat4Perspective(0.66, W / H, 0.08, 30.0);
+      const proj = mat4Perspective(0.64, W / H, 0.035, 26.0);
       const view = mat4LookAt(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
       const mvp  = mat4Mul(proj, view);
 
       gl.uniformMatrix4fv(uMVPLoc, false, mvp);
       gl.uniform3fv(uEyeLoc, new Float32Array(eye));
 
-      const stride = 11 * 4;
+      const stride = 12 * 4;
       const bindAndDraw = (buf, vertCount) => {
         if (vertCount <= 0) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -2096,35 +2674,44 @@
         gl.vertexAttribPointer(aColLoc, 4, gl.FLOAT, false, stride, 24);
         gl.enableVertexAttribArray(aMatLoc);
         gl.vertexAttribPointer(aMatLoc, 1, gl.FLOAT, false, stride, 40);
+        gl.enableVertexAttribArray(aAOLoc);
+        gl.vertexAttribPointer(aAOLoc, 1, gl.FLOAT, false, stride, 44);
         gl.drawArrays(gl.TRIANGLES, 0, vertCount);
       };
 
-      // Pass 1: Opaque bodywork, wheels, interior, airbag & cable
+      // Pass 1: Opaque multi-panel bodywork, 3D clips, blue POM pry tool, interior, airbag & cable
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       bindAndDraw(vboOpaque, cachedOpaqueVerts);
 
-      // Pass 2: Transparent studio shadows, laminated glass, X-Ray roof & active cyan pry overlays
+      // Pass 2: View-Aware Ordered Transparent Passes (Exterior vs Interior Cabin Eye)
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
-      bindAndDraw(vboTrans, cachedTransVerts);
+      const eyeOutside = (Math.abs(eye[2]) > 0.86 || eye[1] > 1.86 || eye[0] < -1.68 || eye[0] > 2.34);
+      if (eyeOutside) {
+        bindAndDraw(vboTransPry,   cachedTransPryVerts);
+        bindAndDraw(vboTransGlass, cachedTransGlassVerts);
+      } else {
+        bindAndDraw(vboTransGlass, cachedTransGlassVerts);
+        bindAndDraw(vboTransPry,   cachedTransPryVerts);
+      }
       gl.depthMask(true);
     }
 
-    // Smooth Animation Loop (Marks meshDirty only when tailgate or pry trim animates!)
+    // Smooth Animation Loop
     let animId = null;
     function tick() {
       let dirty = false;
       let daz = targetCam.az - cam.az;
       while (daz >  Math.PI) daz -= Math.PI * 2;
       while (daz < -Math.PI) daz += Math.PI * 2;
-      if (Math.abs(daz) > 0.002) { cam.az += daz * 0.16; dirty = true; }
+      if (Math.abs(daz) > 0.0015) { cam.az += daz * 0.16; dirty = true; }
       else { cam.az = targetCam.az; }
 
       for (const k of ['el', 'dist', 'tx', 'ty', 'tz']) {
         const diff = targetCam[k] - cam[k];
-        if (Math.abs(diff) > 0.002) { cam[k] += diff * 0.16; dirty = true; }
+        if (Math.abs(diff) > 0.0015) { cam[k] += diff * 0.16; dirty = true; }
         else { cam[k] = targetCam[k]; }
       }
       if (Math.abs(targetTailgateOpen - tailgateOpen) > 0.003) {
@@ -2146,7 +2733,7 @@
     }
     function requestRender() { if (!animId) animId = requestAnimationFrame(tick); }
 
-    // Multi-Touch 1-Finger Orbit + 2-Finger Pinch-to-Zoom & Wheel Zoom (Zero Mesh Rebuild = 60 FPS!)
+    // Multi-Touch 1-Finger Orbit + 2-Finger Pinch-to-Zoom & Wheel Zoom (Allows 24 cm Macro Clip Zoom!)
     const activePointers = new Map();
     let prevPinchDist = 0;
 
@@ -2168,14 +2755,14 @@
 
       if (activePointers.size === 1) {
         targetCam.az = cam.az += dx * 0.0075;
-        targetCam.el = cam.el = Math.max(-0.55, Math.min(1.25, cam.el + dy * 0.0065));
+        targetCam.el = cam.el = Math.max(-0.68, Math.min(1.28, cam.el + dy * 0.0065));
         render3D();
       } else if (activePointers.size === 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (prevPinchDist > 8 && dist > 8) {
           const scale = prevPinchDist / dist;
-          cam.dist = targetCam.dist = Math.max(0.75, Math.min(10.5, cam.dist * scale));
+          cam.dist = targetCam.dist = Math.max(0.24, Math.min(10.5, cam.dist * scale));
           render3D();
         }
         prevPinchDist = dist;
@@ -2194,12 +2781,41 @@
       zoomBy(e.deltaY > 0 ? 1.10 : 0.90);
     }, { passive: false });
 
+    function syncClipCamBtn() {
+      const btn = document.getElementById('btn-clip-cam');
+      if (btn) {
+        btn.classList.toggle('active', clipZoomActive);
+        btn.textContent = clipZoomActive ? '↩ Genel Açı' : '🔩 Klipse Yaklaş';
+      }
+      const badge = document.getElementById('hud-view-badge');
+      if (badge && STEPS[currentStep]) {
+        badge.textContent = clipZoomActive
+          ? `🔩 Makro Klips & Levye Görünümü (Adım ${currentStep})`
+          : STEPS[currentStep].viewBadge;
+      }
+    }
+
+    function toggleClipCam() {
+      clipZoomActive = !clipZoomActive;
+      if (clipZoomActive) {
+        const chkClips = document.getElementById('chk-clips');
+        if (chkClips && !chkClips.checked) chkClips.checked = true;
+      }
+      meshDirty = true;
+      targetCam = { ...(clipZoomActive ? STEPS[currentStep].clipCam : STEPS[currentStep].cam) };
+      syncClipCamBtn();
+      requestRender();
+    }
+
     function zoomBy(mult) {
-      targetCam.dist = Math.max(0.75, Math.min(10.5, targetCam.dist * mult));
+      targetCam.dist = Math.max(0.24, Math.min(10.5, targetCam.dist * mult));
       requestRender();
     }
     function resetStepCam() {
+      clipZoomActive = false;
+      meshDirty = true;
       targetCam = { ...STEPS[currentStep].cam };
+      syncClipCamBtn();
       requestRender();
     }
     function onToggleLayer() {
@@ -2385,8 +3001,10 @@
 
     function selectStep(n) {
       currentStep = n;
+      clipZoomActive = false;
       meshDirty = true;
       targetCam = { ...STEPS[n].cam };
+      syncClipCamBtn();
       requestRender();
       renderStepPanel();
       const activeTab = document.getElementById(`tab-${n}`);

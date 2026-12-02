@@ -602,11 +602,11 @@
             </div>
           </div>
 
-          <!-- Cabin 6-Rail Seat Configurator & Sliding/Transforming Multifunction Console-Table Bar -->
+          <!-- Cabin 6-Rail Seat Configurator, Backrest-Table Folding & Sliding/Transforming Multifunction Console-Table Bar -->
           <div style="padding:0.45rem 0.8rem; border-bottom:1px solid #e2e8f0; background-color:#f8fafc; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; font-size:12px;">
-            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-              <label for="sel-seats" style="font-weight:700; color:#334155;">🪑 Koltuk Düzeni:</label>
-              <select id="sel-seats" onchange="onSelectSeatPreset(this.value)" style="padding:0.24rem 0.5rem; border-radius:0.45rem; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12px; font-weight:600; cursor:pointer;">
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <label for="sel-seats" style="font-weight:700; color:#334155;">🪑 Dizilim:</label>
+              <select id="sel-seats" onchange="onSelectSeatPreset(this.value)" style="padding:0.24rem 0.48rem; border-radius:0.45rem; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12px; font-weight:600; cursor:pointer;">
                 <option value="7_std">7 Koltuk (2+2+3 Standart)</option>
                 <option value="7_visavis">7 Koltuk (Vis-à-Vis Konferans)</option>
                 <option value="6_vip">6 Koltuk (2+2+2 VIP Koridor)</option>
@@ -614,12 +614,21 @@
                 <option value="4_limo">4 Koltuk (2+2 Limuzin)</option>
                 <option value="2_cargo">2 Koltuk (Kargo • 6 Ray Açık)</option>
               </select>
+              <label for="sel-seat-fold" style="font-weight:700; color:#1e40af;">📐 Sırtlık / Masa:</label>
+              <select id="sel-seat-fold" onchange="onSelectSeatFold(this.value)" style="padding:0.24rem 0.48rem; border-radius:0.45rem; border:1px solid #2563eb; background:#ffffff; color:#0f172a; font-size:12px; font-weight:600; cursor:pointer;">
+                <option value="upright">Dik (Normal Oturma)</option>
+                <option value="r3c_table">3. Sıra Orta → Masa</option>
+                <option value="r2r_table">2. Sıra Sağ → Masa</option>
+                <option value="r2_tables">2. Sıra İkisi → Masa</option>
+                <option value="lounge_tables">2. Sıra + 3. Orta → Masa</option>
+                <option value="all_flat">Tüm Arka Katlı (Düz Platform)</option>
+              </select>
             </div>
             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
               <button type="button" id="btn-table-mode" onclick="cycleTableMode()" class="toggle-chip" style="border-color:#2563eb; color:#1e40af; font-weight:700;">🧭 Konsol (Alçak)</button>
               <label style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:600; color:#334155;">
                 <span>↔ Masa Rayı:</span>
-                <input id="rng-table" type="range" min="0" max="100" value="0" oninput="onTableSlider(this.value)" style="width:6.5rem; accent-color:#1d4ed8; cursor:pointer;" />
+                <input id="rng-table" type="range" min="0" max="100" value="0" oninput="onTableSlider(this.value)" style="width:6.2rem; accent-color:#1d4ed8; cursor:pointer;" />
                 <span id="lbl-table-pos" style="font-family:monospace; font-weight:700; color:#0f172a; min-width:4.5rem;">Ön Konsol</span>
               </label>
               <button type="button" onclick="focusCabinConfig()" class="toggle-chip" style="font-weight:700;" title="6 Ray, Koltuk ve Masa Görünümüne Odaklan">👁 Kabin İçi</button>
@@ -1114,15 +1123,16 @@
       }
     };
     const seatSlots = [
-      { id: 'r1R', x: -0.74, tx: -0.74, z: -0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.212, armrests: true,  beltSide: 0  },
-      { id: 'r1L', x: -0.74, tx: -0.74, z:  0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.212, armrests: true,  beltSide: 0  },
-      { id: 'r2R', x:  0.30, tx:  0.30, z: -0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.205, armrests: true,  beltSide: -1 },
-      { id: 'r2L', x:  0.30, tx:  0.30, z:  0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.205, armrests: true,  beltSide:  1 },
-      { id: 'r3R', x:  1.42, tx:  1.42, z: -0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.195, armrests: false, beltSide: 0  },
-      { id: 'r3C', x:  1.42, tx:  1.42, z:  0.00, yaw: 0, tyaw: 0, active: true, railHalf: 0.115, wHalf: 0.182, armrests: false, beltSide:  1 },
-      { id: 'r3L', x:  1.42, tx:  1.42, z:  0.49, yaw: 0, tyaw: 0, active: true, railHalf: 0.150, wHalf: 0.195, armrests: false, beltSide: 0  }
+      { id: 'r1R', x: -0.74, tx: -0.74, z: -0.49, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: false, active: true, railHalf: 0.150, wHalf: 0.212, armrests: true,  beltSide: 0  },
+      { id: 'r1L', x: -0.74, tx: -0.74, z:  0.49, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: false, active: true, railHalf: 0.150, wHalf: 0.212, armrests: true,  beltSide: 0  },
+      { id: 'r2R', x:  0.30, tx:  0.30, z: -0.49, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: true,  active: true, railHalf: 0.150, wHalf: 0.205, armrests: true,  beltSide: -1 },
+      { id: 'r2L', x:  0.30, tx:  0.30, z:  0.49, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: true,  active: true, railHalf: 0.150, wHalf: 0.205, armrests: true,  beltSide:  1 },
+      { id: 'r3R', x:  1.42, tx:  1.42, z: -0.49, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: true,  active: true, railHalf: 0.150, wHalf: 0.195, armrests: false, beltSide: 0  },
+      { id: 'r3C', x:  1.42, tx:  1.42, z:  0.00, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: true,  active: true, railHalf: 0.115, wHalf: 0.182, armrests: false, beltSide:  1 },
+      { id: 'r3L', x:  1.42, tx:  1.42, z:  0.49, yaw: 0, tyaw: 0, fold: 0, tfold: 0, hasTrayBack: true,  active: true, railHalf: 0.150, wHalf: 0.195, armrests: false, beltSide: 0  }
     ];
     let seatPresetId = '7_std';
+    let seatFoldMode = 'upright';
     let tableMode = 'console';
     let tableSliderT = 0.0;
     let tableX = -0.74, targetTableX = -0.74;
@@ -1868,7 +1878,7 @@
       // Sliding & Transforming Multifunction Center Console / Table (7T0 861 171 on Twin Center Rails z = +-0.115)
       if (tableMode !== 'removed') {
         const r3CenterSeat = seatSlots[5];
-        const effTableX = r3CenterSeat.active ? Math.min(tableX, r3CenterSeat.x - 0.56) : tableX;
+        const effTableX = r3CenterSeat.active ? Math.min(tableX, r3CenterSeat.x - 0.56 - (r3CenterSeat.fold || 0) * 0.26) : tableX;
         const frontClearance = effTableX < -0.40 ? Math.max(0.0, (effTableX + 0.54) / 0.14) : 1.0;
         const effOpen = tableOpen * frontClearance;
         const topY = 0.585 + effOpen * 0.135;
@@ -1910,10 +1920,10 @@
         }
       }
 
-      // Configurable & 180-Deg Swiveling Individual VW Multivan T7 Seats Mounted Precisely on the 6 Floor Rails
+      // Configurable, 180-Deg Swiveling & 90-Deg Fold-Flat Table Seats Mounted Precisely on the 6 Floor Rails
       for (const s of seatSlots) {
         if (!s.active) continue;
-        const sx = s.x, sz = s.z, yaw = s.yaw;
+        const sx = s.x, sz = s.z, yaw = s.yaw, f = s.fold || 0;
         const cyw = Math.cos(yaw), syw = Math.sin(yaw);
         const loc = (lx, ly, lz) => [sx + lx * cyw - lz * syw, ly, sz + lx * syw + lz * cyw];
         const uXs = [cyw, 0, syw], uZs = [-syw, 0, cyw];
@@ -1929,24 +1939,62 @@
         pushRoundedBox(opaque, cushCtr[0], cushCtr[1], cushCtr[2], 0.218, 0.056, s.wHalf, 0.030, cSeatBolster, 0, 0.06, 1.0, yaw);
         const cushIn = loc(-0.038, 0.552, 0);
         pushRoundedBox(opaque, cushIn[0], cushIn[1], cushIn[2], 0.168, 0.034, s.wHalf * 0.68, 0.018, cSeatCenter, 0, 0.06, 1.0, yaw);
-        const backCtr = loc(0.140, 0.875, 0);
-        pushRoundedBox(opaque, backCtr[0], backCtr[1], backCtr[2], 0.066, 0.305, s.wHalf * 0.95, 0.034, cSeatBolster, 0, 0.20, 1.0, yaw);
-        const backIn = loc(0.124, 0.865, 0);
-        pushRoundedBox(opaque, backIn[0], backIn[1], backIn[2], 0.054, 0.235, s.wHalf * 0.64, 0.020, cSeatCenter, 0, 0.20, 1.0, yaw);
-        if (s.beltSide !== 0) {
-          const bTop = loc(0.145, 1.155, s.beltSide * s.wHalf * 0.72);
-          const bHip = loc(0.045, 0.555, -s.beltSide * s.wHalf * 0.82);
-          pushOrientedBox(opaque, bTop, uXs, [0, 1, 0], uZs, 0.028, 0.020, 0.028, cSatinBlack, 0, 0.92);
-          pushTube(opaque, [bTop, loc(0.095, 0.86, 0), bHip], 0.007, cGlossBlack, 6, 0);
+
+        const ang = -0.17 + f * 1.72;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const uBx = [ca * cyw, sa, ca * syw];
+        const uBy = [-sa * cyw, ca, -sa * syw];
+        const uBz = uZs;
+        const hingeW = loc(0.136 - f * 0.018, 0.586 + f * 0.048, 0);
+        const bPt = (r, sp, w) => [
+          hingeW[0] + uBx[0]*r + uBy[0]*sp + uBz[0]*w,
+          hingeW[1] + uBx[1]*r + uBy[1]*sp + uBz[1]*w,
+          hingeW[2] + uBx[2]*r + uBy[2]*sp + uBz[2]*w
+        ];
+
+        const backCtr = bPt(0.0, 0.285, 0);
+        pushRoundedBox(opaque, backCtr[0], backCtr[1], backCtr[2], 0.056, 0.285, s.wHalf * 0.95, 0.030, cSeatBolster, 0, -ang, 1.0, yaw);
+        const backIn = bPt(-0.016, 0.275, 0);
+        pushRoundedBox(opaque, backIn[0], backIn[1], backIn[2], 0.044, 0.220, s.wHalf * 0.64, 0.018, cSeatCenter, 0, -ang, 1.0, yaw);
+
+        if (s.hasTrayBack) {
+          pushOrientedBox(opaque, bPt(0.054, 0.285, 0), uBx, uBy, uBz, 0.005, 0.244, s.wHalf * 0.86, cSatinBlack, 0, 0.92);
+          pushOrientedBox(opaque, bPt(0.058, 0.285, 0), uBx, uBy, uBz, 0.0025, 0.224, s.wHalf * 0.78, [0.09, 0.11, 0.14, 1.0], 0, 0.84);
+          for (const rSide of [-1, 1]) {
+            pushOrientedBox(opaque, bPt(0.061, 0.285, rSide * s.wHalf * 0.81), uBx, uBy, uBz, 0.0045, 0.238, 0.011, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
+          }
+          pushOrientedBox(opaque, bPt(0.061, 0.054, 0), uBx, uBy, uBz, 0.0045, 0.011, s.wHalf * 0.84, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
+          pushOrientedBox(opaque, bPt(0.061, 0.516, 0), uBx, uBy, uBz, 0.0045, 0.011, s.wHalf * 0.84, [0.22, 0.26, 0.32, 1.0], 0, 0.94);
+          pushOrientedBox(opaque, bPt(0.063, 0.084, 0), uBx, uBy, uBz, 0.0022, 0.0055, s.wHalf * 0.72, cChrome, 3);
+          pushOrientedBox(opaque, bPt(0.061, 0.142, 0), uBx, uBy, uBz, 0.0030, 0.0075, s.wHalf * 0.62, [0.03, 0.04, 0.06, 1.0], 0, 0.35);
+          for (const cSide of [-1, 1]) {
+            const cw = cSide * s.wHalf * 0.43;
+            pushOrientedBox(opaque, bPt(0.060, 0.430, cw), uBx, uBy, uBz, 0.0030, 0.030, 0.030, [0.03, 0.04, 0.06, 1.0], 0, 0.30);
+            const cupRing = [];
+            for (let ic = 0; ic <= 12; ic++) {
+              const a2 = (ic / 12) * Math.PI * 2;
+              cupRing.push(bPt(0.064, 0.430 + Math.cos(a2) * 0.033, cw + Math.sin(a2) * 0.033));
+            }
+            pushTube(opaque, cupRing, 0.0032, cChrome, 6, 3);
+          }
+          pushOrientedBox(opaque, bPt(0.056, 0.022, 0), uBx, uBy, uBz, 0.0035, 0.012, 0.020, [0.88, 0.20, 0.20, 1.0], 0, 0.95);
         }
-        pushTube(opaque, [loc(0.188, 1.15, -0.058), loc(0.208, 1.25, -0.058)], 0.007, cChrome, 6, 3);
-        pushTube(opaque, [loc(0.188, 1.15,  0.058), loc(0.208, 1.25,  0.058)], 0.007, cChrome, 6, 3);
-        const hrCtr = loc(0.198, 1.288, 0);
-        pushRoundedBox(opaque, hrCtr[0], hrCtr[1], hrCtr[2], 0.050, 0.082, 0.112, 0.026, cSeatBolster, 0, 0.14, 1.0, yaw);
+
+        if (s.beltSide !== 0) {
+          const bTop = bPt(-0.004, 0.555, s.beltSide * s.wHalf * 0.72);
+          const bHip = loc(0.045, 0.555, -s.beltSide * s.wHalf * 0.82);
+          pushOrientedBox(opaque, bTop, uBx, uBy, uBz, 0.022, 0.018, 0.026, cSatinBlack, 0, 0.92);
+          pushTube(opaque, [bTop, bPt(-0.050, 0.275, 0), bHip], 0.0065, cGlossBlack, 6, 0);
+        }
+        const hrExt = 0.092 - f * 0.046;
+        pushTube(opaque, [bPt(0.004, 0.555, -0.058), bPt(0.004, 0.555 + hrExt, -0.058)], 0.007, cChrome, 6, 3);
+        pushTube(opaque, [bPt(0.004, 0.555,  0.058), bPt(0.004, 0.555 + hrExt,  0.058)], 0.007, cChrome, 6, 3);
+        const hrCtr = bPt(-0.004, 0.555 + hrExt + 0.038, 0);
+        pushRoundedBox(opaque, hrCtr[0], hrCtr[1], hrCtr[2], 0.046, 0.076, 0.110, 0.024, cSeatBolster, 0, -ang + 0.06, 1.0, yaw);
         if (s.armrests) {
           for (const aSide of [-1, 1]) {
-            const armPos = loc(0.02, 0.765, aSide * (s.wHalf + 0.024));
-            pushRoundedBox(opaque, armPos[0], armPos[1], armPos[2], 0.148, 0.026, 0.022, 0.012, cSeatBolster, 0, 0.04, 1.0, yaw);
+            const armPos = loc(0.02 - f * 0.02, 0.765 - f * 0.155, aSide * (s.wHalf + 0.024));
+            pushRoundedBox(opaque, armPos[0], armPos[1], armPos[2], 0.148, 0.025, 0.022, 0.012, cSeatBolster, 0, 0.04, 1.0, yaw);
           }
         }
       }
@@ -3425,6 +3473,12 @@
         } else if (s.yaw !== s.tyaw) {
           s.yaw = s.tyaw; meshDirty = true;
         }
+        if (Math.abs(s.tfold - s.fold) > 0.003) {
+          s.fold += (s.tfold - s.fold) * 0.15;
+          meshDirty = true; dirty = true;
+        } else if (s.fold !== s.tfold) {
+          s.fold = s.tfold; meshDirty = true;
+        }
       }
 
       if (Math.abs(targetPryOpen - pryOpen) > 0.003) {
@@ -3500,13 +3554,15 @@
           lbl.textContent = 'Çıkarıldı';
         } else {
           const r3c = seatSlots[5];
-          const ex = r3c.active ? Math.min(targetTableX, r3c.tx - 0.56) : targetTableX;
+          const ex = r3c.active ? Math.min(targetTableX, r3c.tx - 0.56 - (r3c.tfold || 0) * 0.26) : targetTableX;
           lbl.textContent = ex < -0.35 ? 'Ön Konsol'
                           : ex <  0.52 ? '2. Sıra'
                           : ex <  1.10 ? 'Konferans'
                                        : '3. Sıra';
         }
       }
+      const selFold = document.getElementById('sel-seat-fold');
+      if (selFold && selFold.value !== seatFoldMode) selFold.value = seatFoldMode;
     }
 
     function ensureCabinVisible() {
@@ -3520,6 +3576,45 @@
       }
     }
 
+    function applySeatFoldTargets(mode, ensureActive = false) {
+      seatFoldMode = mode;
+      const fMap = {
+        upright:       [0, 0, 0, 0, 0],
+        r3c_table:     [0, 0, 0, 1, 0],
+        r2r_table:     [1, 0, 0, 0, 0],
+        r2_tables:     [1, 1, 0, 0, 0],
+        lounge_tables: [1, 1, 0, 1, 0],
+        all_flat:      [1, 1, 1, 1, 1]
+      }[mode] || [0, 0, 0, 0, 0];
+      for (let i = 0; i < 5; i++) {
+        seatSlots[2 + i].tfold = fMap[i];
+        if (ensureActive && fMap[i] > 0 && !seatSlots[2 + i].active) {
+          seatSlots[2 + i].active = true;
+        }
+      }
+    }
+
+    function onSelectSeatFold(mode) {
+      applySeatFoldTargets(mode, true);
+      if (mode !== 'upright' && seatSlots[2].tyaw > 0.5 && (mode === 'r2r_table' || mode === 'r2_tables' || mode === 'lounge_tables' || mode === 'all_flat')) {
+        seatSlots[2].tyaw = seatSlots[3].tyaw = 0;
+      }
+      ensureCabinVisible();
+      const foldLabels = {
+        upright:       'Tüm Koltuk Sırtlıkları Dik (Normal Oturma)',
+        r3c_table:     '3. Sıra Orta Koltuk → Bardaklıklı Sırtlık Masası',
+        r2r_table:     '2. Sıra Sağ Koltuk → Sırtlık Masası & Kolay Geçiş',
+        r2_tables:     '2. Sıra İki Koltuk → Çift Sırtlık Masası Modu',
+        lounge_tables: '2. Sıra + 3. Sıra Orta → 3× Sırtlık Masası Açık',
+        all_flat:      'Tüm Arka Koltuklar 90° Katlı (Düz Yük & Kamp Düzlemi)'
+      };
+      const pryBadge = document.getElementById('hud-pry-badge');
+      if (pryBadge && foldLabels[mode]) pryBadge.textContent = foldLabels[mode];
+      syncTableUI();
+      meshDirty = true;
+      requestRender();
+    }
+
     function onSelectSeatPreset(presetId) {
       const cfg = SEAT_CONFIGS[presetId];
       if (!cfg) return;
@@ -3531,6 +3626,11 @@
       seatSlots[4].tx = seatSlots[6].tx = cfg.r3Side.x;
       seatSlots[5].active = cfg.r3Center.active;
       seatSlots[5].tx = cfg.r3Center.x;
+      if (presetId === '7_visavis' && (seatFoldMode === 'r2r_table' || seatFoldMode === 'r2_tables' || seatFoldMode === 'lounge_tables' || seatFoldMode === 'all_flat')) {
+        applySeatFoldTargets('upright', false);
+      } else {
+        applySeatFoldTargets(seatFoldMode, false);
+      }
       if (cfg.suggestTable) {
         const rng = document.getElementById('rng-table');
         if (rng) rng.value = String(cfg.suggestTable.slider);

@@ -588,6 +588,14 @@
                 <span>Airbag</span>
               </label>
               <label class="toggle-chip">
+                <input id="chk-front-doors" type="checkbox" onchange="toggleFrontDoors()" style="accent-color:#1d4ed8;" />
+                <span>Ön Kapılar</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="chk-sliding-doors" type="checkbox" onchange="toggleSlidingDoors()" style="accent-color:#1d4ed8;" />
+                <span>Sürgülü Kapılar</span>
+              </label>
+              <label class="toggle-chip">
                 <input id="chk-tailgate" type="checkbox" onchange="toggleTailgate()" style="accent-color:#1d4ed8;" />
                 <span>Bagajı Aç</span>
               </label>
@@ -1037,6 +1045,8 @@
 
     let currentStep = 1;
     let completed = new Set();
+    let frontDoorsOpen = 0, targetFrontDoorsOpen = 0;
+    let slidingDoorsOpen = 0, targetSlidingDoorsOpen = 0;
     let tailgateOpen = 0, targetTailgateOpen = 0;
     let pryOpen = 1, targetPryOpen = 1;
     let clipZoomActive = false;
@@ -1789,17 +1799,20 @@
         }
       }
 
-      // Sculpted Interior Door Cards (Front Doors + Sliding Doors + Rear Quarter Trim + Armrests)
+      // Fixed Rear Quarter Interior Wall + Structural Doorway Jambs & Chrome Sill Plates (visible when doors open!)
       for (const side of [-1, 1]) {
         const zIn = side * 0.865;
-        pushBox(opaque, -1.12, 0.34, zIn, -0.14, 1.13, zIn + side * 0.026, cDashMid, 0, 0.88);
-        pushBox(opaque, -0.06, 0.34, zIn,  1.15, 1.13, zIn + side * 0.026, cDashMid, 0, 0.88);
-        pushBox(opaque,  1.22, 0.34, zIn,  2.22, 1.13, zIn + side * 0.026, cDashUpper, 0, 0.86);
-        // Sculpted interior door armrests & ambient silver trim strips
-        pushRoundedBox(opaque, -0.58, 0.79, side * 0.838, 0.28, 0.032, 0.032, 0.014, cDashUpper, 0, 0);
-        pushBox(opaque, -1.04, 0.93, side * 0.858, -0.18, 0.946, side * 0.864, cChrome, 3);
-        // Sun visors mounted on front headliner header
+        pushBox(opaque, 1.22, 0.34, zIn, 2.22, 1.13, zIn + side * 0.026, cDashUpper, 0, 0.86);
         pushRoundedBox(opaque, -0.99, 1.778, side * 0.43, 0.085, 0.012, 0.185, 0.008, cHeadliner, 0, 0.10);
+        pushBox(opaque, -1.155, 0.275, side*0.870, -1.078, 1.168, side*0.922, cSatinBlack, 0, 0.76);
+        pushBox(opaque, -0.162, 0.275, side*0.870, -0.052, 1.168, side*0.922, cSatinBlack, 0, 0.78);
+        pushBox(opaque,  1.148, 0.275, side*0.870,  1.242, 1.168, side*0.922, cSatinBlack, 0, 0.78);
+        pushBox(opaque, -0.135, 0.765, side*0.920, -0.112, 0.805, side*0.930, cChrome, 3);
+        pushBox(opaque,  1.155, 0.765, side*0.920,  1.178, 0.805, side*0.930, cChrome, 3);
+        pushBox(opaque, -1.080, 0.268, side*0.840, -0.155, 0.318, side*0.918, cSatinBlack, 0, 0.72);
+        pushBox(opaque, -0.055, 0.262, side*0.825,  1.150, 0.312, side*0.918, cSatinBlack, 0, 0.70);
+        pushBox(opaque, -0.920, 0.319, side*0.878, -0.300, 0.324, side*0.910, cChrome, 3);
+        pushBox(opaque,  0.080, 0.313, side*0.868,  0.960, 0.318, side*0.910, cChrome, 3);
       }
       // Driver-Side A-Pillar Interior Trim + Driver/Passenger C & D-Pillar Interior Trims
       const drvAGrid = [
@@ -2006,15 +2019,44 @@
         };
       };
 
-      // Build 4 Individual Stamped Side Panels per Flank (Two-Tone Split right at Bulli Shoulder Crease!)
+      // Hinged Front Door Transform (A2 Pillar Hinge x = -1.085, z = side * 0.932, swings outward up to 57.5 deg)
+      const fdMaxAngle = 1.00;
+      const xformFD = (pt, side) => {
+        if (frontDoorsOpen <= 0.0005) return pt;
+        const hx = -1.085, hz = side * 0.932;
+        const a = side * frontDoorsOpen * fdMaxAngle;
+        const c = Math.cos(a), s = Math.sin(a);
+        const dx = pt[0] - hx, dz = pt[2] - hz;
+        return [hx + dx * c - dz * s, pt[1], hz + dx * s + dz * c];
+      };
+      const rotFDDir = (v, side) => {
+        if (frontDoorsOpen <= 0.0005) return v;
+        const a = side * frontDoorsOpen * fdMaxAngle;
+        const c = Math.cos(a), s = Math.sin(a);
+        return [v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c];
+      };
+
+      // VW Multivan T7 2-Stage Sliding Door Transform (9.6 cm outward pop + 95 cm rearward track glide)
+      const sdPopT = Math.min(1.0, slidingDoorsOpen / 0.24);
+      const sdPopOut = sdPopT * (2.0 - sdPopT) * 0.096;
+      const sdSlideT = Math.max(0.0, (slidingDoorsOpen - 0.10) / 0.90);
+      const sdSlideX = sdSlideT * sdSlideT * (3.0 - 2.0 * sdSlideT) * 0.95;
+      const xformSD = (pt, side) => {
+        if (slidingDoorsOpen <= 0.0005) return pt;
+        return [pt[0] + sdSlideX, pt[1], pt[2] + side * sdPopOut];
+      };
+
       const sidePanels = [
-        { x0: -2.360, x1: -1.096, nx: 16, bevStart: false, bevEnd: true  }, // 1. Front Fender
-        { x0: -1.085, x1: -0.117, nx: 12, bevStart: true,  bevEnd: true  }, // 2. Front Door
-        { x0: -0.106, x1:  1.174, nx: 16, bevStart: true,  bevEnd: true  }, // 3. Sliding Door
-        { x0:  1.185, x1:  2.425, nx: 16, bevStart: true,  bevEnd: false }  // 4. Rear Quarter Panel (extends cleanly to tailgate corner!)
+        { x0: -2.360, x1: -1.096, nx: 16, bevStart: false, bevEnd: true,  kind: 'fixed' },
+        { x0: -1.085, x1: -0.117, nx: 12, bevStart: true,  bevEnd: true,  kind: 'frontDoor' },
+        { x0: -0.106, x1:  1.174, nx: 16, bevStart: true,  bevEnd: true,  kind: 'slidingDoor' },
+        { x0:  1.185, x1:  2.425, nx: 16, bevStart: true,  bevEnd: false, kind: 'fixed' }
       ];
 
       for (const side of [-1, 1]) {
+        const applyDoorXform = (pt, kind) =>
+          kind === 'frontDoor' ? xformFD(pt, side) : (kind === 'slidingDoor' ? xformSD(pt, side) : pt);
+
         for (const pnl of sidePanels) {
           const xs = [];
           if (pnl.bevStart) { xs.push({ x: pnl.x0, ins: 0.0065, ao: 0.22 }); xs.push({ x: pnl.x0 + 0.005, ins: 0.001, ao: 0.90 }); }
@@ -2029,28 +2071,113 @@
           const lowGrid = [], upGrid = [], lowAO = [], upAO = [];
           for (const st of xs) {
             const prof = evalFlankStation(st.x, side, st.ins);
-            lowGrid.push(prof.lower);
-            upGrid.push(prof.upper);
+            lowGrid.push(prof.lower.map(p => applyDoorXform(p, pnl.kind)));
+            upGrid.push(prof.upper.map(p => applyDoorXform(p, pnl.kind)));
             lowAO.push(prof.lower.map((_, idx) => idx === 0 ? st.ao * 0.88 : st.ao));
             upAO.push(prof.upper.map((_, idx) => idx === 0 ? st.ao * 0.96 : st.ao));
           }
           pushSmoothGrid(opaque, lowGrid, cPaintLower, 1, side < 0, lowAO);
           pushSmoothGrid(opaque, upGrid,  cPaintUpper, 1, side < 0, upAO);
+
+          const bSegs = 5;
+          for (let i = 0; i < bSegs; i++) {
+            const bx0 = pnl.x0 + (i / bSegs) * (pnl.x1 - pnl.x0);
+            const bx1 = pnl.x0 + ((i + 1) / bSegs) * (pnl.x1 - pnl.x0);
+            const bz0 = side * (0.964 - endTaperAt(bx0) + flareAt(bx0)*0.30);
+            const bz1 = side * (0.964 - endTaperAt(bx1) + flareAt(bx1)*0.30);
+            const by0 = bulliCreaseY(bx0), by1 = bulliCreaseY(bx1);
+            pushQuad(opaque,
+              applyDoorXform([bx0, by0 - 0.008, bz0], pnl.kind),
+              applyDoorXform([bx1, by1 - 0.008, bz1], pnl.kind),
+              applyDoorXform([bx1, by1 + 0.010, bz1 - side*0.002], pnl.kind),
+              applyDoorXform([bx0, by0 + 0.010, bz0 - side*0.002], pnl.kind), cChrome, 3);
+          }
+          const wx0 = Math.max(-1.73, pnl.x0), wx1 = Math.min(2.26, pnl.x1);
+          if (wx1 > wx0 + 0.02) {
+            pushQuad(opaque,
+              applyDoorXform([wx0, 1.164, side*0.935], pnl.kind), applyDoorXform([wx1, 1.164, side*0.935], pnl.kind),
+              applyDoorXform([wx1, 1.175, side*0.933], pnl.kind), applyDoorXform([wx0, 1.175, side*0.933], pnl.kind), cGlossBlack, 0, 0.85);
+            pushQuad(opaque,
+              applyDoorXform([wx0, 1.160, side*0.936], pnl.kind), applyDoorXform([wx1, 1.160, side*0.936], pnl.kind),
+              applyDoorXform([wx1, 1.166, side*0.935], pnl.kind), applyDoorXform([wx0, 1.166, side*0.935], pnl.kind), cChrome, 3);
+          }
         }
 
-        // Deep Body-in-White Recessed Backing Strips Behind All 3 Vertical Door Shut-Lines
-        for (const gx of [-1.0905, -0.1115, 1.1795]) {
-          const yb = archCutY(gx);
+        // 3D Thick Front Door Inner Trim Card, Armrest, Chrome Accent, Shut-Edges & Forged A2 Hinges
+        {
+          const zCard = side * 0.884, zSkin = side * 0.946;
+          const fdQ = (a, b, c, d, col, mat = 0, ao = 1.0) => {
+            if (side < 0) pushQuad(opaque, xformFD(a, side), xformFD(b, side), xformFD(c, side), xformFD(d, side), col, mat, ao);
+            else          pushQuad(opaque, xformFD(b, side), xformFD(a, side), xformFD(d, side), xformFD(c, side), col, mat, ao);
+          };
+          fdQ([-1.072, 0.305, zCard], [-0.130, 0.305, zCard], [-0.130, 0.920, zCard], [-1.072, 0.920, zCard], cDashMid, 0, 0.90);
+          fdQ([-1.072, 0.920, zCard], [-0.130, 0.920, zCard], [-0.130, 1.158, side*0.896], [-1.072, 1.158, side*0.896], cDashUpper, 0, 0.92);
+          fdQ([-1.035, 0.928, zCard - side*0.004], [-0.165, 0.928, zCard - side*0.004], [-0.165, 0.944, zCard - side*0.004], [-1.035, 0.944, zCard - side*0.004], cChrome, 3);
+          pushQuad(opaque, xformFD([-0.118, 0.275, zSkin], side), xformFD([-0.130, 0.305, zCard], side), xformFD([-0.130, 1.158, side*0.896], side), xformFD([-0.118, 1.164, side*0.932], side), cPaintLower, 1, 0.65);
+          pushQuad(opaque, xformFD([-1.072, 0.305, zCard], side), xformFD([-1.084, 0.275, zSkin], side), xformFD([-1.084, 1.164, side*0.932], side), xformFD([-1.072, 1.158, side*0.896], side), cPaintLower, 1, 0.60);
+          pushQuad(opaque, xformFD([-1.084, 0.275, zSkin], side), xformFD([-0.118, 0.275, zSkin], side), xformFD([-0.130, 0.305, zCard], side), xformFD([-1.072, 0.305, zCard], side), cPaintLower, 1, 0.55);
+          const uXfd = rotFDDir([1, 0, 0], side), uZfd = rotFDDir([0, 0, 1], side);
+          pushOrientedBox(opaque, xformFD([-0.58, 0.775, side * 0.856], side), uXfd, [0, 1, 0], uZfd, 0.28, 0.030, 0.028, cDashUpper, 0, 0.92);
+          pushOrientedBox(opaque, xformFD([-0.72, 0.430, side * 0.868], side), uXfd, [0, 1, 0], uZfd, 0.26, 0.075, 0.018, cSatinBlack, 0, 0.55);
+          if (frontDoorsOpen > 0.02) {
+            for (const hy of [0.48, 0.92]) {
+              pushTube(opaque, [[-1.095, hy, side*0.912], xformFD([-1.075, hy, side*0.908], side)], 0.011, cSatinBlack, 6, 0);
+            }
+          }
+          pushOrientedBox(opaque, xformFD([-0.30, 0.972, side*0.955], side), uXfd, [0,1,0], uZfd, 0.072, 0.024, 0.008, cPaintUpper, 1, 0.32);
+          pushOrientedBox(opaque, xformFD([-0.30, 0.972, side*0.972], side), uXfd, [0,1,0], uZfd, 0.098, 0.017, 0.014, cPaintUpper, 1, 1.00);
+          pushOrientedBox(opaque, xformFD([-0.315, 0.973, side*0.986], side), uXfd, [0,1,0], uZfd, 0.063, 0.004, 0.002, cChrome, 3, 1.00);
+          pushTube(opaque, [[-1.02, 1.072, side*0.934], [-1.07, 1.142, side*1.025], [-1.09, 1.152, side*1.052]].map(p => xformFD(p, side)), 0.015, cGlossBlack, 8, 1);
+          pushOrientedBox(opaque, xformFD([-1.116, 1.182, side*1.096], side), uXfd, [0,1,0], uZfd, 0.066, 0.034, 0.086, cPaintUpper, 1, 1.0);
+          pushOrientedBox(opaque, xformFD([-1.112, 1.148, side*1.094], side), uXfd, [0,1,0], uZfd, 0.062, 0.022, 0.082, cGlossBlack, 1, 0.95);
+          pushTube(opaque, [[-1.178, 1.164, side*1.030], [-1.184, 1.166, side*1.110], [-1.165, 1.168, side*1.174]].map(p => xformFD(p, side)), 0.0042, cHeadlight, 6, 4);
+          pushQuad(opaque,
+            xformFD([-1.048, 1.138, side*1.032], side), xformFD([-1.048, 1.138, side*1.158], side),
+            xformFD([-1.048, 1.188, side*1.158], side), xformFD([-1.048, 1.188, side*1.032], side), cChrome, 3);
+        }
+
+        // 3D Thick Sliding Side Door Inner Trim Card, Shut-Edges, Exterior Handle & Track Swing-Arm Carriers
+        {
+          const zCard = side * 0.892, zSkin = side * 0.948;
+          const sdQ = (a, b, c, d, col, mat = 0, ao = 1.0) => {
+            if (side < 0) pushQuad(opaque, xformSD(a, side), xformSD(b, side), xformSD(c, side), xformSD(d, side), col, mat, ao);
+            else          pushQuad(opaque, xformSD(b, side), xformSD(a, side), xformSD(d, side), xformSD(c, side), col, mat, ao);
+          };
+          sdQ([-0.092, 0.305, zCard], [1.160, 0.305, zCard], [1.160, 0.920, zCard], [-0.092, 0.920, zCard], cDashMid, 0, 0.90);
+          sdQ([-0.092, 0.920, zCard], [1.160, 0.920, zCard], [1.160, 1.158, side*0.902], [-0.092, 1.158, side*0.902], cDashUpper, 0, 0.92);
+          sdQ([-0.040, 0.928, zCard - side*0.004], [1.110, 0.928, zCard - side*0.004], [1.110, 0.944, zCard - side*0.004], [-0.040, 0.944, zCard - side*0.004], cChrome, 3);
+          pushQuad(opaque, xformSD([-0.092, 0.305, zCard], side), xformSD([-0.105, 0.275, zSkin], side), xformSD([-0.105, 1.164, side*0.932], side), xformSD([-0.092, 1.158, side*0.902], side), cPaintLower, 1, 0.68);
+          pushQuad(opaque, xformSD([ 1.173, 0.275, zSkin], side), xformSD([ 1.160, 0.305, zCard], side), xformSD([ 1.160, 1.158, side*0.902], side), xformSD([ 1.173, 1.164, side*0.932], side), cPaintLower, 1, 0.68);
+          pushQuad(opaque, xformSD([-0.105, 0.275, zSkin], side), xformSD([ 1.173, 0.275, zSkin], side), xformSD([ 1.160, 0.305, zCard], side), xformSD([-0.092, 0.305, zCard], side), cPaintLower, 1, 0.55);
+          pushRoundedBox(opaque, ...xformSD([0.08, 0.82, side * 0.874], side), 0.022, 0.085, 0.016, 0.010, cDashUpper, 0);
+          pushRoundedBox(opaque, ...xformSD([0.14, 0.972, side*0.955], side), 0.072, 0.024, 0.008, 0.006, cPaintUpper, 1, 0, 0.32);
+          pushRoundedBox(opaque, ...xformSD([0.14, 0.972, side*0.972], side), 0.098, 0.017, 0.014, 0.008, cPaintUpper, 1, 0, 1.0);
+          pushOrientedBox(opaque, xformSD([0.125, 0.973, side*0.986], side), [1,0,0], [0,1,0], [0,0,1], 0.063, 0.004, 0.002, cChrome, 3);
+          if (slidingDoorsOpen > 0.02) {
+            const trkX = Math.min(2.18, 1.185 + sdSlideX);
+            pushTube(opaque, [xformSD([1.14, 1.138, side*0.915], side), [trkX, 1.138, side*0.930]], 0.009, cSatinBlack, 6, 0);
+            pushTube(opaque, [xformSD([0.02, 0.295, side*0.905], side), [0.02 + sdSlideX, 0.295, side*0.895]], 0.009, cSatinBlack, 6, 0);
+          }
+        }
+
+        if (frontDoorsOpen < 0.02) {
+          const gx = -1.0905, yb = archCutY(gx);
+          pushQuad(opaque, [gx - 0.009, yb, side * 0.935], [gx + 0.009, yb, side * 0.935], [gx + 0.009, 1.166, side * 0.924], [gx - 0.009, 1.166, side * 0.924], cShutLine, 0, 0.12);
+        }
+        if (frontDoorsOpen < 0.02 && slidingDoorsOpen < 0.02) {
+          const gx = -0.1115, yb = archCutY(gx);
+          pushQuad(opaque, [gx - 0.009, yb, side * 0.935], [gx + 0.009, yb, side * 0.935], [gx + 0.009, 1.166, side * 0.924], [gx - 0.009, 1.166, side * 0.924], cShutLine, 0, 0.12);
+        }
+        if (slidingDoorsOpen < 0.02) {
+          const gx = 1.1795, yb = archCutY(gx);
           pushQuad(opaque, [gx - 0.009, yb, side * 0.935], [gx + 0.009, yb, side * 0.935], [gx + 0.009, 1.166, side * 0.924], [gx - 0.009, 1.166, side * 0.924], cShutLine, 0, 0.12);
         }
 
-        // Rear D-Pillar / Trunk Aperture Return Jamb (Seals Rear Quarter to Tailgate with 0 Corner Slit!)
         pushQuadAO(opaque,
           [2.425, 0.510, side * 0.886], [2.425, 1.168, side * 0.876],
           [2.408, 1.168, side * 0.815], [2.408, 0.510, side * 0.815],
           cSatinBlack, 0, 0.82, 0.82, 0.30, 0.30);
 
-        // Crisp Bumper-to-Fender Diagonal Shut-Line Seams + Fuel / eHybrid Port Flaps
         const fSeamPts = [], rSeamPts = [];
         for (let i = 0; i <= 8; i++) {
           const xf = -1.967 - (i / 8) * 0.393;
@@ -2069,10 +2196,8 @@
           pushTube(opaque, [[fx0,fy0,fz],[fx1,fy0,fz],[fx1,fy1,fz],[fx0,fy1,fz],[fx0,fy0,fz]], 0.0020, cShutLine, 5, 0, 0.22);
         }
 
-        // Sculpted Side Rocker Sill Skirt + Satin-Black Aero Underbody Lip
         pushQuadAO(opaque, [-1.16, 0.232, side*0.900], [1.16, 0.232, side*0.900], [1.16, 0.280, side*0.925], [-1.16, 0.280, side*0.925], cSatinBlack, 0, 0.45, 0.45, 0.90, 0.90);
 
-        // Sculpted 3D Flared Wheel-Arch Lips & Deep Dark Inner Fender Liners
         for (const wx of [-1.562, 1.562]) {
           const aSegs = 26;
           for (let i = 0; i < aSegs; i++) {
@@ -2087,36 +2212,7 @@
           }
         }
 
-        // Signature Full-Length Chrome Bulli Beltline Strip + Chrome Window Waistline Moulding + Sliding-Door Track
-        const bulliPts = [];
-        for (let i = 0; i <= 14; i++) {
-          const bx = -2.360 + (i / 14) * (2.425 - (-2.360));
-          bulliPts.push([bx, bulliCreaseY(bx), side * (0.964 - endTaperAt(bx) + flareAt(bx)*0.30)]);
-        }
-        for (let i = 0; i < bulliPts.length - 1; i++) {
-          const p0 = bulliPts[i], p1 = bulliPts[i+1];
-          pushQuad(opaque, [p0[0], p0[1]-0.008, p0[2]], [p1[0], p1[1]-0.008, p1[2]], [p1[0], p1[1]+0.010, p1[2]-side*0.002], [p0[0], p0[1]+0.010, p0[2]-side*0.002], cChrome, 3);
-        }
-        // Satin-Black EPDM + Chrome Lower Window Beltline Weatherstrip (A1-Pillar to D-Pillar)
-        pushQuad(opaque, [-1.73, 1.164, side*0.935], [2.26, 1.164, side*0.935], [2.26, 1.175, side*0.933], [-1.73, 1.175, side*0.933], cGlossBlack, 0, 0.85);
-        pushQuad(opaque, [-1.73, 1.160, side*0.936], [2.26, 1.160, side*0.936], [2.26, 1.166, side*0.935], [-1.73, 1.166, side*0.935], cChrome, 3);
-        // Flush Gloss-Black Sliding Door Track Cover
-        pushQuadAO(opaque, [1.185, 1.125, side*0.936], [2.20, 1.132, side*0.934], [2.20, 1.154, side*0.932], [1.185, 1.148, side*0.934], cGlossBlack, 1, 0.35, 0.35, 0.65, 0.65);
-
-        // Recessed Door Handle Finger Bowls + Sculpted Two-Tone Pull Handles
-        for (const hx of [-0.30, 0.14]) {
-          pushRoundedBox(opaque, hx, 0.972, side*0.955, 0.072, 0.024, 0.008, 0.006, cPaintUpper, 1, 0, 0.32);
-          pushRoundedBox(opaque, hx, 0.972, side*0.972, 0.098, 0.017, 0.014, 0.008, cPaintUpper, 1, 0, 1.0);
-          pushBox(opaque, hx - 0.078, 0.970, side*0.984, hx + 0.048, 0.976, side*0.987, cChrome, 3);
-        }
-
-        // Authentic T7 Door-Mounted Aero Flag Wing Mirrors (Two-Piece Upper Painted Cap + Gloss-Black Base + LED Strip)
-        pushTube(opaque, [[-1.02, 1.072, side*0.934], [-1.07, 1.142, side*1.025], [-1.09, 1.152, side*1.052]], 0.015, cGlossBlack, 8, 1);
-        pushRoundedBox(opaque, -1.116, 1.182, side*1.096, 0.068, 0.036, 0.088, 0.024, cPaintUpper, 1, -0.12);
-        pushRoundedBox(opaque, -1.112, 1.148, side*1.094, 0.064, 0.024, 0.084, 0.016, cGlossBlack, 1, -0.08);
-        pushTube(opaque, [[-1.178, 1.164, side*1.030], [-1.184, 1.166, side*1.110], [-1.165, 1.168, side*1.174]], 0.0042, cHeadlight, 6, 4);
-        pushRoundedBox(opaque, -1.062, 1.162, side*1.095, 0.010, 0.028, 0.072, 0.008, cGlossBlack, 0, 0, 0.35);
-        pushQuad(opaque, [-1.050, 1.138, side*1.032], [-1.050, 1.138, side*1.158], [-1.050, 1.188, side*1.158], [-1.050, 1.188, side*1.032], cChrome, 3);
+        pushQuadAO(opaque, [1.185, 1.125, side*0.936], [2.20, 1.132, side*0.934], [2.20, 1.154, side*0.932], [1.185, 1.148, side*0.934], cGlossBlack, 1, 0.25, 0.25, 0.55, 0.55);
       }
 
       // CONTINUOUS 3D WRAPAROUND FRONT BUMPER & AERO FASCIA (Wheel-Arch to Wheel-Arch, Zero Flat Corner!)
@@ -2362,11 +2458,11 @@
       };
 
       // Helper for flush automotive window with gloss-black ceramic frit perimeter band
-      const pushFramedWindowQuad = (pB0, pB1, pT1, pT0, colGlass, topFritT = 0.085, botFritT = 0.035) => {
+      const pushFramedWindowQuad = (pB0, pB1, pT1, pT0, colGlass, topFritT = 0.085, botFritT = 0.035, sideFritT = 0.042) => {
         const mB0 = lerp3(pB0, pT0, botFritT), mB1 = lerp3(pB1, pT1, botFritT);
         const mT0 = lerp3(pT0, pB0, topFritT), mT1 = lerp3(pT1, pB1, topFritT);
-        const iB0 = lerp3(mB0, mB1, 0.025),    iB1 = lerp3(mB1, mB0, 0.025);
-        const iT0 = lerp3(mT0, mT1, 0.025),    iT1 = lerp3(mT1, mT0, 0.025);
+        const iB0 = lerp3(mB0, mB1, sideFritT), iB1 = lerp3(mB1, mB0, sideFritT);
+        const iT0 = lerp3(mT0, mT1, sideFritT), iT1 = lerp3(mT1, mT0, sideFritT);
         pushQuad(transGlass, iB0, iB1, iT1, iT0, colGlass, 2);
         pushQuad(upperArr, mT0, mT1, pT1, pT0, cWindowFrit, 1);
         pushQuad(upperArr, pB0, pB1, mB1, mB0, cWindowFrit, 1);
@@ -2429,13 +2525,13 @@
         pushQuad(upperArr, qB0, qB1, lerp3(qB1,qT,0.06), lerp3(qB0,qT,0.06), cWindowFrit, 1);
         const topFrit = xray ? 0.065 : 0.145;
         if (side > 0) {
-          pushFramedWindowQuad([-1.08,1.172,zB], [-0.16,1.172,zB], [-0.16,1.832,zR], [-0.98,1.816,zR], cGlassFront,   topFrit, 0.032);
-          pushFramedWindowQuad([-0.05,1.172,zB], [ 1.14,1.172,zB], [ 1.14,1.845,zR], [-0.05,1.836,zR], cGlassPrivacy, topFrit, 0.032);
-          pushFramedWindowQuad([ 1.25,1.172,zB], [ 2.24,1.172,zB], [ 2.14,1.848,zR], [ 1.25,1.845,zR], cGlassPrivacy, topFrit, 0.032);
+          pushFramedWindowQuad(xformFD([-1.085,1.168,zB], side), xformFD([-0.120,1.168,zB], side), xformFD([-0.120,1.832,zR], side), xformFD([-0.985,1.816,zR], side), cGlassFront,   topFrit, 0.032, 0.052);
+          pushFramedWindowQuad(xformSD([-0.100,1.168,zB], side), xformSD([ 1.168,1.168,zB], side), xformSD([ 1.168,1.845,zR], side), xformSD([-0.100,1.836,zR], side), cGlassPrivacy, topFrit, 0.032, 0.048);
+          pushFramedWindowQuad([ 1.25,1.172,zB], [ 2.24,1.172,zB], [ 2.14,1.848,zR], [ 1.25,1.845,zR], cGlassPrivacy, topFrit, 0.032, 0.028);
         } else {
-          pushFramedWindowQuad([-0.16,1.172,zB], [-1.08,1.172,zB], [-0.98,1.816,zR], [-0.16,1.832,zR], cGlassFront,   topFrit, 0.032);
-          pushFramedWindowQuad([ 1.14,1.172,zB], [-0.05,1.172,zB], [-0.05,1.836,zR], [ 1.14,1.845,zR], cGlassPrivacy, topFrit, 0.032);
-          pushFramedWindowQuad([ 2.24,1.172,zB], [ 1.25,1.172,zB], [ 1.25,1.845,zR], [ 2.14,1.848,zR], cGlassPrivacy, topFrit, 0.032);
+          pushFramedWindowQuad(xformFD([-0.120,1.168,zB], side), xformFD([-1.085,1.168,zB], side), xformFD([-0.985,1.816,zR], side), xformFD([-0.120,1.832,zR], side), cGlassFront,   topFrit, 0.032, 0.052);
+          pushFramedWindowQuad(xformSD([ 1.168,1.168,zB], side), xformSD([-0.100,1.168,zB], side), xformSD([-0.100,1.836,zR], side), xformSD([ 1.168,1.845,zR], side), cGlassPrivacy, topFrit, 0.032, 0.048);
+          pushFramedWindowQuad([ 2.24,1.172,zB], [ 1.25,1.172,zB], [ 1.25,1.845,zR], [ 2.14,1.848,zR], cGlassPrivacy, topFrit, 0.032, 0.028);
         }
       }
 
@@ -3066,6 +3162,18 @@
         if (Math.abs(diff) > 0.0015) { cam[k] += diff * 0.16; dirty = true; }
         else { cam[k] = targetCam[k]; }
       }
+      if (Math.abs(targetFrontDoorsOpen - frontDoorsOpen) > 0.003) {
+        frontDoorsOpen += (targetFrontDoorsOpen - frontDoorsOpen) * 0.15;
+        meshDirty = true; dirty = true;
+      } else if (frontDoorsOpen !== targetFrontDoorsOpen) {
+        frontDoorsOpen = targetFrontDoorsOpen; meshDirty = true;
+      }
+      if (Math.abs(targetSlidingDoorsOpen - slidingDoorsOpen) > 0.003) {
+        slidingDoorsOpen += (targetSlidingDoorsOpen - slidingDoorsOpen) * 0.14;
+        meshDirty = true; dirty = true;
+      } else if (slidingDoorsOpen !== targetSlidingDoorsOpen) {
+        slidingDoorsOpen = targetSlidingDoorsOpen; meshDirty = true;
+      }
       if (Math.abs(targetTailgateOpen - tailgateOpen) > 0.003) {
         tailgateOpen += (targetTailgateOpen - tailgateOpen) * 0.16;
         meshDirty = true; dirty = true;
@@ -3173,6 +3281,16 @@
       requestRender();
     }
     function onToggleLayer() {
+      meshDirty = true;
+      requestRender();
+    }
+    function toggleFrontDoors() {
+      targetFrontDoorsOpen = document.getElementById('chk-front-doors').checked ? 1 : 0;
+      meshDirty = true;
+      requestRender();
+    }
+    function toggleSlidingDoors() {
+      targetSlidingDoorsOpen = document.getElementById('chk-sliding-doors').checked ? 1 : 0;
       meshDirty = true;
       requestRender();
     }

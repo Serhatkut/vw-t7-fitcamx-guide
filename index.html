@@ -619,6 +619,7 @@
                 <option value="upright">Dik (Normal Oturma)</option>
                 <option value="r3c_table">3. Sıra Orta → Masa</option>
                 <option value="r2r_table">2. Sıra Sağ → Masa</option>
+                <option value="r2l_table">2. Sıra Sol → Masa</option>
                 <option value="r2_tables">2. Sıra İkisi → Masa</option>
                 <option value="lounge_tables">2. Sıra + 3. Orta → Masa</option>
                 <option value="all_flat">Tüm Arka Katlı (Düz Platform)</option>
@@ -3582,6 +3583,7 @@
         upright:       [0, 0, 0, 0, 0],
         r3c_table:     [0, 0, 0, 1, 0],
         r2r_table:     [1, 0, 0, 0, 0],
+        r2l_table:     [0, 1, 0, 0, 0],
         r2_tables:     [1, 1, 0, 0, 0],
         lounge_tables: [1, 1, 0, 1, 0],
         all_flat:      [1, 1, 1, 1, 1]
@@ -3596,7 +3598,7 @@
 
     function onSelectSeatFold(mode) {
       applySeatFoldTargets(mode, true);
-      if (mode !== 'upright' && seatSlots[2].tyaw > 0.5 && (mode === 'r2r_table' || mode === 'r2_tables' || mode === 'lounge_tables' || mode === 'all_flat')) {
+      if (mode !== 'upright' && mode !== 'r3c_table' && seatSlots[2].tyaw > 0.5) {
         seatSlots[2].tyaw = seatSlots[3].tyaw = 0;
       }
       ensureCabinVisible();
@@ -3604,6 +3606,7 @@
         upright:       'Tüm Koltuk Sırtlıkları Dik (Normal Oturma)',
         r3c_table:     '3. Sıra Orta Koltuk → Bardaklıklı Sırtlık Masası',
         r2r_table:     '2. Sıra Sağ Koltuk → Sırtlık Masası & Kolay Geçiş',
+        r2l_table:     '2. Sıra Sol Koltuk → Sırtlık Masası & Kolay Geçiş',
         r2_tables:     '2. Sıra İki Koltuk → Çift Sırtlık Masası Modu',
         lounge_tables: '2. Sıra + 3. Sıra Orta → 3× Sırtlık Masası Açık',
         all_flat:      'Tüm Arka Koltuklar 90° Katlı (Düz Yük & Kamp Düzlemi)'
@@ -3626,7 +3629,7 @@
       seatSlots[4].tx = seatSlots[6].tx = cfg.r3Side.x;
       seatSlots[5].active = cfg.r3Center.active;
       seatSlots[5].tx = cfg.r3Center.x;
-      if (presetId === '7_visavis' && (seatFoldMode === 'r2r_table' || seatFoldMode === 'r2_tables' || seatFoldMode === 'lounge_tables' || seatFoldMode === 'all_flat')) {
+      if (presetId === '7_visavis' && seatFoldMode !== 'upright' && seatFoldMode !== 'r3c_table') {
         applySeatFoldTargets('upright', false);
       } else {
         applySeatFoldTargets(seatFoldMode, false);

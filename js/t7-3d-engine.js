@@ -16,12 +16,20 @@
   let pryOpen = 1, targetPryOpen = 1;
   let clipZoomActive = false;
 
-  // Scenario 2 & 3 Shared Interactive States
+  // Scenario 2, 3 & 4 Shared Interactive States
   let nightMode = false;
   let ambColor = [0.10, 0.72, 1.00, 1.0];
   let bedUnfold = 0, targetBedUnfold = 0;
+  let bedFrameMode = 'alu_slat'; // 'alu_slat' (OEM T7 Gute-Nacht-Paket 4-fold aluminum ladder) | 'multiflex'
+  let mattressOn = true;         // Toggle mattress visibility to inspect bare aluminum slatted ladder mechanics
   let drawerPull = 0, targetDrawerPull = 0;
   let shadesOn = false;
+
+  // Exterior Tailgate Folding Aluminum Carrier (VW Logo / Fiamma Carry-Bike Heckträger)
+  let rackMounted = false;
+  let rackFold = 0, targetRackFold = 0; // 0 = 90° folded up like aluminum ladder | 1 = 90° unfolded horizontal platform
+  let rackLoad = 'none';                // 'none' | 'bikes' | 'cargo'
+  let showerTentOn = false;             // Rear open-tailgate shower / privacy tent cabin
 
     const SEAT_CONFIGS = {
       '7_std': {
@@ -2448,72 +2456,153 @@
       }
 
       // =====================================================================
-      // SCENARIO LAYER 3: IN-CAR CAMPER BED, MULTIFLEX BOARD, KITCHEN & SHADES
+      // SCENARIO LAYER 3: IN-CAR CAMPER BED (OEM 4-FOLD ALUMINUM SLATTED LADDER
+      // "GUTE-NACHT-PAKET LATTENROST" OR MULTIFLEX BOARD), KITCHEN & SHADES
       // =====================================================================
       if (activeScenarioId === 'camper-bed') {
-        // 1. Rail-Locked Rear Multiflex Support Frame (x = 1.66..2.17 m, level at y = 0.688 m)
-        for (const side of [-1, 1]) {
-          const zLeg = side * 0.640;
-          // Bottom rail base bar + 2x M10 stainless T-bolts with red star-knobs
-          pushBox(opaque, 1.68, 0.336, zLeg - 0.022, 2.15, 0.354, zLeg + 0.022, cSatinBlack, 0, 0.85);
-          for (const txBolt of [1.72, 2.11]) {
-            pushRoundedBox(opaque, txBolt, 0.362, zLeg, 0.016, 0.010, 0.016, 0.006, [0.90, 0.22, 0.18, 1.0], 0);
-            pushTube(opaque, [[txBolt, 0.335, zLeg], [txBolt, 0.368, zLeg]], 0.005, cChrome, 6, 3);
-            if (showClips && currentStep === 2 && side < 0) {
-              pushClipCalloutRing(opaque, [txBolt, 0.360, zLeg], [0, 1, 0], 0.028, cClipActive, txBolt < 1.9);
+        const uB = bedUnfold;
+        const cAluAnodized = [0.80, 0.83, 0.88, 1.0];
+        const cAluSlat     = [0.84, 0.87, 0.91, 1.0];
+        const cPolyHinge   = [0.16, 0.18, 0.22, 1.0];
+
+        if (bedFrameMode === 'alu_slat') {
+          // 1A. OEM VW T7 "Gute-Nacht-Paket" / New California 4-Section Folding Aluminum Slatted Bed Frame
+          // Side-wall factory body mounting bolts (Karosseriebolzen) & machined aluminum receiver collars
+          for (const side of [-1, 1]) {
+            for (const bx of [1.74, 2.09]) {
+              pushTube(opaque, [[bx, 0.678, side * 0.685], [bx, 0.678, side * 0.620]], 0.011, cChrome, 8, 3);
+              pushRoundedBox(opaque, bx, 0.678, side * 0.642, 0.018, 0.020, 0.014, 0.006, cAluAnodized, 3);
+              if (showClips && currentStep === 2 && side < 0) {
+                pushClipCalloutRing(opaque, [bx, 0.678, side * 0.642], [0, 0, 1], 0.032, cClipActive, bx < 1.9);
+              }
+            }
+            // Rear floor rail anchor legs supporting under-bed kitchen drawer slides
+            const zLeg = side * 0.640;
+            pushBox(opaque, 1.70, 0.336, zLeg - 0.018, 2.13, 0.352, zLeg + 0.018, cSatinBlack, 0, 0.85);
+            pushBox(opaque, 1.71, 0.350, zLeg - 0.014, 1.74, 0.672, zLeg + 0.014, cAluAnodized, 3, 0.92);
+            pushBox(opaque, 2.08, 0.350, zLeg - 0.014, 2.11, 0.672, zLeg + 0.014, cAluAnodized, 3, 0.92);
+          }
+
+          // Continuous 4-Bar Accordion Aluminum Ladder Chain:
+          // uB = 0 -> Upright folded silver aluminum ladder behind 3rd-row seats (y = 0.68..1.16 m)
+          // uB = 1 -> Flat horizontal 191 x 126 cm breathable aluminum slatted bed frame (x = 2.15 -> 0.24 m)
+          const foldT = 1.0 - uB;
+          const L0 = 0.47, Lseg = 0.48;
+          const a1 =  foldT * (Math.PI * 0.482); // +86.8° upright when folded -> 0° flat when open
+          const a2 = -foldT * (Math.PI * 0.474); // -85.3° accordion down when folded -> 0° flat
+          const a3 =  foldT * (Math.PI * 0.482); // +86.8° accordion up when folded -> 0° flat
+
+          const H0 = [2.15, 0.684];
+          const H1 = [H0[0] - L0, 0.684];
+          const H2 = [H1[0] - Lseg * Math.cos(a1), H1[1] + Lseg * Math.sin(a1)];
+          const H3 = [H2[0] - Lseg * Math.cos(a2), H2[1] + Lseg * Math.sin(a2)];
+          const H4 = [H3[0] - Lseg * Math.cos(a3), H3[1] + Lseg * Math.sin(a3)];
+          const hinges = [H0, H1, H2, H3, H4];
+
+          for (let pIdx = 0; pIdx < 4; pIdx++) {
+            const pA = hinges[pIdx], pB = hinges[pIdx + 1];
+            const dx = pB[0] - pA[0], dy = pB[1] - pA[1];
+            const segLen = Math.hypot(dx, dy) || 0.48;
+            const axX = [dx / segLen, dy / segLen, 0];
+            const axY = [axX[1], -axX[0], 0];
+            const axZ = [0, 0, 1];
+            const midX = (pA[0] + pB[0]) * 0.5, midY = (pA[1] + pB[1]) * 0.5;
+
+            // Left & Right Extruded Anodized Aluminum Box-Beam Side Rails (Ladder Stringers)
+            for (const side of [-1, 1]) {
+              pushOrientedBox(opaque, [midX, midY, side * 0.624], axX, axY, axZ, segLen * 0.495, 0.015, 0.016, cAluAnodized, 3, 0.96);
+            }
+            // 5 Transverse Anodized Aluminum Slats (Ladder Rungs — "Aluminium-Lattenrost") per Panel (20 total!)
+            for (let rIdx = 0; rIdx < 5; rIdx++) {
+              const tR = 0.11 + (rIdx / 4) * 0.78;
+              const rx = pA[0] + dx * tR, ry = pA[1] + dy * tR;
+              pushOrientedBox(opaque, [rx, ry, 0.0], axX, axY, axZ, 0.023, 0.0075, 0.608, cAluSlat, 3, 0.98);
+              for (const side of [-1, 1]) {
+                pushOrientedBox(opaque, [rx, ry, side * 0.608], axX, axY, axZ, 0.025, 0.0095, 0.010, cPolyHinge, 0, 0.85);
+              }
             }
           }
-          // Vertical powder-coated steel A-frame legs & top support rail
-          pushBox(opaque, 1.70, 0.352, zLeg - 0.016, 1.74, 0.674, zLeg + 0.016, cSatinBlack, 0, 0.88);
-          pushBox(opaque, 2.09, 0.352, zLeg - 0.016, 2.13, 0.674, zLeg + 0.016, cSatinBlack, 0, 0.88);
-          pushBox(opaque, 1.68, 0.656, zLeg - 0.018, 2.15, 0.676, zLeg + 0.018, cSatinBlack, 0, 0.90);
-        }
-        // CNC Anthracite Birch-Ply / HPL Multiflex Top Deck + Brushed Aluminum Rear Lip
-        pushRoundedBox(opaque, 1.915, 0.684, 0.0, 0.258, 0.011, 0.658, 0.008, [0.19, 0.22, 0.26, 1.0], 0, 0, 0.95);
-        pushBox(opaque, 2.168, 0.675, -0.648, 2.178, 0.696, 0.648, cChrome, 3);
 
-        // 2. Animated 3-Section Accordion Visco-Foam Camper Mattress (195 x 132 x 8 cm)
-        const uB = bedUnfold;
-        const cMattress = [0.30, 0.35, 0.42, 1.0];
-        const cPiping   = [0.18, 0.22, 0.27, 1.0];
-        const m1Pos = [1.875, 0.732, 0.0];
-        const m2Pos = [1.875*(1 - uB) + 1.245*uB, 0.808*(1 - uB) + 0.732*uB + Math.sin(uB * Math.PI)*0.065, 0.0];
-        const m3Pos = [1.875*(1 - uB) + 0.615*uB, 0.884*(1 - uB) + 0.732*uB + Math.sin(uB * Math.PI)*0.125, 0.0];
+          // Polyamide Accordion Hinge Knuckles at H1, H2, H3
+          for (const hPt of [H1, H2, H3]) {
+            for (const side of [-1, 1]) {
+              pushRoundedBox(opaque, hPt[0], hPt[1], side * 0.624, 0.020, 0.020, 0.020, 0.007, cPolyHinge, 0);
+              pushTube(opaque, [[hPt[0], hPt[1], side * 0.600], [hPt[0], hPt[1], side * 0.648]], 0.0055, cChrome, 6, 3);
+            }
+          }
 
-        for (const mp of [m1Pos, m2Pos, m3Pos]) {
-          pushRoundedBox(opaque, mp[0], mp[1], mp[2], 0.312, 0.038, 0.652, 0.018, cMattress, 0, 0, 0.97);
-          // Quilted top stitching channels
-          for (const qx of [-0.14, 0.0, 0.14]) {
-            pushBox(opaque, mp[0] + qx - 0.004, mp[1] + 0.037, -0.62, mp[0] + qx + 0.004, mp[1] + 0.040, 0.62, cPiping, 0, 0.72);
+          // Folding Telescopic Front & Middle Aluminum Support Legs (Swing down onto Floor Rails as bed unfolds!)
+          const legDeploy = Math.max(0, Math.min(1, (uB - 0.15) / 0.85));
+          const legLen = 0.344;
+          for (const [anchorPt, baseAng] of [[H4, a3], [H2, a1]]) {
+            // When folded (legDeploy=0), leg tucks parallel to panel; when open (legDeploy=1), leg stands vertical (-90°)
+            const wAng = baseAng * (1 - legDeploy) - (Math.PI * 0.5) * legDeploy;
+            const tipX = anchorPt[0] + Math.cos(wAng) * legLen;
+            const tipY = Math.max(0.336, anchorPt[1] + Math.sin(wAng) * legLen);
+            for (const side of [-1, 1]) {
+              const zL = side * 0.605;
+              pushTube(opaque, [[anchorPt[0] + 0.02, anchorPt[1] - 0.008, zL], [tipX + 0.02, tipY, zL]], 0.0115, cAluAnodized, 8, 3);
+              pushRoundedBox(opaque, tipX + 0.02, tipY + 0.008, zL, 0.018, 0.008, 0.018, 0.004, cPolyHinge, 0);
+            }
           }
+        } else {
+          // 1B. Classic Rail-Locked Rear Multiflex Birch-Ply Support Frame (x = 1.66..2.17 m, level at y = 0.688 m)
+          for (const side of [-1, 1]) {
+            const zLeg = side * 0.640;
+            pushBox(opaque, 1.68, 0.336, zLeg - 0.022, 2.15, 0.354, zLeg + 0.022, cSatinBlack, 0, 0.85);
+            for (const txBolt of [1.72, 2.11]) {
+              pushRoundedBox(opaque, txBolt, 0.362, zLeg, 0.016, 0.010, 0.016, 0.006, [0.90, 0.22, 0.18, 1.0], 0);
+              pushTube(opaque, [[txBolt, 0.335, zLeg], [txBolt, 0.368, zLeg]], 0.005, cChrome, 6, 3);
+              if (showClips && currentStep === 2 && side < 0) {
+                pushClipCalloutRing(opaque, [txBolt, 0.360, zLeg], [0, 1, 0], 0.028, cClipActive, txBolt < 1.9);
+              }
+            }
+            pushBox(opaque, 1.70, 0.352, zLeg - 0.016, 1.74, 0.674, zLeg + 0.016, cSatinBlack, 0, 0.88);
+            pushBox(opaque, 2.09, 0.352, zLeg - 0.016, 2.13, 0.674, zLeg + 0.016, cSatinBlack, 0, 0.88);
+            pushBox(opaque, 1.68, 0.656, zLeg - 0.018, 2.15, 0.676, zLeg + 0.018, cSatinBlack, 0, 0.90);
+          }
+          pushRoundedBox(opaque, 1.915, 0.684, 0.0, 0.258, 0.011, 0.658, 0.008, [0.19, 0.22, 0.26, 1.0], 0, 0, 0.95);
+          pushBox(opaque, 2.168, 0.675, -0.648, 2.178, 0.696, 0.648, cChrome, 3);
         }
-        // Soft Camp Pillows & Folded Throw Blanket when bed is unfolded
-        if (uB > 0.55) {
-          const pScale = (uB - 0.55) / 0.45;
-          for (const pz of [-0.31, 0.31]) {
-            pushRoundedBox(opaque, 1.965, 0.792, pz, 0.135 * pScale, 0.042 * pScale, 0.235 * pScale, 0.028 * pScale, [0.90, 0.88, 0.83, 1.0], 0, 0.05, 0.98);
+
+        // 2. Animated 3-Section Accordion Visco-Foam Camper Mattress (Toggleable via mattressOn to inspect bare aluminum slats!)
+        if (mattressOn) {
+          const cMattress = [0.30, 0.35, 0.42, 1.0];
+          const cPiping   = [0.18, 0.22, 0.27, 1.0];
+          const stackX = (bedFrameMode === 'alu_slat') ? 1.915 : 1.875;
+          const stackHalfX = (bedFrameMode === 'alu_slat') ? (0.215 * (1 - uB) + 0.312 * uB) : 0.312;
+          const m1Pos = [stackX*(1 - uB) + 1.875*uB, 0.736, 0.0];
+          const m2Pos = [stackX*(1 - uB) + 1.245*uB, 0.812*(1 - uB) + 0.736*uB + Math.sin(uB * Math.PI)*0.085, 0.0];
+          const m3Pos = [stackX*(1 - uB) + 0.615*uB, 0.888*(1 - uB) + 0.736*uB + Math.sin(uB * Math.PI)*0.145, 0.0];
+
+          for (const mp of [m1Pos, m2Pos, m3Pos]) {
+            pushRoundedBox(opaque, mp[0], mp[1], mp[2], stackHalfX, 0.038, 0.642, 0.018, cMattress, 0, 0, 0.97);
+            for (const qx of [-0.12, 0.0, 0.12]) {
+              pushBox(opaque, mp[0] + qx - 0.004, mp[1] + 0.037, -0.61, mp[0] + qx + 0.004, mp[1] + 0.040, 0.61, cPiping, 0, 0.72);
+            }
           }
-          // Folded Nordic Teal/Blue Camp Throw Blanket at the foot of the bed
-          pushRoundedBox(opaque, 0.475, 0.778, 0.0, 0.145 * pScale, 0.022 * pScale, 0.615 * pScale, 0.014 * pScale, [0.13, 0.36, 0.52, 1.0], 0, 0, 0.94);
+          if (uB > 0.55) {
+            const pScale = (uB - 0.55) / 0.45;
+            for (const pz of [-0.31, 0.31]) {
+              pushRoundedBox(opaque, 1.965, 0.796, pz, 0.135 * pScale, 0.042 * pScale, 0.235 * pScale, 0.028 * pScale, [0.90, 0.88, 0.83, 1.0], 0, 0.05, 0.98);
+            }
+            pushRoundedBox(opaque, 0.475, 0.782, 0.0, 0.145 * pScale, 0.022 * pScale, 0.605 * pScale, 0.014 * pScale, [0.13, 0.36, 0.52, 1.0], 0, 0, 0.94);
+          }
         }
 
         // 3. Slide-Out Under-Bed Rear Camper Kitchen, Stove, Water Canister & Eurobox Drawer
         const dP = drawerPull * 0.66;
         for (const side of [-1, 1]) {
-          // Fixed outer slide channel + telescoping ball-bearing inner rail
           pushBox(opaque, 1.69, 0.366, side * 0.608, 2.15, 0.396, side * 0.594, cSatinBlack, 0, 0.80);
           pushBox(opaque, 1.72 + dP * 0.5, 0.372, side * 0.596, 2.16 + dP, 0.390, side * 0.584, cChrome, 3);
         }
-        // Aluminum Pull-Out Drawer Tray + Chrome Handle + Orange Lock Latch
         pushRoundedBox(opaque, 1.92 + dP, 0.380, 0.0, 0.252, 0.024, 0.578, 0.008, [0.22, 0.25, 0.30, 1.0], 0, 0, 0.90);
         pushTube(opaque, [[2.185 + dP, 0.386, -0.22], [2.185 + dP, 0.386, 0.22]], 0.0075, cChrome, 8, 3);
         pushBox(opaque, 2.172 + dP, 0.376, -0.28, 2.192 + dP, 0.398, -0.24, [0.96, 0.48, 0.10, 1.0], 0);
 
-        // Left Module: Brushed Stainless Dual-Burner Camp Stove + Glowing Blue Gas Flames
         pushRoundedBox(opaque, 1.97 + dP, 0.422, 0.28, 0.165, 0.024, 0.215, 0.008, [0.76, 0.80, 0.85, 1.0], 3, 0, 0.96);
         for (const bz of [0.18, 0.38]) {
-          const grateRing = [];
-          const flameRing = [];
+          const grateRing = [], flameRing = [];
           for (let i = 0; i <= 14; i++) {
             const a = (i / 14) * Math.PI * 2;
             grateRing.push([1.97 + dP + Math.cos(a)*0.062, 0.448, bz + Math.sin(a)*0.062]);
@@ -2524,10 +2613,8 @@
             pushTube(opaque, flameRing, 0.0040, [0.12, 0.68, 1.00, 1.0], 6, 4);
           }
         }
-        // Center Module: 40x30 Grey Eurobox Utensil & Pantry Crate
         pushRoundedBox(opaque, 1.83 + dP, 0.472, -0.08, 0.145, 0.072, 0.135, 0.008, [0.46, 0.50, 0.56, 1.0], 0, 0, 0.92);
         pushBox(opaque, 1.83 + dP - 0.15, 0.530, -0.14, 1.83 + dP + 0.15, 0.548, -0.02, [0.28, 0.31, 0.36, 1.0], 0);
-        // Right Module: 12L BPA-Free Fresh-Water Canister + Blue Spigot Tap
         pushRoundedBox(opaque, 2.02 + dP, 0.492, -0.39, 0.135, 0.092, 0.115, 0.018, [0.16, 0.50, 0.80, 1.0], 1, 0, 0.95);
         pushBox(opaque, 1.98 + dP, 0.584, -0.41, 2.06 + dP, 0.602, -0.37, [0.12, 0.38, 0.64, 1.0], 0);
         pushTube(opaque, [[2.155 + dP, 0.435, -0.39], [2.198 + dP, 0.435, -0.39], [2.198 + dP, 0.412, -0.39]], 0.008, [0.08, 0.28, 0.56, 1.0], 8, 0);
@@ -2536,7 +2623,6 @@
         if (shadesOn) {
           const cShadeSilver = [0.76, 0.80, 0.85, 1.0];
           const cShadeQuilt  = [0.16, 0.18, 0.22, 1.0];
-          // Front Windshield Thermal Mat (hugged right behind wsGrid)
           const wsShade = [];
           for (let iu = 0; iu <= 6; iu++) {
             const v = 0.04 + (iu / 6) * 0.92;
@@ -2553,41 +2639,292 @@
           pushSmoothGrid(opaque, wsShade, cShadeSilver, 3, true);
           pushSmoothGrid(opaque, wsShade, cShadeQuilt, 0, false);
 
-          // Side Window Thermal Mats + Front Door Aluminum Louvered Ventilation Grille (Lüftungsgitter)
           for (const side of [-1, 1]) {
             const zS = side * 0.888;
             const fdMatA = xformFD([-1.04, 1.18, zS], side), fdMatB = xformFD([-0.15, 1.18, zS], side);
             const fdMatC = xformFD([-0.15, 1.62, side*0.795], side), fdMatD = xformFD([-0.98, 1.62, side*0.795], side);
             pushQuad(opaque, fdMatA, fdMatB, fdMatC, fdMatD, cShadeQuilt, 0, 0.90);
             pushQuad(opaque, fdMatB, fdMatA, fdMatD, fdMatC, cShadeSilver, 3, 0.92);
-            // Black Anodized Aluminum Camp Ventilation Insert at Top of Front Door Window!
             const vgA = xformFD([-0.96, 1.62, side*0.795], side), vgB = xformFD([-0.16, 1.62, side*0.795], side);
             const vgC = xformFD([-0.16, 1.75, side*0.772], side), vgD = xformFD([-0.94, 1.75, side*0.772], side);
             pushQuad(opaque, vgA, vgB, vgC, vgD, cSatinBlack, 0, 0.75);
             pushQuad(opaque, vgB, vgA, vgD, vgC, cSatinBlack, 0, 0.75);
 
-            // Sliding Door Window Thermal Mat
             const sdMatA = xformSD([-0.04, 1.18, zS], side), sdMatB = xformSD([1.14, 1.18, zS], side);
             const sdMatC = xformSD([1.14, 1.74, side*0.772], side), sdMatD = xformSD([-0.04, 1.74, side*0.772], side);
             pushQuad(opaque, sdMatA, sdMatB, sdMatC, sdMatD, cShadeQuilt, 0, 0.90);
             pushQuad(opaque, sdMatB, sdMatA, sdMatD, sdMatC, cShadeSilver, 3, 0.92);
 
-            // Fixed Rear Quarter Glass Thermal Mat
             pushQuad(opaque, [1.24, 1.18, zS], [2.16, 1.20, zS], [2.08, 1.73, side*0.775], [1.24, 1.74, side*0.775], cShadeQuilt, 0, 0.90);
             pushQuad(opaque, [2.16, 1.20, zS], [1.24, 1.18, zS], [1.24, 1.74, side*0.775], [2.08, 1.73, side*0.775], cShadeSilver, 3, 0.92);
           }
-
-          // Rear Tailgate Glass Thermal Mat (moves with rotTG!)
           pushQuad(opaque, rotTG(2.33, 1.18, -0.68), rotTG(2.33, 1.18, 0.68), rotTG(2.21, 1.75, 0.64), rotTG(2.21, 1.75, -0.64), cShadeQuilt, 0, 0.90);
           pushQuad(opaque, rotTG(2.33, 1.18, 0.68), rotTG(2.33, 1.18, -0.68), rotTG(2.21, 1.75, -0.64), rotTG(2.21, 1.75, 0.64), cShadeSilver, 3, 0.92);
         }
       }
 
-      // Active Step 3D Focus Beacon (Works Across ALL Scenarios!)
+      // =====================================================================
+      // SCENARIO LAYER 4 (AND SHARED EXTERIOR ACCESSORY):
+      // TAILGATE FOLDING ALUMINUM CARRIER (VW LOGO / FIAMMA HECKTRÄGER)
+      //   - Moves rigidly with Tailgate (`rotTG`) when "Bagajı Aç" is toggled
+      //   - Animates smoothly between 90° Folded Aluminum Ladder (rackFold=0)
+      //     and 90° Unfolded Horizontal 60 kg Platform (rackFold=1)
+      //   - Supports 4 Interactive Usage Modes: Empty, 2x E-Bikes, Alubox, Shower Tent
+      // =====================================================================
+      if (activeScenarioId === 'rear-carrier' || rackMounted) {
+        const cRackAlu   = [0.81, 0.84, 0.89, 1.0];
+        const cRackClamp = [0.12, 0.14, 0.17, 1.0];
+        const cRedLatch  = [0.88, 0.18, 0.16, 1.0];
+        const uR = rackFold;
+
+        // Reinforced 1200N Tailgate Gas Struts (visible whenever tailgate opens)
+        if (tailgateOpen > 0.05) {
+          for (const side of [-1, 1]) {
+            const pBody = [2.215, 1.50, side * 0.755];
+            const pGate = rotTG(2.355, 1.44, side * 0.745);
+            const pMid  = lerp3(pBody, pGate, 0.54);
+            pushTube(opaque, [pBody, pMid], 0.0115, cRackClamp, 8, 0);
+            pushTube(opaque, [pMid, pGate], 0.0065, cChrome, 8, 3);
+            if (showClips && activeScenarioId === 'rear-carrier' && currentStep === 2 && side < 0) {
+              pushClipCalloutRing(opaque, pMid, [0, 0, 1], 0.036, cClipActive, true);
+            }
+          }
+        }
+
+        // 1. Fixed Tailgate Main Tubular Aluminum Frame (Ø35 mm Anodized Silver Tubes + Upper/Lower EPDM Clamps)
+        const tgAxZ = [0, 0, 1];
+        const tgUpDir = norm3(sub3(rotTG(2.30, 1.80, 0), rotTG(2.47, 1.00, 0)));
+        const tgOutDir = norm3(cross3(tgUpDir, tgAxZ));
+
+        for (const side of [-1, 1]) {
+          const zF = side * 0.545;
+          // Upper EPDM-padded stainless hook over top tailgate seam + 3M PPF clear pad
+          pushTube(opaque, [
+            rotTG(2.240, 1.848, zF),
+            rotTG(2.275, 1.855, zF),
+            rotTG(2.308, 1.825, zF)
+          ], 0.013, cRackClamp, 7, 0);
+
+          // Main contoured vertical silver aluminum upright stand-off tube (clears rear wiper!)
+          const uprightPts = smoothCurve([
+            rotTG(2.302, 1.825, zF),
+            rotTG(2.382, 1.675, zF),
+            rotTG(2.482, 1.365, zF),
+            rotTG(2.512, 1.115, zF),
+            rotTG(2.474, 0.968, side * 0.560)
+          ], 3);
+          pushTube(opaque, uprightPts, 0.0155, cRackAlu, 10, 3);
+
+          // Lower molded EPDM support foot above taillights + lower edge tension strap (clear of license plate)
+          pushOrientedBox(opaque, rotTG(2.465, 0.968, side * 0.560), tgOutDir, tgUpDir, tgAxZ, 0.022, 0.028, 0.042, cRackClamp, 0, 0.90);
+          pushTube(opaque, [
+            rotTG(2.468, 0.955, side * 0.565),
+            rotTG(2.456, 0.720, side * 0.575),
+            rotTG(2.434, 0.516, side * 0.575)
+          ], 0.0075, cRackClamp, 6, 0);
+
+          if (showClips && activeScenarioId === 'rear-carrier' && currentStep === 1 && side < 0) {
+            pushClipCalloutRing(opaque, rotTG(2.275, 1.850, zF), tgOutDir, 0.040, cClipActive, true);
+            pushClipCalloutRing(opaque, rotTG(2.468, 0.968, side * 0.560), tgOutDir, 0.040, cClipActive, false);
+          }
+
+          // Red quick-lock safety clip on upper upright (locks folded ladder at 90° during driving)
+          pushOrientedBox(opaque, rotTG(2.400, 1.615, zF), tgOutDir, tgUpDir, tgAxZ, 0.020, 0.018, 0.020, cRedLatch, 0);
+        }
+
+        // Fixed Upper & Middle Pivot Crossbars
+        pushTube(opaque, [rotTG(2.382, 1.675, -0.545), rotTG(2.382, 1.675, 0.545)], 0.0145, cRackAlu, 10, 3);
+        pushTube(opaque, [rotTG(2.512, 1.115, -0.560), rotTG(2.512, 1.115, 0.560)], 0.0145, cRackAlu, 10, 3);
+
+        // 2. Hinged Folding 4-Rail Aluminum Ladder / Platform Assembly
+        // uR = 0 -> ang0 = 1.805 rad (~103.4°, folded flat UP parallel to rear glass like a 4-rung aluminum ladder!)
+        // uR = 1 -> ang1 = 0.025 rad (~1.4° slight upward safety tilt, horizontal load platform!)
+        const ang = 1.805 * (1.0 - uR) + 0.025 * uR;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const ptPlat = (d, h, z) => rotTG(2.512 + d * ca - h * sa, 1.115 + d * sa + h * ca, z);
+        const platDirD = norm3(sub3(ptPlat(1, 0, 0), ptPlat(0, 0, 0)));
+        const platDirH = norm3(sub3(ptPlat(0, 1, 0), ptPlat(0, 0, 0)));
+
+        // Hinged Outer U-Hoop Frame (Ø35 mm Anodized Aluminum)
+        const hoopPts = [
+          ptPlat(0.00, 0.0, -0.535),
+          ptPlat(0.58, 0.0, -0.535),
+          ptPlat(0.62, 0.0, -0.475),
+          ptPlat(0.62, 0.0,  0.475),
+          ptPlat(0.58, 0.0,  0.535),
+          ptPlat(0.00, 0.0,  0.535)
+        ];
+        pushTube(opaque, hoopPts, 0.0145, cRackAlu, 10, 3);
+
+        // Articulated Folding Stainless Stay-Arms + Pivot Knuckles
+        for (const side of [-1, 1]) {
+          const zS = side * 0.540;
+          pushOrientedBox(opaque, ptPlat(0.0, 0.0, zS), platDirD, platDirH, tgAxZ, 0.026, 0.024, 0.024, cRackClamp, 0);
+          if (uR > 0.06) {
+            pushTube(opaque, [rotTG(2.432, 1.495, zS), ptPlat(0.44, 0.005, zS)], 0.0075, cChrome, 8, 3);
+          }
+        }
+
+        // 4 Transverse Anodized-Silver V-Channel Aluminum Wheel Rails (128 cm wide — the 4 "Ladder Rungs"!)
+        const railDPositions = [0.14, 0.275, 0.415, 0.555];
+        for (let rIdx = 0; rIdx < 4; rIdx++) {
+          const dR = railDPositions[rIdx];
+          // Main silver aluminum V-channel rail bar + raised front/rear wheel-channel lips
+          pushOrientedBox(opaque, ptPlat(dR, 0.016, 0.0), platDirD, platDirH, tgAxZ, 0.026, 0.006, 0.640, cRackAlu, 3, 0.98);
+          pushOrientedBox(opaque, ptPlat(dR - 0.022, 0.025, 0.0), platDirD, platDirH, tgAxZ, 0.004, 0.010, 0.638, cRackAlu, 3, 0.94);
+          pushOrientedBox(opaque, ptPlat(dR + 0.022, 0.025, 0.0), platDirD, platDirH, tgAxZ, 0.004, 0.010, 0.638, cRackAlu, 3, 0.94);
+          // Black molded end-caps & Quick-Safe sliding wheel chocks with red release tabs
+          for (const side of [-1, 1]) {
+            pushOrientedBox(opaque, ptPlat(dR, 0.020, side * 0.642), platDirD, platDirH, tgAxZ, 0.028, 0.012, 0.012, cRackClamp, 0);
+            pushOrientedBox(opaque, ptPlat(dR, 0.028, side * 0.435), platDirD, platDirH, tgAxZ, 0.028, 0.016, 0.026, cRackClamp, 0);
+            pushOrientedBox(opaque, ptPlat(dR, 0.038, side * 0.435), platDirD, platDirH, tgAxZ, 0.010, 0.008, 0.012, cRedLatch, 0);
+          }
+        }
+
+        // 3A. PAYLOAD MODE 1: 2x Detailed 3D Bicycles (E-MTB + Trekking/Gravel Bike) & Bike-Block Clamp Arms
+        if (rackLoad === 'bikes' && uR > 0.38) {
+          const bikeSpecs = [
+            { d: 0.14,  dir:  1, col: [0.08, 0.46, 0.64, 1.0], clampZ: -0.12 }, // Bike 1: Metallic Teal E-MTB
+            { d: 0.415, dir: -1, col: [0.82, 0.34, 0.10, 1.0], clampZ:  0.16 }  // Bike 2: Bulli Orange Gravel Bike
+          ];
+          for (const bk of bikeSpecs) {
+            const zRear  = -bk.dir * 0.435;
+            const zFront =  bk.dir * 0.435;
+            const wR = 0.285, hHub = 0.022 + wR;
+
+            // Front & Rear 3D Tires + Alloy Rims + Disc Rotors + Spokes
+            for (const zW of [zRear, zFront]) {
+              const tirePts = [], rimPts = [];
+              for (let i = 0; i <= 24; i++) {
+                const th = (i / 24) * Math.PI * 2;
+                tirePts.push(ptPlat(bk.d, hHub + Math.sin(th) * wR, zW + Math.cos(th) * wR));
+                rimPts.push(ptPlat(bk.d, hHub + Math.sin(th) * (wR - 0.032), zW + Math.cos(th) * (wR - 0.032)));
+              }
+              pushTube(opaque, tirePts, 0.026, [0.11, 0.12, 0.14, 1.0], 8, 0);
+              pushTube(opaque, rimPts,  0.010, cRackAlu, 6, 3);
+              for (let sp = 0; sp < 4; sp++) {
+                const sa0 = (sp / 4) * Math.PI;
+                pushTube(opaque, [
+                  ptPlat(bk.d, hHub - Math.sin(sa0)*(wR - 0.035), zW - Math.cos(sa0)*(wR - 0.035)),
+                  ptPlat(bk.d, hHub + Math.sin(sa0)*(wR - 0.035), zW + Math.cos(sa0)*(wR - 0.035))
+                ], 0.0028, cChrome, 4, 3);
+              }
+            }
+
+            // Diamond Frame Coordinates (BB, Seat Cluster, Head Tube, Saddle, Handlebars)
+            const zBB   = -bk.dir * 0.06;
+            const pRear = ptPlat(bk.d, hHub, zRear);
+            const pFrnt = ptPlat(bk.d, hHub, zFront);
+            const pBB   = ptPlat(bk.d, hHub - 0.03, zBB);
+            const pSeat = ptPlat(bk.d, hHub + 0.36, -bk.dir * 0.16);
+            const pHead = ptPlat(bk.d, hHub + 0.39,  bk.dir * 0.30);
+            const pTopClamp = lerp3(pSeat, pHead, 0.45);
+
+            // Chainstays, Seatstays, Seat Tube, Beefy E-Bike Downtube, Top Tube & Fork
+            pushTube(opaque, [pRear, pBB],   0.010, bk.col, 6, 1);
+            pushTube(opaque, [pRear, pSeat], 0.009, bk.col, 6, 1);
+            pushTube(opaque, [pBB,   pSeat], 0.014, bk.col, 8, 1);
+            pushTube(opaque, [pBB,   pHead], 0.022, bk.col, 8, 1); // E-Bike integrated battery downtube
+            pushTube(opaque, [pSeat, pHead], 0.014, bk.col, 8, 1);
+            pushTube(opaque, [pHead, pFrnt], 0.013, cRackClamp, 8, 3); // Front suspension fork
+
+            // Seatpost + Ergonomic Saddle + Stem + Wide MTB Handlebars
+            const pSaddle = ptPlat(bk.d, hHub + 0.49, -bk.dir * 0.19);
+            pushTube(opaque, [pSeat, pSaddle], 0.009, cRackClamp, 6, 3);
+            pushOrientedBox(opaque, pSaddle, platDirD, platDirH, tgAxZ, 0.032, 0.014, 0.095, cRackClamp, 0);
+
+            const pStem = ptPlat(bk.d, hHub + 0.50, bk.dir * 0.31);
+            pushTube(opaque, [pHead, pStem], 0.010, cRackClamp, 6, 3);
+            pushTube(opaque, [
+              ptPlat(bk.d - 0.23, hHub + 0.52, bk.dir * 0.29),
+              pStem,
+              ptPlat(bk.d + 0.23, hHub + 0.52, bk.dir * 0.29)
+            ], 0.0095, cRackClamp, 6, 0);
+
+            // Crankset / Pedals
+            pushOrientedBox(opaque, pBB, platDirD, platDirH, tgAxZ, 0.055, 0.032, 0.038, cRackClamp, 0);
+
+            // Fiamma / VW "Bike-Block Pro" Rigid Clamp Arm anchoring frame to upper carrier crossbar!
+            const pRackAnchor = rotTG(2.382, 1.675, bk.clampZ);
+            pushTube(opaque, [pRackAnchor, pTopClamp], 0.0125, cRackClamp, 8, 0);
+            pushOrientedBox(opaque, pTopClamp, platDirD, platDirH, tgAxZ, 0.024, 0.024, 0.024, cRedLatch, 0);
+          }
+        }
+
+        // 3B. PAYLOAD MODE 2: Ribbed Aluminum Expedition Box (Alubox 140L) + 2 Folded Aluminum Camping Chairs
+        if (rackLoad === 'cargo' && uR > 0.38) {
+          const boxC = ptPlat(0.34, 0.215, -0.13);
+          // Main Brushed Anodized Aluminum Expedition Box Body + Overhanging Weatherproof Lid
+          pushOrientedBox(opaque, boxC, platDirD, platDirH, tgAxZ, 0.205, 0.185, 0.435, cRackAlu, 3, 0.96);
+          pushOrientedBox(opaque, ptPlat(0.34, 0.392, -0.13), platDirD, platDirH, tgAxZ, 0.212, 0.024, 0.444, [0.85, 0.88, 0.92, 1.0], 3, 0.98);
+          // Structural Stamped Ribs + Black Corner Impact Bumpers + Stainless Toggle Latches
+          for (const rz of [-0.36, -0.21, -0.05, 0.11]) {
+            pushOrientedBox(opaque, ptPlat(0.548, 0.210, rz), platDirD, platDirH, tgAxZ, 0.006, 0.135, 0.016, [0.72, 0.76, 0.82, 1.0], 3);
+          }
+          for (const sx of [-1, 1]) {
+            for (const sz of [-1, 1]) {
+              pushOrientedBox(opaque, ptPlat(0.34 + sx * 0.202, 0.394, -0.13 + sz * 0.432), platDirD, platDirH, tgAxZ, 0.024, 0.028, 0.024, cRackClamp, 0);
+            }
+          }
+          for (const lz of [-0.30, 0.04]) {
+            pushOrientedBox(opaque, ptPlat(0.550, 0.345, lz), platDirD, platDirH, tgAxZ, 0.010, 0.028, 0.020, cRackClamp, 0);
+            // High-visibility orange ratchet lashing straps anchoring Alubox to rails
+            pushTube(opaque, [
+              ptPlat(0.13, 0.025, lz),
+              ptPlat(0.13, 0.418, lz),
+              ptPlat(0.55, 0.418, lz),
+              ptPlat(0.55, 0.025, lz)
+            ], 0.0065, [0.94, 0.42, 0.08, 1.0], 6, 0);
+          }
+
+          // 2 Folded Anodized-Aluminum California Camping Chairs Strapped Beside the Alubox (z = +0.44..+0.52)
+          for (const cz of [0.42, 0.49]) {
+            pushOrientedBox(opaque, ptPlat(0.34, 0.27, cz), platDirD, platDirH, tgAxZ, 0.22, 0.23, 0.018, [0.22, 0.26, 0.32, 1.0], 0, 0.92);
+            pushTube(opaque, [
+              ptPlat(0.12, 0.04, cz),
+              ptPlat(0.12, 0.52, cz),
+              ptPlat(0.56, 0.52, cz),
+              ptPlat(0.56, 0.04, cz)
+            ], 0.009, cRackAlu, 6, 3);
+          }
+        }
+
+        // 3C. PAYLOAD MODE 3: Open-Tailgate Rear Privacy Shower & Changing Cabin Tent (`Heckduschzelt`)
+        if (showerTentOn && tailgateOpen > 0.35) {
+          const cTentFabric = [0.22, 0.29, 0.26, 0.88];
+          const cTentTrim   = [0.13, 0.16, 0.15, 1.0];
+          const tTopFL = [2.26, 1.78,  0.68], tTopFR = [2.26, 1.78, -0.68];
+          const tTopBL = rotTG(2.42, 0.55,  0.68), tTopBR = rotTG(2.42, 0.55, -0.68);
+          const gFL = [2.26, 0.02,  0.70], gFR = [2.26, 0.02, -0.70];
+          const gBL = [tTopBL[0], 0.02,  0.70], gBR = [tTopBR[0], 0.02, -0.70];
+
+          // Left & Right Ripstop Side Walls + Zippered Split Rear Privacy Entrance
+          pushQuad(transPry, gFL, gBL, tTopBL, tTopFL, cTentFabric, 0);
+          pushQuad(transPry, gBR, gFR, tTopFR, tTopBR, cTentFabric, 0);
+          const gBMidL = [tTopBL[0], 0.02,  0.22], tMidL = [tTopBL[0], tTopBL[1],  0.20];
+          const gBMidR = [tTopBR[0], 0.02, -0.22], tMidR = [tTopBR[0], tTopBR[1], -0.20];
+          pushQuad(transPry, gBL, gBMidL, tMidL, tTopBL, cTentFabric, 0);
+          pushQuad(transPry, gBMidR, gBR, tTopBR, tMidR, cTentFabric, 0);
+          pushTube(opaque, [gBL, tTopBL, tTopBR, gBR], 0.008, cTentTrim, 6, 0);
+
+          // Teak/Bamboo Slatted Shower Duckboard Mat on Ground + 12V Portable Shower Hose & Head
+          for (let sl = -4; sl <= 4; sl++) {
+            pushBox(opaque, 2.38, 0.015, sl * 0.09 - 0.032, 2.98, 0.032, sl * 0.09 + 0.032, [0.68, 0.48, 0.26, 1.0], 0, 0.92);
+          }
+          const pShowerTop = rotTG(2.40, 0.88, -0.12);
+          pushTube(opaque, [[2.18, 0.48, -0.38], [2.42, 0.85, -0.25], pShowerTop], 0.0065, [0.14, 0.56, 0.88, 1.0], 8, 0);
+          pushRoundedBox(opaque, pShowerTop[0], pShowerTop[1] - 0.04, pShowerTop[2], 0.022, 0.035, 0.022, 0.010, cChrome, 3);
+        }
+      }
+
+      // Active Step 3D Focus Beacon (Works Across ALL Scenarios, including Hinged Tailgate!)
       if (!clipZoomActive && activeStepConfig && activeStepConfig.beacon) {
-        const bPt = (activeScenarioId === 'fitcamx' && currentStep === 6)
-          ? rotTG(2.298, 1.648, -0.055)
-          : activeStepConfig.beacon;
+        let bPt = activeStepConfig.beacon;
+        if (activeScenarioId === 'fitcamx' && currentStep === 6) {
+          bPt = rotTG(2.298, 1.648, -0.055);
+        } else if (activeScenarioId === 'rear-carrier') {
+          bPt = rotTG(bPt[0], bPt[1], bPt[2]);
+        }
         pushRoundedBox(opaque, bPt[0], bPt[1], bPt[2], 0.020, 0.020, 0.020, 0.018, [0.11, 0.45, 0.96, 1.0], 4, 0);
       }
 
@@ -2741,6 +3078,12 @@
         meshDirty = true; dirty = true;
       } else if (drawerPull !== targetDrawerPull) {
         drawerPull = targetDrawerPull; meshDirty = true;
+      }
+      if (Math.abs(targetRackFold - rackFold) > 0.003) {
+        rackFold += (targetRackFold - rackFold) * 0.14;
+        meshDirty = true; dirty = true;
+      } else if (rackFold !== targetRackFold) {
+        rackFold = targetRackFold; meshDirty = true;
       }
       for (const s of seatSlots) {
         if (Math.abs(s.tx - s.x) > 0.002) {
@@ -2995,7 +3338,7 @@
         const chkClips = document.getElementById('chk-clips');
         if (chkClips && !chkClips.checked) chkClips.checked = true;
         const chkXray = document.getElementById('chk-xray');
-        if (chkXray && !chkXray.checked && activeScenarioId !== 'camper-bed') chkXray.checked = true;
+        if (chkXray && !chkXray.checked && activeScenarioId !== 'camper-bed' && activeScenarioId !== 'rear-carrier') chkXray.checked = true;
       }
       meshDirty = true;
       targetCam = { ...(clipZoomActive && activeStepConfig.clipCam ? activeStepConfig.clipCam : activeStepConfig.cam) };
@@ -3033,6 +3376,10 @@
       targetPryOpen = document.getElementById('chk-pry')?.checked ? 1 : 0;
       meshDirty = true; requestRender();
     }
+    function toggleSharedRack() {
+      rackMounted = !!document.getElementById('chk-rear-rack')?.checked;
+      meshDirty = true; requestRender();
+    }
 
     // Scenario & Step API for Portal Controller
     function applyScenarioState(scenarioObj) {
@@ -3056,7 +3403,6 @@
       if (st.seatFold) {
         applySeatFoldTargets(st.seatFold, true);
         if (st.seatFold === 'all_flat') {
-          // Park multifunction console forward so camper bed sits unobstructed!
           tableMode = 'console'; tableOpen = targetTableOpen = 0; tableSliderT = 0; tableX = targetTableX = -0.74;
           const rng = document.getElementById('rng-table');
           if (rng) rng.value = '0';
@@ -3066,9 +3412,19 @@
       frontDoorsOpen = targetFrontDoorsOpen;
       slidingDoorsOpen = targetSlidingDoorsOpen;
       tailgateOpen = targetTailgateOpen;
+      pryOpen = targetPryOpen;
       bedUnfold = targetBedUnfold = typeof st.bedUnfold === 'number' ? st.bedUnfold : 0;
+      bedFrameMode = st.bedFrameMode || 'alu_slat';
+      mattressOn = (st.mattressOn !== false);
       drawerPull = targetDrawerPull = typeof st.drawerPull === 'number' ? st.drawerPull : 0;
       shadesOn = !!st.shadesOn;
+
+      rackMounted = (activeScenarioId === 'rear-carrier') || !!st.rackMounted;
+      setChk('chk-rear-rack', rackMounted);
+      rackFold = targetRackFold = typeof st.rackFold === 'number' ? st.rackFold : 0;
+      rackLoad = st.rackLoad || 'none';
+      showerTentOn = !!st.showerTentOn;
+
       syncTableUI();
       meshDirty = true;
       render3D();
@@ -3087,6 +3443,14 @@
         const h = stepObj.sceneHooks;
         if (typeof h.xray === 'boolean') {
           const el = document.getElementById('chk-xray'); if (el) el.checked = h.xray;
+        }
+        if (typeof h.seatPreset === 'string') {
+          onSelectSeatPreset(h.seatPreset, true);
+          if (instantCam) { for (const s of seatSlots) { s.x = s.tx; s.yaw = s.tyaw; } }
+        }
+        if (typeof h.seatFold === 'string') {
+          applySeatFoldTargets(h.seatFold, true);
+          if (instantCam) { for (const s of seatSlots) { s.fold = s.tfold; } }
         }
         if (typeof h.frontDoors === 'boolean') {
           const el = document.getElementById('chk-front-doors'); if (el) el.checked = h.frontDoors;
@@ -3107,11 +3471,23 @@
           targetBedUnfold = h.bedUnfold;
           if (instantCam) bedUnfold = targetBedUnfold;
         }
+        if (typeof h.bedFrameMode === 'string') bedFrameMode = h.bedFrameMode;
+        if (typeof h.mattressOn === 'boolean') mattressOn = h.mattressOn;
         if (typeof h.drawerPull === 'number') {
           targetDrawerPull = h.drawerPull;
           if (instantCam) drawerPull = targetDrawerPull;
         }
         if (typeof h.shadesOn === 'boolean') shadesOn = h.shadesOn;
+        if (typeof h.rackMounted === 'boolean') {
+          rackMounted = h.rackMounted;
+          const el = document.getElementById('chk-rear-rack'); if (el) el.checked = rackMounted;
+        }
+        if (typeof h.rackFold === 'number') {
+          targetRackFold = h.rackFold;
+          if (instantCam) rackFold = targetRackFold;
+        }
+        if (typeof h.rackLoad === 'string') rackLoad = h.rackLoad;
+        if (typeof h.showerTentOn === 'boolean') showerTentOn = h.showerTentOn;
       }
 
       if (stepObj && stepObj.cam) {
@@ -3140,6 +3516,7 @@
       toggleSlidingDoors,
       toggleTailgate,
       togglePryAnim,
+      toggleSharedRack,
       T7Engine: {
         applyScenarioState,
         applyStepState,
@@ -3149,12 +3526,19 @@
         setNightMode(v) { nightMode = !!v; meshDirty = true; requestRender(); },
         getNightMode() { return nightMode; },
         setBedUnfold(v) {
-          if (v) applySeatFoldTargets('all_flat', true);
-          targetBedUnfold = v ? 1 : 0;
+          if (v && seatPresetId !== '2_cargo') applySeatFoldTargets('all_flat', true);
+          targetBedUnfold = typeof v === 'number' ? v : (v ? 1 : 0);
           syncTableUI();
           meshDirty = true; requestRender();
         },
         getBedUnfold() { return targetBedUnfold > 0.5; },
+        setBedFrameMode(m) {
+          bedFrameMode = (m === 'multiflex') ? 'multiflex' : 'alu_slat';
+          meshDirty = true; requestRender();
+        },
+        getBedFrameMode() { return bedFrameMode; },
+        setMattressOn(v) { mattressOn = !!v; meshDirty = true; requestRender(); },
+        getMattressOn() { return mattressOn; },
         setDrawerPull(v) {
           if (v) {
             const tg = document.getElementById('chk-tailgate');
@@ -3167,6 +3551,37 @@
         getDrawerPull() { return targetDrawerPull > 0.5; },
         setShadesOn(v) { shadesOn = !!v; meshDirty = true; requestRender(); },
         getShadesOn() { return shadesOn; },
+        setRackMounted(v) {
+          rackMounted = !!v;
+          const el = document.getElementById('chk-rear-rack');
+          if (el) el.checked = rackMounted;
+          meshDirty = true; requestRender();
+        },
+        getRackMounted() { return rackMounted || activeScenarioId === 'rear-carrier'; },
+        setRackFold(v) {
+          targetRackFold = typeof v === 'number' ? v : (v ? 1 : 0);
+          if (targetRackFold < 0.3) rackLoad = 'none';
+          meshDirty = true; requestRender();
+        },
+        getRackFold() { return targetRackFold > 0.5; },
+        setRackLoad(mode) {
+          rackLoad = mode || 'none';
+          if (rackLoad === 'bikes' || rackLoad === 'cargo') {
+            targetRackFold = 1;
+          }
+          meshDirty = true; requestRender();
+        },
+        getRackLoad() { return rackLoad; },
+        setShowerTentOn(v) {
+          showerTentOn = !!v;
+          if (showerTentOn) {
+            const tg = document.getElementById('chk-tailgate');
+            if (tg) tg.checked = true;
+            targetTailgateOpen = 1;
+          }
+          meshDirty = true; requestRender();
+        },
+        getShowerTentOn() { return showerTentOn; },
         getDiag() {
           return {
             linked: gl ? gl.getProgramParameter(prog, gl.LINK_STATUS) : false,
@@ -3175,7 +3590,12 @@
             glassVerts: cachedTransGlassVerts,
             pryVerts: cachedTransPryVerts,
             scenario: activeScenarioId,
-            step: currentStep
+            step: currentStep,
+            bedFrameMode,
+            mattressOn,
+            rackFold,
+            rackLoad,
+            showerTentOn
           };
         }
       }

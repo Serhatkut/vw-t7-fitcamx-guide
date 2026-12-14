@@ -252,10 +252,15 @@ body.portal-body {
 
 .scenario-rail {
   display: grid;
-  grid-template-columns: repeat(3, minmax(250px, 1fr));
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
   gap: 0.65rem;
   overflow-x: auto;
   padding-bottom: 0.15rem;
+}
+@media (max-width: 1220px) and (min-width: 921px) {
+  .scenario-rail {
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+  }
 }
 @media (max-width: 920px) {
   .scenario-rail {

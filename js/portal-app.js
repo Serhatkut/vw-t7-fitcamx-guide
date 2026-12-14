@@ -202,21 +202,49 @@
         `;
       } else if (scen.id === 'camper-bed') {
         const isBed = window.T7Engine ? window.T7Engine.getBedUnfold() : true;
+        const fMode = window.T7Engine ? window.T7Engine.getBedFrameMode() : 'alu_slat';
+        const isMat = window.T7Engine ? window.T7Engine.getMattressOn() : true;
         const isDrw = window.T7Engine ? window.T7Engine.getDrawerPull() : false;
         const isShd = window.T7Engine ? window.T7Engine.getShadesOn() : false;
-        const isNight = window.T7Engine ? window.T7Engine.getNightMode() : false;
         scCtrl.innerHTML = `
-          <button type="button" onclick="toggleCamperBed()" class="toggle-chip ${isBed ? 'active' : ''}">
-            🛏️ ${isBed ? 'Yatak: Açık (195×132)' : 'Yatak: Katlı (Bagajda)'}
+          <button type="button" onclick="toggleBedFrameMode()" class="toggle-chip ${fMode === 'alu_slat' ? 'active' : ''}" title="Orijinal VW T7 4-Parçalı Katlanır Alüminyum Lata İskelet ile Multiflex Ahşap Platform arasında geçiş yap">
+            ${fMode === 'alu_slat' ? '🪜 İskelet: Alüminyum Lata' : '🪵 İskelet: Multiflex Tabla'}
+          </button>
+          <button type="button" onclick="toggleCamperBed()" class="toggle-chip ${isBed ? 'active' : ''}" title="Katlanır alüminyum merdiven yatağı aç veya bagaja katla">
+            ${isBed ? '🛏️ Yatak: Açık (Kapat)' : '🪜 Yatak: Katlı (Öne Aç)'}
+          </button>
+          <button type="button" onclick="toggleCamperMattress()" class="toggle-chip ${!isMat ? 'active' : ''}" title="Alttaki 20 basamaklı katlanır alüminyum merdiven iskeletini çıplak görmek için şilteyi gizle/göster">
+            ${isMat ? '🦴 Çıplak Lata İskeleti Gör' : '🛏️ Visco Şilteyi Ser'}
           </button>
           <button type="button" onclick="toggleCamperDrawer()" class="toggle-chip ${isDrw ? 'active' : ''}">
-            🍳 ${isDrw ? 'Mutfak Çekmecesi: Açık' : 'Mutfak Çekmecesi'}
+            🍳 ${isDrw ? 'Mutfak: Açık' : 'Mutfak Çekmecesi'}
           </button>
           <button type="button" onclick="toggleCamperShades()" class="toggle-chip ${isShd ? 'active' : ''}">
             🌑 ${isShd ? 'Termal Perde: Takılı' : 'Termal Perdeler'}
           </button>
-          <button type="button" onclick="togglePortalNightMode()" class="toggle-chip ${isNight ? 'active' : ''}">
-            🌙 Gece Modu
+          <input id="chk-clips" type="checkbox" checked style="display:none;" />
+          <input id="chk-pry" type="checkbox" checked style="display:none;" />
+          <input id="chk-airbag" type="checkbox" style="display:none;" />
+        `;
+      } else if (scen.id === 'rear-carrier') {
+        const isOpen = window.T7Engine ? window.T7Engine.getRackFold() : false;
+        const rLoad  = window.T7Engine ? window.T7Engine.getRackLoad() : 'none';
+        const isShw  = window.T7Engine ? window.T7Engine.getShowerTentOn() : false;
+        scCtrl.innerHTML = `
+          <button type="button" onclick="toggleRackFoldState()" class="toggle-chip ${isOpen ? 'active' : ''}" title="Bagaj kapağındaki alüminyum merdiven rafı 90° aşağı aç veya yukarı katla">
+            ${isOpen ? '⬇️ Raf: Aşağı Açık (90° Katla)' : '📐 Raf: Yukarı Katlı (90° Aç)'}
+          </button>
+          <button type="button" onclick="setPortalRackMode('empty')" class="toggle-chip ${!isShw && rLoad === 'none' ? 'active' : ''}">
+            🪜 Boş Raf
+          </button>
+          <button type="button" onclick="setPortalRackMode('bikes')" class="toggle-chip ${rLoad === 'bikes' ? 'active' : ''}">
+            🚲 2× Bisiklet
+          </button>
+          <button type="button" onclick="setPortalRackMode('cargo')" class="toggle-chip ${rLoad === 'cargo' ? 'active' : ''}">
+            🧰 140L Alubox &amp; Sandalye
+          </button>
+          <button type="button" onclick="setPortalRackMode('shower')" class="toggle-chip ${isShw ? 'active' : ''}">
+            🚿 Açık Bagaj Duş Kabini
           </button>
           <input id="chk-clips" type="checkbox" checked style="display:none;" />
           <input id="chk-pry" type="checkbox" checked style="display:none;" />
@@ -782,6 +810,19 @@
     renderStageToolbars();
   }
 
+  function toggleBedFrameMode() {
+    if (!window.T7Engine) return;
+    const next = window.T7Engine.getBedFrameMode() === 'alu_slat' ? 'multiflex' : 'alu_slat';
+    window.T7Engine.setBedFrameMode(next);
+    renderStageToolbars();
+  }
+
+  function toggleCamperMattress() {
+    if (!window.T7Engine) return;
+    window.T7Engine.setMattressOn(!window.T7Engine.getMattressOn());
+    renderStageToolbars();
+  }
+
   function toggleCamperDrawer() {
     if (!window.T7Engine) return;
     window.T7Engine.setDrawerPull(!window.T7Engine.getDrawerPull());
@@ -791,6 +832,33 @@
   function toggleCamperShades() {
     if (!window.T7Engine) return;
     window.T7Engine.setShadesOn(!window.T7Engine.getShadesOn());
+    renderStageToolbars();
+  }
+
+  function toggleRackFoldState() {
+    if (!window.T7Engine) return;
+    const nextOpen = !window.T7Engine.getRackFold();
+    window.T7Engine.setShowerTentOn(false);
+    window.T7Engine.setRackFold(nextOpen ? 1 : 0);
+    renderStageToolbars();
+  }
+
+  function setPortalRackMode(mode) {
+    if (!window.T7Engine) return;
+    if (mode === 'shower') {
+      window.T7Engine.setRackLoad('none');
+      window.T7Engine.setRackFold(0);
+      window.T7Engine.setShowerTentOn(!window.T7Engine.getShowerTentOn());
+    } else if (mode === 'bikes') {
+      window.T7Engine.setShowerTentOn(false);
+      window.T7Engine.setRackLoad('bikes');
+    } else if (mode === 'cargo') {
+      window.T7Engine.setShowerTentOn(false);
+      window.T7Engine.setRackLoad('cargo');
+    } else {
+      window.T7Engine.setShowerTentOn(false);
+      window.T7Engine.setRackLoad('none');
+    }
     renderStageToolbars();
   }
 
@@ -1068,18 +1136,23 @@
     apply3DFullscreenUI(false);
   }
 
+  let nativeFsEntered = false;
+
   function toggle3DFullscreen() {
     if (is3DFullscreen || getNativeFsElement()) {
       exit3DFullscreen();
       return;
     }
     const card = document.getElementById('webgl-card');
+    nativeFsEntered = false;
     apply3DFullscreenUI(true);
     if (card) {
       const reqFn = card.requestFullscreen || card.webkitRequestFullscreen;
       if (reqFn) {
         try {
-          Promise.resolve(reqFn.call(card)).catch(() => {
+          Promise.resolve(reqFn.call(card)).then(() => {
+            if (getNativeFsElement() === card) nativeFsEntered = true;
+          }).catch(() => {
             // Sandboxed iframes or iOS Safari keep clean CSS 100vw x 100dvh fullscreen fallback
           });
         } catch (_) {}
@@ -1091,8 +1164,10 @@
     const card = document.getElementById('webgl-card');
     const fsEl = getNativeFsElement();
     if (fsEl === card) {
+      nativeFsEntered = true;
       apply3DFullscreenUI(true);
-    } else if (!fsEl && is3DFullscreen) {
+    } else if (!fsEl && nativeFsEntered && is3DFullscreen) {
+      nativeFsEntered = false;
       apply3DFullscreenUI(false);
     }
   };
@@ -1186,8 +1261,12 @@
     selectAmbientColor,
     togglePortalNightMode,
     toggleCamperBed,
+    toggleBedFrameMode,
+    toggleCamperMattress,
     toggleCamperDrawer,
     toggleCamperShades,
+    toggleRackFoldState,
+    setPortalRackMode,
     setBomCategory,
     toggleBomOwned,
     toggleEditBomItem,

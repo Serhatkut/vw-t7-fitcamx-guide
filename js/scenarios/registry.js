@@ -8,7 +8,8 @@
 window.PORTAL_SCENARIOS = [
   window.SCENARIO_FITCAMX,
   window.SCENARIO_AMBIENT_LIGHT,
-  window.SCENARIO_CAMPER_BED
+  window.SCENARIO_CAMPER_BED,
+  window.SCENARIO_REAR_CARRIER
 ].filter(Boolean);
 
 window.registerPortalScenario = function registerPortalScenario(scenarioObj) {

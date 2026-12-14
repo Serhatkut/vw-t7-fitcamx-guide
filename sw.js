@@ -1,14 +1,15 @@
-const CACHE_NAME = 'vw-t7-customization-portal-v4';
+const CACHE_NAME = 'vw-t7-customization-portal-v5';
 const ASSETS = [
   './',
   './index.html',
-  './css/portal.css?v=4',
-  './js/scenarios/fitcamx.js?v=4',
-  './js/scenarios/ambient-light.js?v=4',
-  './js/scenarios/camper-bed.js?v=4',
-  './js/scenarios/registry.js?v=4',
-  './js/t7-3d-engine.js?v=4',
-  './js/portal-app.js?v=4',
+  './css/portal.css?v=5',
+  './js/scenarios/fitcamx.js?v=5',
+  './js/scenarios/ambient-light.js?v=5',
+  './js/scenarios/camper-bed.js?v=5',
+  './js/scenarios/rear-carrier.js?v=5',
+  './js/scenarios/registry.js?v=5',
+  './js/t7-3d-engine.js?v=5',
+  './js/portal-app.js?v=5',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
@@ -39,7 +40,7 @@ const ASSETS = [
   './img/scenarios/ambient-light/step-5-pry.jpg',
   './img/scenarios/ambient-light/step-6-route.jpg',
   './img/scenarios/ambient-light/step-6-pry.jpg',
-  // Scenario 3: Camper Bed & Slide-Out Kitchen (10 HD step visuals)
+  // Scenario 3: Camper Aluminum Slatted Bed & Slide-Out Kitchen (10 HD step visuals)
   './img/scenarios/camper-bed/step-1-route.jpg',
   './img/scenarios/camper-bed/step-1-pry.jpg',
   './img/scenarios/camper-bed/step-2-route.jpg',
@@ -49,7 +50,18 @@ const ASSETS = [
   './img/scenarios/camper-bed/step-4-route.jpg',
   './img/scenarios/camper-bed/step-4-pry.jpg',
   './img/scenarios/camper-bed/step-5-route.jpg',
-  './img/scenarios/camper-bed/step-5-pry.jpg'
+  './img/scenarios/camper-bed/step-5-pry.jpg',
+  // Scenario 4: Rear Tailgate Folding Aluminum Carrier & Multi-Mode Payload (10 HD step visuals)
+  './img/scenarios/rear-carrier/step-1-route.jpg',
+  './img/scenarios/rear-carrier/step-1-pry.jpg',
+  './img/scenarios/rear-carrier/step-2-route.jpg',
+  './img/scenarios/rear-carrier/step-2-pry.jpg',
+  './img/scenarios/rear-carrier/step-3-route.jpg',
+  './img/scenarios/rear-carrier/step-3-pry.jpg',
+  './img/scenarios/rear-carrier/step-4-route.jpg',
+  './img/scenarios/rear-carrier/step-4-pry.jpg',
+  './img/scenarios/rear-carrier/step-5-route.jpg',
+  './img/scenarios/rear-carrier/step-5-pry.jpg'
 ];
 
 self.addEventListener('install', event => {

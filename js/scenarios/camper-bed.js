@@ -5,16 +5,16 @@ window.SCENARIO_CAMPER_BED = {
   id: 'camper-bed',
   badge: 'Kamp & Konfor',
   icon: '🛏️',
-  title: 'Araç İçi Yatma & Katlanır Kamp Yatağı Modülü (Multiflex + Mutfak)',
-  shortTitle: '3. Yatma & Kamp Aksesuarı',
-  description: '90° katlanan arka koltukların üzerine açılan 195×132 cm 3 katlı visco yatak, ray kilitli Multiflex bagaj platformu ve kızaklı kamp çekmecesi.',
+  title: 'Araç İçi Katlanır Alüminyum Lata Yatak (Gute-Nacht-Paket) & Mutfak',
+  shortTitle: '3. İç Alüminyum Yatak & Mutfak',
+  description: 'Bagajda katlı alüminyum merdiven gibi duran 4 parçalı OEM Lattenrost yatak iskeleti (veya Multiflex), 195×132 cm visco şilte ve kızaklı mutfak.',
   difficulty: 'Kolay (Modüler)',
   duration: '20 dk',
   hasGalleryDiagrams: true,
-  summaryHtml: '<strong>Koltuk Sökmeden Tam Boy Çift Kişilik Yatak (T7 Short):</strong> 5 Arka Koltuk 90° Katlı Sırtlık Düzlemi (<strong>y = 69 cm</strong>) + Ray Kilitli Arka Multiflex Köprü (<strong>54×132 cm</strong>) = <strong>195 × 132 cm Düz Yatak</strong> + Bagaj Altı <strong>68 cm Kızaklı Ocak/Su Çekmecesi</strong>.',
+  summaryHtml: '<strong>4 Parçalı Katlanır Alüminyum Lata Yatak (T7 Gute-Nacht-Paket &amp; California):</strong> Bagajda <strong>Dikey Katlı Alüminyum Merdiven Paketi</strong> ↔ Açıldığında Yan Gövde Pimlerine &amp; Katlanır Ayaklara Oturan <strong>195 × 132 cm Latalı Yatak</strong> + Bagaj Altı <strong>68 cm Kızaklı Mutfak Çekmecesi</strong>.',
   legend: [
-    { type: 'dot',  color: '#475569', label: '195×132 cm 3-Katlı Visco Yatak' },
-    { type: 'dot',  color: '#d97706', label: 'Ray Kilitli Multiflex Platform' },
+    { type: 'dot',  color: '#cbd5e1', label: '4-Katlı Alüminyum Lata İskelet' },
+    { type: 'dot',  color: '#475569', label: '195×132 cm 3-Katlı Visco Şilte' },
     { type: 'dot',  color: '#0284c7', label: 'Kızaklı Ocak & Su Çekmecesi' },
     { type: 'dot',  color: '#1e293b', label: 'Mıknatıslı Termal Perde' }
   ],
@@ -26,6 +26,8 @@ window.SCENARIO_CAMPER_BED = {
     nightMode: false,
     seatPreset: '7_std',
     seatFold: 'all_flat',
+    bedFrameMode: 'alu_slat',
+    mattressOn: true,
     bedUnfold: 1,
     drawerPull: 0,
     shadesOn: false
@@ -33,96 +35,96 @@ window.SCENARIO_CAMPER_BED = {
   steps: {
     1: {
       tab: '1. Koltuk Düzlemi',
-      title: 'Arka Koltukları Çıkarmadan 90° Katlayarak 69 cm Destek Düzlemi Oluşturma',
-      viewBadge: 'Bakış: 5 Arka Koltuk 90° Katlı (Düz Sırtlık Tepsisi Destek Düzlemi)',
-      pryBadge: 'Sıfır Koltuk Sökme: 2. ve 3. Sıra Sırtlık Masaları Yatağı Taşır!',
+      title: 'Arka Koltukları 90° Katlayarak (Veya Sökerek) Alüminyum Yatak Altı Hazırlığı',
+      viewBadge: 'Bakış: 5 Arka Koltuk 90° Katlı + Bagajda Katlı Alüminyum Merdiven İskelet',
+      pryBadge: 'Çift Kullanım: Koltuklar Katlıyken Üstte Yatak • Koltuklar Sökükken Dev Bagaj!',
       routeCaption: 'Adım 1 Genel Görünüm: 2. ve 3. sıra koltukların sökülmeden 90° yatırılmasıyla oluşan 69 cm düz yatak destek düzlemi',
       pryCaption: 'Adım 1 Yakın Detay: Koltuk arkası kırmızı katlama halkasının çekilmesi ve alüminyum Bodenschiene ray kilidi kontrolü',
       cam:     { az: -1.56, el: 0.56, dist: 2.85, tx: 0.52, ty: 0.66, tz: 0.0 },
       clipCam: { az: -1.45, el: 0.42, dist: 1.35, tx: 0.85, ty: 0.68, tz: -0.15 },
       beacon:  [0.85, 0.72, 0.0],
-      sceneHooks: { slidingDoors: true, tailgate: false, bedUnfold: 0, drawerPull: 0, shadesOn: false },
+      sceneHooks: { slidingDoors: true, tailgate: false, bedFrameMode: 'alu_slat', mattressOn: false, bedUnfold: 0, drawerPull: 0, shadesOn: false },
       alertType: 'success',
-      alert: 'VW Multivan T7’nin En Büyük Avantajı: Ağır koltukları garaja indirmenize gerek kalmadan, 2. ve 3. sıradaki koltukların sert sırtlık masalarını 90° öne yatırdığınızda yerden ~36 cm bagaj yüksekliği bırakan kusursuz bir yatak taşıyıcı düzlem oluşur!',
+      alert: 'VW Multivan T7 & California Esnekliği: Arka koltukları hiç sökmeden 90° öne yatırdığınızda alüminyum lata yatak koltukların hemen üzerinden açılır; isterseniz "🪑 Dizilim → 2 Koltuk (Kargo)" seçerek tüm arka koltukları çıkarıp yatağın altını boydan boya kargo alanı olarak da kullanabilirsiniz!',
       pryDetail: {
         clipType: '6 Zemin Rayı (`Bodenschienen`) Üzerinde Koltuk Hizalama + 5× Arka Koltuk Katlama Halkası.',
         toolAngle: 'Aletsiz! Koltuk arkasındaki kırmızı çekme halkasını çekip sırtlığı öne yatırın; kafalıkları en alt kademeye itin.',
         prySteps: [
           '1. Orta Konsolu Öne Park Etme: Kayar orta konsolu/masayı (`🧭 Konsol`) en öne, sürücü ve yolcu koltuğu arasına (`x = -0.74 m`) kaydırıp kilitleyin.',
-          '2. Ray Konumlandırma: 3. sıra koltukları arka Multiflex ayağına ~54 cm bagaj boşluğu kalacak şekilde (`x ≈ 1.42 m`), 2. sıra koltukları ise `x ≈ 0.30 m` noktasına kilitleyin.',
-          '3. 90° Katlama: Tüm arka kafalıkları içeri itin ve kırmızı halkaları çekerek 5 sırtlığı da düz masa konumuna indirin (bu adımda yatak bagajda 3 katlı paket halindedir).'
+          '2. Ray Konumlandırma: 3. sıra koltukları bagajdaki katlı alüminyum merdiven iskeletine ~52 cm alan bırakacak şekilde (`x ≈ 1.42 m`), 2. sıra koltukları ise `x ≈ 0.30 m` noktasına kilitleyin.',
+          '3. 90° Katlama: Tüm arka kafalıkları içeri itin ve kırmızı halkaları çekerek 5 sırtlığı da düz masa konumuna indirin (bagajda dikey katlı gümüş alüminyum merdiven iskeletini görün).'
         ],
         dontDo: '⚠️ Denge Kuralı: Yatağı açmadan önce koltuk kızak mandallarının zemin rayına "tık" sesiyle tam kilitlendiğinden emin olun.',
-        videoLabel: '▶ VW Multivan T7 Yatak & Koltuk Düzeni Örneği ↗',
-        videoUrl: 'https://www.youtube.com/results?search_query=VW+Multivan+T7+Good+Night+Package+bed+setup'
+        videoLabel: '▶ VW Multivan T7 Gute-Nacht-Paket Yatak Kurulumu ↗',
+        videoUrl: 'https://www.youtube.com/results?search_query=VW+Multivan+T7+Gute+Nacht+Paket+Klappbett'
       },
       actions: [
         'Orta kayar konsolu alçak konsol moduna alıp en öne (ön iki koltuk arasına) itin.',
         '2. ve 3. sıra koltuk kafalıklarını en alt konuma bastırın.',
         'Kırmızı sırtlık halkalarını çekerek tüm arka koltukları 90° düz masa konumuna yatırın (`📐 Tüm Arka Katlı`).',
-        '3D sahnede bagajdaki 3 katlı toplanmış şilte paketini ve katlanmış koltuk düzlemini inceleyin.'
+        '3D sahnede 3. sıra arkasında dikey katlanmış gümüş alüminyum merdiven iskeletini (`Aluminium-Lattenrost`) inceleyin.'
       ]
     },
     2: {
-      tab: '2. Multiflex Köprü',
-      title: 'Zemin Raylarına M10 T-Civatayla Kilitlenen Arka Multiflex Destek Platformu',
-      viewBadge: 'Bakış: Arka Bagajdan Ray Kilitli Multiflex Taşıyıcı Ayaklar & Tabla',
-      pryBadge: '4× M10 Paslanmaz T-Kanal Kelebek Somun (Deliksiz Zemin Rayı Montajı)',
-      routeCaption: 'Adım 2 Genel Görünüm: Bagaj raylarına oturan 132×54 cm antrasit CNC huş kontrplak arka yatak köprüsü (y = 69 cm kotu)',
-      pryCaption: 'Adım 2 Yakın Detay: Paslanmaz M10 T-kanal civatanın Bodenschiene ray içinde 90° dönerek aletsiz yıldız somunla kilitlenmesi',
-      cam:     { az: -2.75, el: 0.32, dist: 1.88, tx: 1.85, ty: 0.62, tz: 0.0 },
-      clipCam: { az: -2.55, el: 0.24, dist: 0.92, tx: 1.88, ty: 0.44, tz: -0.52 },
-      beacon:  [1.88, 0.36, -0.62],
-      sceneHooks: { tailgate: true, slidingDoors: false, bedUnfold: 0, drawerPull: 0, shadesOn: false },
+      tab: '2. Alüminyum Merdiven İskelet',
+      title: 'Bagajda Katlı Alüminyum Merdiven İskelet (OEM Lattenrost) & Yan Gövde Pimleri',
+      viewBadge: 'Bakış: Bagajda Dikey Katlı 4 Parçalı Eloksallı Alüminyum Merdiven İskelet',
+      pryBadge: '4× Yan Duvar Gövde Pimi (Karosseriebolzen) + Katlanır Teleskopik Ayaklar (Veya Multiflex)',
+      routeCaption: 'Adım 2 Genel Görünüm: Bagaj açıldığında 3. sıra arkasında katlanmış alüminyum merdiven formunda duran 4 parçalı OEM Lattenrost iskelet',
+      pryCaption: 'Adım 2 Yakın Detay: Yan gövde pimlerine / Bodenschiene zemin raylarına deliksiz kilitlenen eloksallı alüminyum yatak ankrajı',
+      cam:     { az: -0.22, el: 0.16, dist: 2.15, tx: 1.82, ty: 0.80, tz: 0.0 },
+      clipCam: { az: -0.35, el: 0.18, dist: 0.95, tx: 1.84, ty: 0.68, tz: -0.54 },
+      beacon:  [1.85, 0.68, -0.62],
+      sceneHooks: { tailgate: true, slidingDoors: false, seatFold: 'upright', bedFrameMode: 'alu_slat', mattressOn: false, bedUnfold: 0, drawerPull: 0, shadesOn: false },
       alertType: 'info',
-      alert: 'Birebir Seviye Eşitleme: T7 Short bagajında 3. sıra koltuk arkası ile bagaj kapağı arasındaki 54 cm’lik boşluğu dolduran Multiflex platformu, katlanmış koltuk sırtlıklarıyla tam aynı kotta (y = 69 cm) durur.',
+      alert: 'İşte Bagaj İçinde Gördüğünüz O "Katlı Alüminyum Merdiven"! Günlük kullanımda 7 koltuğun tamamı dikken bile 3. sıra koltukların hemen arkasında dikey akordiyon şeklinde katlı durur; yan duvarlardaki çelik gövde pimlerine oturduğu için koltuklara yük bindirmez!',
       pryDetail: {
-        clipType: 'VW T7 Alüminyum Zemin Rayı (`Bodenschienen`) Kanalına Geçen 4× M10 T-Civata + Yıldız Başlı El Çarkı Somunu.',
-        toolAngle: 'Anahtarsız montaj! T-civatayı rayın geniş giriş ağzından sürüp 90° çevirerek el çarkıyla sıkın.',
+        clipType: '4 Bölmeli 20 Basamaklı Eloksallı Alüminyum Lata İskelet (`Aluminium-Lattenrost`) + Yan Duvar Gövde Pimleri (`Karosseriebolzen`) / Zemin Rayı Ankrajı.',
+        toolAngle: 'Üst araç çubuğundaki "🪜 İskelet: Alüminyum Lata / 🪵 Multiflex" ve "🛏️ Yatağı Aç / Katla" butonlarıyla her iki sistemi canlı karşılaştırın!',
         prySteps: [
-          '1. 4× M10 T-Civata Yerleştirme: Dış sol ve sağ zemin raylarının (`z = ±0.64 m`) arka uçlarına ikişer adet M10 paslanmaz T-kanal civatası sürün.',
-          '2. Toz Boyalı Çelik Yan Ayaklar: 35.5 cm yüksekliğindeki yan taşıyıcı ayakları ray üzerine oturtup yıldız başlı el somunlarıyla 30 saniyede sıkın.',
-          '3. 15 mm Huş Kontrplak / HPL Üst Tabla: Kaydırmaz antrasit kaplamalı üst tablayı (`132 × 54 cm`) üst pimlere kilitleyin.'
+          '1. Dikey Merdiven İstifi (`bedUnfold = 0`): Arka panel yan duvarlardaki fabrika çelik pimlerine kilitlenirken diğer 3 alüminyum çerçeve 3. sıra koltuk sırtlığının arkasına dikey Z-akordiyon şeklinde katlanır.',
+          '2. Hava Alan 20 Alüminyum Lata (`Lattenrost`): Ahşap tabladan %45 daha hafiftir ve alüminyum basamaklar arasındaki boşluklar sayesinde şilte alttan sürekli nefes alır (yoğuşma/küf yapmaz).',
+          '3. Alternatif Multiflex Modu: Dilerseniz araç çubuğundaki "🪜 İskelet" butonuna tıklayarak klasik M10 ray kilitli ahşap Multiflex platform görünümüne de geçebilirsiniz.'
         ],
-        dontDo: '⚠️ Zemin Kuralı: Aracın taban halısını veya sacını kesinlikle delmeyin; T7’nin orijinal alüminyum rayları 4 noktada >400 kg yük taşır.',
-        videoLabel: '▶ Multivan T7 Multiflex Board & T-Civata Kurulumu ↗',
-        videoUrl: 'https://www.youtube.com/results?search_query=VW+Multivan+T7+Multiflexboard+Einbau'
+        dontDo: '⚠️ Zemin & Yan Trim Kuralı: Aracın taban sacını delmeyin; orijinal C/D sütunu gövde cıvata yuvalarını veya Bodenschienen zemin rayı T-cıvatalarını kullanın.',
+        videoLabel: '▶ VW T7 & California Beach Alüminyum Lata Yatak Mekanizması ↗',
+        videoUrl: 'https://www.youtube.com/watch?v=pjgHKntV5BQ'
       },
       actions: [
-        'Bagaj kapağını açın (`Bagajı Aç`) ve dış zemin raylarının arka kanallarına 4 adet M10 T-civatayı sürün.',
-        'Multiflex sağ ve sol çelik ayaklarını T-civatalar üzerine oturtup el çarkı somunlarıyla sabitleyin.',
-        'Üst platform tablasını yerleştirip katlanmış 3. sıra koltuk sırtlığıyla su terazisinde eşdeğer kotta olduğunu doğrulayın.'
+        'Bagaj kapağını açın ve 3. sıra koltuklar dik konumdayken arkada katlı duran gümüş alüminyum merdiven iskeletini inceleyin.',
+        '3D araç çubuğundaki "🛏️ Yatağı Aç" butonuna basarak 4 alüminyum çerçevenin akordiyon gibi öne açılışını canlı izleyin!',
+        'İsterseniz "🪜 İskelet" butonuyla Alüminyum Lata İskelet ile Klasik Multiflex Tabla arasında geçiş yaparak farkı görün.'
       ]
     },
     3: {
-      tab: '3. Katlanır Yatak',
-      title: '195 × 132 cm 3 Parçalı Katlanır Visco-Sünger Kamp Yatağının Açılması',
-      viewBadge: 'Bakış: Tam Açık 195×132 cm Çift Kişilik Kamp Yatağı & Yastıklar',
-      pryBadge: '8 cm Çift Katmanlı (5 cm HR35 Sünger + 3 cm Visco) Fermuarlı Kılıflı Şilte',
-      routeCaption: 'Adım 3 Genel Görünüm: Arka platform ve katlı koltuklar üzerine tam açılmış 195×132×8 cm çift kişilik ortopedik kamp yatağı',
-      pryCaption: 'Adım 3 Yakın Kesit: 5 cm HR35 destek süngeri + 3 cm Visco konfor katmanı, fermuarlı kılıf ve kaydırmaz alt taban dokusu',
+      tab: '3. Aç-Kapa Lata Yatak',
+      title: '4 Parçalı Alüminyum Lata İskeleti Öne Açma & 195×132 cm 3 Katlı Visco Şilte',
+      viewBadge: 'Bakış: Tam Açılmış 20 Basamaklı Alüminyum Lata İskelet & 3-Katlı Visco Yatak',
+      pryBadge: 'Canlı Aç-Kapa: "🦴 Şilteyi Gizle" Butonuyla Alttaki Alüminyum Merdiven İskeleti Görün!',
+      routeCaption: 'Adım 3 Genel Görünüm: Katlı koltuklar üzerine boydan boya açılan 4 parçalı alüminyum lata iskelet ve 195×132×8 cm çift kişilik yatak',
+      pryCaption: 'Adım 3 Yakın Kesit: 5 cm HR35 destek süngeri + 3 cm Visco konfor katmanı, fermuarlı kılıf ve alttaki hava alan alüminyum lata basamaklar',
       cam:     { az: -1.48, el: 0.58, dist: 2.75, tx: 0.92, ty: 0.72, tz: 0.0 },
       clipCam: { az: -1.22, el: 0.36, dist: 1.38, tx: 0.85, ty: 0.76, tz: -0.22 },
       beacon:  [1.05, 0.78, 0.0],
-      sceneHooks: { slidingDoors: true, tailgate: true, bedUnfold: 1, drawerPull: 0, shadesOn: false },
+      sceneHooks: { slidingDoors: true, tailgate: true, seatFold: 'all_flat', bedFrameMode: 'alu_slat', mattressOn: true, bedUnfold: 1, drawerPull: 0, shadesOn: false },
       alertType: 'success',
-      alert: '10 Saniyede Yatak Kurulumu: Bagajda akordiyon (Z-katlama) şeklinde duran 3 parçalı şilteyi öne doğru çektiğinizde 3. ve 2. sıra koltuk sırtlıklarının boşluklarını tamamen köprüleyerek 2 yetişkin için 195 × 132 cm ortopedik yatak oluşturur!',
+      alert: '10 Saniyede Akordiyon Aç-Kapa: Alüminyum merdiven iskeleti öne çektiğinizde katlanır teleskopik ön ayakları otomatik olarak zemin rayına iner! Üst araç çubuğundaki "🦴 Şilteyi Gizle" butonuna tıklayarak şilte altındaki 20 basamaklı alüminyum iskeletin açılıp kapanmasını çıplak olarak izleyebilirsiniz.',
       pryDetail: {
-        clipType: '3 Bölmeli Akordiyon Fermuarlı Şilte (3× 65×132×8 cm) + Alt Kaydırmaz Silikon Noktalı Kumaş.',
-        toolAngle: 'Üst araç çubuğundaki "🛏️ Yatağı Aç / Katla" butonuyla katlanma mekanizmasını canlı test edin.',
+        clipType: '4 Parçalı Akordiyon Alüminyum Lattenrost + Katlanır Teleskopik Ön Ayaklar + 3× (65×132×8 cm) HR35/Visco Şilte.',
+        toolAngle: 'Üst araç çubuğundaki "🛏️ Yatağı Aç / Katla" ve "🦴 Şilte: Serili / Çıplak Lata" butonlarıyla mekanizmayı canlı test edin!',
         prySteps: [
-          '1. Sünger Yoğunluğu Seçimi: Koltuk birleşim yerlerini hissettirmemesi için alt katmanda 5 cm 35 DNS sert HR sünger, üst katmanda 3 cm 50 DNS Visco tercih edin.',
-          '2. Öne Doğru Akordiyon Açma: Yan sürgülü kapıdan uzanıp katlı şiltenin ön kanadını 2. sıra koltukların üzerine doğru açın.',
-          '3. Havalandırma ve Çarşaf: Çift kişilik 140×200 cm lastikli çarşaf tam oturur; ön iki koltuk hala dik kaldığı için çanta/kıyafetler ön koltuklara konabilir.'
+          '1. Alüminyum İskeleti Öne Çekme: Koltuk sırtlıkları 90° yatıkken bagajdaki katlı alüminyum merdiveni öne çekin; orta ve ön katlanır alüminyum ayaklar `90°` açıyla zemine kilitlenir.',
+          '2. Koltuklara Sıfır Ezilme: Tüm ağırlık yan gövde pimlerine ve zemin rayına basan alüminyum teleskopik ayaklara taşındığı için koltuk süngerleri hiç ezilmez.',
+          '3. 3 Katlı Visco Şilte Serimi: Üzerine 5 cm HR35 + 3 cm Visco katlanır şilteyi açıp 140×200 cm lastikli çarşafı geçirin.'
         ],
-        dontDo: '⚠️ Nem Kuralı: Sabah yatağı katlamadan önce kılıfın 5 dakika havalanmasına izin verin; yıkanabilir nefes alan keten/pamuk kılıf kullanın.',
-        videoLabel: '▶ 3 Katlı Kamp Şiltesi & Multivan Yatak Deneyimi ↗',
-        videoUrl: 'https://www.youtube.com/results?search_query=Multivan+T7+Klappmatratze+Campingbett'
+        dontDo: '⚠️ Kilit Kuralı: Yatağa çıkmadan önce ön katlanır teleskopik alüminyum ayakların tam dik (90°) konuma geçtiğinden emin olun.',
+        videoLabel: '▶ Multivan T7 Lattenrost & Katlanır Kamp Şiltesi ↗',
+        videoUrl: 'https://www.youtube.com/results?search_query=Multivan+T7+Klappbett+Lattenrost+Matratze'
       },
       actions: [
-        '3D araç çubuğundaki "🛏️ Yatak Açık" butonuna tıklayarak 3 parçalı şiltenin bagajdan öne açılmasını inceleyin.',
-        'Şiltenin 2. ve 3. sıra koltuk sırtlıkları üzerine boşluksuz oturduğunu kontrol edin.',
-        'Lastikli çarşafı ve 2 adet kompakt kamp yastığını bagaj veya ön taraf başucu olacak şekilde yerleştirin.'
+        '3D araç çubuğunda "🦴 Şilteyi Gizle (Çıplak Lata)" butonuna tıklayıp ardından "🛏️ Yatak: Açık / Katlı" butonuyla alüminyum merdivenin açılıp kapanmasını izleyin!',
+        'Koltuk dizilimini "2 Koltuk (Kargo)" yaparak koltuklar sökükken bile alüminyum lata yatağın kendi ayakları üzerinde nasıl durduğunu test edin.',
+        'Şilteyi tekrar aktif edip yastık ve battaniyeli tam kamp kurulumunu doğrulayın.'
       ]
     },
     4: {
@@ -132,8 +134,8 @@ window.SCENARIO_CAMPER_BED = {
       pryBadge: '120 kg Kilitli Teleskopik Ray + Çift Gözlü Kartuşlu Ocak + 12L Musluklu Bidon',
       routeCaption: 'Adım 4 Genel Görünüm: Açık bagaj kapağı tente altında dışarı kayan kızaklı mutfak çekmecesi, ocak, 40×30 Eurobox ve 12L su bidonu',
       pryCaption: 'Adım 4 Yakın Detay: 120 kg teleskopik ray üzerindeki turuncu emniyet kilidi mandalı, kartuşlu ocak kilidi ve musluklu bidon çıkışı',
-      cam:     { az: -2.42, el: 0.34, dist: 2.25, tx: 2.18, ty: 0.62, tz: -0.10 },
-      clipCam: { az: -2.35, el: 0.30, dist: 1.18, tx: 2.42, ty: 0.52, tz: -0.05 },
+      cam:     { az: -0.44, el: 0.26, dist: 2.35, tx: 2.18, ty: 0.62, tz: -0.05 },
+      clipCam: { az: -0.36, el: 0.24, dist: 1.18, tx: 2.42, ty: 0.52, tz: -0.05 },
       beacon:  [2.48, 0.52, 0.0],
       sceneHooks: { tailgate: true, slidingDoors: false, bedUnfold: 1, drawerPull: 1, shadesOn: false },
       alertType: 'info',
@@ -189,6 +191,22 @@ window.SCENARIO_CAMPER_BED = {
     }
   },
   bom: [
+    {
+      id: 'cmp-alu-lattenrost',
+      name: 'VW Multivan T7 Katlanır Alüminyum Lata Yatak İskeleti + Şilte (Gute-Nacht-Paket / Lattenrost)',
+      spec: '4 Parçalı Eloksallı Alüminyum Merdiven İskelet (20 Lata) + Katlanır Ayaklar & Soğuk Sünger Şilte',
+      category: 'Kamp & Konfor',
+      qty: '1 Tam Sistem',
+      estPrice: 1390,
+      currency: '€',
+      stepRef: 2,
+      desc: 'Bagajda 3. sıra koltukların arkasında katlanmış gümüş bir alüminyum merdiven gibi duran, açıldığında koltuklara yük bindirmeden ~200×125 cm hava alan latalı yatak oluşturan yeni nesil T7 / California yatak sistemi (Outdoor-Living 1.390 € / Orijinal VW Gute-Nacht-Paket ~2.868 €).',
+      links: [
+        { label: 'Outdoor-Living T7 Lattenrost (1.390 €)', url: 'https://outdoor-living.it/produkt/komfortbett-vw-multivan-t7-bettsystem-mit-lattenrost-matratze/' },
+        { label: 'Fanello T7 New California Lattenrost', url: 'https://fanello.swiss/collections/schlafen-im-kleinbus' },
+        { label: 'The Bullishow T7 Bettsystem', url: 'https://bullishow.com/bullipedia/bettsystem-fuer-vw-t7-multivan-und-multivan-california/' }
+      ]
+    },
     {
       id: 'cmp-multiflex',
       name: 'VanEssa "Schlafsystem Van" — VW Multivan T7 Katlanır Yatak & Arka Köprü (Şilte Dahil)',

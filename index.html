@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/portal.css?v=4" />
+  <link rel="stylesheet" href="css/portal.css?v=5" />
 </head>
 <body class="portal-body">
   <div class="portal-shell">
@@ -33,8 +33,8 @@
       </div>
       <div class="header-actions">
         <span class="kbd-badge" title="Klavye ok tuşlarıyla adımlar arasında geçin, F tuşuyla 3D modeli tam ekran açın">⌨️ ← / → Adım • F: 3D Tam Ekran</span>
-        <span id="global-steps-pill" class="metric-pill">✓ 0 / 17 Adım</span>
-        <span id="global-bom-pill" class="metric-pill">🛒 0 / 23 Malzeme</span>
+        <span id="global-steps-pill" class="metric-pill">✓ 0 / 22 Adım</span>
+        <span id="global-bom-pill" class="metric-pill">🛒 0 / 31 Malzeme</span>
         <button type="button" id="btn-open-pwa" onclick="openPhoneModal()" class="btn btn-primary">
           📱 Mobil / PWA Kurulum
         </button>
@@ -102,6 +102,10 @@
               <label class="toggle-chip">
                 <input id="chk-tailgate" type="checkbox" onchange="toggleTailgate()" style="accent-color:#133c7c;" />
                 <span>Bagajı Aç</span>
+              </label>
+              <label class="toggle-chip" title="Arka bagaj kapağındaki katlanır alüminyum merdiven/taşıyıcıyı tüm senaryolarda takılı göster">
+                <input id="chk-rear-rack" type="checkbox" onchange="toggleSharedRack()" style="accent-color:#133c7c;" />
+                <span>Arka Alüminyum Raf</span>
               </label>
               <button type="button" id="btn-toolbar-fs" onclick="toggle3DFullscreen()" class="toggle-chip" style="border-color:var(--brand); color:var(--brand); font-weight:700;" title="3D Sahneyi Tam Ekran Aç / Kapat (Kısayol: F)">
                 ⛶ Tam Ekran
@@ -344,11 +348,12 @@
   </div>
 
   <!-- Modular Portal Scripts -->
-  <script src="js/scenarios/fitcamx.js?v=4"></script>
-  <script src="js/scenarios/ambient-light.js?v=4"></script>
-  <script src="js/scenarios/camper-bed.js?v=4"></script>
-  <script src="js/scenarios/registry.js?v=4"></script>
-  <script src="js/t7-3d-engine.js?v=4"></script>
-  <script src="js/portal-app.js?v=4"></script>
+  <script src="js/scenarios/fitcamx.js?v=5"></script>
+  <script src="js/scenarios/ambient-light.js?v=5"></script>
+  <script src="js/scenarios/camper-bed.js?v=5"></script>
+  <script src="js/scenarios/rear-carrier.js?v=5"></script>
+  <script src="js/scenarios/registry.js?v=5"></script>
+  <script src="js/t7-3d-engine.js?v=5"></script>
+  <script src="js/portal-app.js?v=5"></script>
 </body>
 </html>
